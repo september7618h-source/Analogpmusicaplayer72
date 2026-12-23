@@ -123,7 +123,7 @@ async function checkUpdate(){const {CapacitorUpdater:U,CapacitorHttp:H}=window.C
  try{progress('Скачиваю обновление',0);await U.addListener('download',e=>progress('Скачиваю обновление',e.percent/100));
   const bundle=await U.download({url:UPDATES+'/download/v'+info.version+'/bundle.zip',version:String(info.version)});
   if(adding>0){progress(null);return say('Обновление установится после следующего запуска, когда вы согласитесь снова')}await U.set(bundle)}
- catch(x){console.error(x);progress(null);say('Не удалось обновить. Проверьте интернет')}}
+ catch(x){console.error(x);progress(null);say('Не удалось обновить: '+(x?.message||x))}}
 let db,tracks=[],albums=[],view='',cur=null,shuf=false,urls=[];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
