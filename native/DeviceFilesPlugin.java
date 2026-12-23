@@ -2,7 +2,9 @@ package com.analog.player;
 
 import android.content.Intent;
 import android.database.Cursor;
+import android.media.MediaRouter2;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.OpenableColumns;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.*;
@@ -51,6 +53,42 @@ public class DeviceFilesPlugin extends Plugin {
         f.put("uri", uri.toString());
         f.put("name", name);
         files.put(f);
+    }
+
+    @PluginMethod
+    public void output(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT >= 34 && MediaRouter2.getInstance(getContext()).showSystemOutputSwitcher()) {
+                call.resolve();
+                return;
+            }
+            try {
+                Intent panel = new Intent("com.android.settings.panel.action.MEDIA_OUTPUT");
+                panel.putExtra("com.android.settings.panel.extra.PACKAGE_NAME", getContext().getPackageName());
+                getActivity().startActivity(panel);
+                call.resolve();
+            } catch (Exception e) {
+                try {
+                    getActivity().startActivity(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+                    call.resolve();
+                } catch (Exception x) {
+                    call.reject("no output switcher", x);
+                }
+            }
+        });
+    }
+
+    @PluginMethod
+    public void busy(PluginCall call) {
+        Intent service = new Intent(getContext(), ImportService.class);
+        try {
+            if (!call.getBoolean("on", false)) getContext().stopService(service);
+            else if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(service);
+            else getContext().startService(service);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("service failed", e);
+        }
     }
 
     @PluginMethod
