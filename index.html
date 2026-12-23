@@ -76,6 +76,9 @@ dialog{background-color:var(--surf,color-mix(in srgb,var(--ac) 16%,#000))}#bar:n
 #q{width:100%;margin-bottom:12px}
 #pickbar{position:sticky;top:env(safe-area-inset-top);z-index:2;justify-content:space-between;padding:8px;margin-bottom:8px;border-radius:30px;background:var(--surf,#0b1020);border:1px solid #ffffff26}
 .t.sel{background:color-mix(in srgb,var(--ac) 45%,transparent)}.mark{display:grid;place-items:center;flex:none;width:26px;height:26px;margin-right:8px;border-radius:50%;border:2px solid var(--mut)}.sel .mark{background:var(--ac);border-color:var(--ac)}.mark svg{width:16px;height:16px}
+.t,#bar:not(.full),#msg,#prog,#list>p,#pickbar{-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+#bar:not(.full),#pickbar{background:color-mix(in srgb,var(--surf,#0b1020) 55%,transparent)}
+body.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}body.noblur #bar:not(.full),body.noblur #pickbar{background:var(--surf,#0b1020)}
 </style></head><body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="row"><h1>Аналог</h1><button id="gear" aria-label="Настройки"></button></div>
@@ -85,7 +88,7 @@ dialog{background-color:var(--surf,color-mix(in srgb,var(--ac) 16%,#000))}#bar:n
 <div id="prog" role="status" hidden><span></span><div><i></i></div></div><p id="msg" role="status"></p><div id="list"></div><input id="file" type="file" multiple hidden accept="audio/*,.lrc,.txt,.flac,.opus,.ogg,.m4a,.aac,.wav,.mp3,.aif,.aiff,.zip">
 <div id="bar" hidden><button id="down" aria-label="Свернуть"></button><div class="row"><img id="art" alt="" src="data:,"><div id="now">Ничего не играет</div><button id="words" aria-label="Текст песни" ></button></div><div id="times"><span>0:00</span><span>0:00</span></div><input type="range" id="seek" value="0" max="1000" aria-label="Перемотка">
 <div class="row ctl"><button id="shuf" aria-label="Вперемешку" ></button><button id="prev" aria-label="Назад" ></button><button id="play" aria-label="Пуск или пауза" ></button><button id="next" aria-label="Дальше" ></button><button id="rep" aria-label="Повтор" ></button></div><div class="row" id="volrow"><span id="volicon"></span><input type="range" id="volume" min="0" max="100" aria-label="Громкость"></div></div>
-<dialog id="set"><p>Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+<dialog id="set"><p>Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><label><input type="checkbox" id="blur"> Размытие панелей</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
 <script>
 const P={"gear": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", "add": "M12 5v14M5 12h14", "album": "M3 7h7l2 2h9v10H3zM12 12v5M9.500 14.500h5", "edit": "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", "dl": "M12 4v11M7 11l5 5 5-5M5 20h14", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "shuf": "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3", "prev": "M6 5v14M19 5L9 12l10 7z", "next": "M18 5v14M5 5l10 7-10 7z", "play": "M7 4l13 8-13 8z", "pause": "M8 5v14M16 5v14", "rep": "M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3", "words": "M4 6h16M4 12h16M4 18h9", "ok": "M5 13l4 4L19 7", "no": "M6 6l12 12M18 6L6 18", "rm": "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13", "down": "M5 9l7 7 7-7", "back": "M15 5l-7 7 7 7", "vol": "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "file": "M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"},ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 const $=id=>document.getElementById(id),au=new Audio();
@@ -253,8 +256,11 @@ const pickColor=e=>{const q=$('wheel').getBoundingClientRect(),x=e.clientX-q.lef
 $('wheel').onpointerdown=e=>{$('wheel').setPointerCapture(e.pointerId);pickColor(e)};$('wheel').onpointermove=e=>e.buttons&&pickColor(e);
 $('light').oninput=e=>{hsv[2]=e.target.value/100;setAc(rgb(...hsv));drawWheel()};$('setOk').onclick=()=>$('set').close();
 function loadColor(c){const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),v=Math.max(r,g,b),d=v-Math.min(r,g,b),h=!d?0:v===r?(g-b)/d%6:v===g?(b-r)/d+2:(r-g)/d+4;hsv=[(h*60+360)%360,v?d/v:0,v];$('light').value=v*100;setAc(c)}
-$('gear').onclick=()=>{drawWheel();$('motion').checked=motion;$('set').showModal();$('out').innerHTML='<button class="opt">Выбрать устройство</button>';
+$('gear').onclick=()=>{drawWheel();$('motion').checked=motion;$('blur').checked=blurOn;$('set').showModal();$('out').innerHTML='<button class="opt">Выбрать устройство</button>';
  $('out').firstChild.onclick=()=>{const D=window.Capacitor?.Plugins?.DeviceFiles;D?.output?D.output().catch(()=>say('Переключите вывод в настройках звука телефона')):say('Выбор вывода работает в новой сборке APK')}};
+let blurOn=true;try{blurOn=localStorage.blur!=='0'}catch{}
+const applyBlur=()=>document.body.classList.toggle('noblur',!blurOn);applyBlur();
+$('blur').onchange=e=>{blurOn=e.target.checked;try{localStorage.blur=blurOn?'1':'0'}catch{}applyBlur()};
 let motion=true;try{motion=localStorage.motion!=='0'}catch{}
 $('motion').onchange=e=>{motion=e.target.checked;try{localStorage.motion=motion?'1':'0'}catch{}if(motion&&cur)envelope(cur)};
 $('newAl').onclick=()=>editAlbum({id:uid(),name:''},true);$('edAl').onclick=()=>editAlbum(al(view));
