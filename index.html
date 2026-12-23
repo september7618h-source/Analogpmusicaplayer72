@@ -113,7 +113,9 @@ const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no
 const store=(n,m='readonly')=>db.transaction(n,m).objectStore(n);
 const put=(n,o)=>req(store(n,'readwrite').put(o)),del=(n,id)=>req(store(n,'readwrite').delete(id));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
-const list=()=>view?tracks.filter(t=>t.album===view).sort((a,b)=>(a.n||0)-(b.n||0)):tracks;
+// Трек может состоять в нескольких альбомах; t.album остаётся основным (обложка и тег файла)
+const albumsOf=t=>t.albums||(t.album?[t.album]:[]),inAl=(t,id)=>albumsOf(t).includes(id),setAlbums=(t,a)=>{t.albums=a;t.album=a[0]||''};
+const list=()=>view?tracks.filter(t=>inAl(t,view)).sort((a,b)=>(a.n||0)-(b.n||0)):tracks;
 const al=id=>albums.find(a=>a.id===id);
 const urlMap=new WeakMap(),url=b=>{if(!b)return'data:,';let u=urlMap.get(b);if(!u)urlMap.set(b,u=URL.createObjectURL(b));return u};
 const progress=(text,v)=>{const p=$('prog');p.hidden=text===null;if(!p.hidden){p.firstChild.textContent=text;p.querySelector('i').style.width=Math.round(v*100)+'%'}};
@@ -121,17 +123,17 @@ let sayTimer;const say=s=>{clearTimeout(sayTimer);$('msg').textContent=s;sayTime
 const mq=x=>`<span class="m"><span>${esc(x)}</span></span>`;
 function marquee(){requestAnimationFrame(()=>document.querySelectorAll('.m:not(.run)').forEach(m=>{const x=m.firstChild;if(m.clientWidth&&x.scrollWidth>m.clientWidth+1){const t=x.textContent+'\u2003\u2003\u2003';x.textContent=t+t;m.style.setProperty('--d',Math.max(6,t.length/4)+'s');m.classList.add('run')}}))}
 let tab='al',queue=[];
-const coverOf=a=>a.thumb||tracks.find(t=>t.album===a.id&&t.thumb)?.thumb;
+const coverOf=a=>a.thumb||tracks.find(t=>inAl(t,a.id)&&t.thumb)?.thumb;
 const artists=l=>{const n=[...new Set(l.map(t=>t.artist))];return n.length>1?'Разные исполнители':n[0]||'Пока пусто'};
 let q='',pick=null;
 const has=(...v)=>v.join(' ').toLowerCase().includes(q);
 const row=t=>`<div class="t ${pick?pick.ids.has(t.id)?'sel':'':t.id===cur?.id?'cur':''}" data-id="${t.id}"><img alt="" loading="lazy" decoding="async" src="${url(t.cover?t.thumb:al(t.album)?.thumb)}"><div class="n"><b class="x">${esc(t.title)}</b><small class="x">${esc(t.artist+(t.genre?' · '+t.genre:''))}</small></div>${pick?`<span class="mark">${pick.ids.has(t.id)?ic('ok'):''}</span>`:`<button data-a="ed" aria-label="Изменить">${ic('edit')}</button>`}</div>`;
-const card=x=>{const c=coverOf(x);return`<button class="alb" data-al="${x.id}">${c?`<img alt="" loading="lazy" decoding="async" src="${url(c)}">`:'<i></i>'}<b>${esc(x.name)}</b><small>${esc(artists(tracks.filter(t=>t.album===x.id)))}</small></button>`};
-function render(){if(view)tab='al';const a=al(view),grid=tab==='al'&&!a,found=(pick?tracks:list()).filter(t=>has(t.title,t.artist,al(t.album)?.name||''));
+const card=x=>{const c=coverOf(x);return`<button class="alb" data-al="${x.id}">${c?`<img alt="" loading="lazy" decoding="async" src="${url(c)}">`:'<i></i>'}<b>${esc(x.name)}</b><small>${esc(artists(tracks.filter(t=>inAl(t,x.id))))}</small></button>`};
+function render(){if(view)tab='al';const a=al(view),grid=tab==='al'&&!a,found=(pick?tracks:list()).filter(t=>has(t.title,t.artist,...albumsOf(t).map(id=>al(id)?.name||'')));
  $('tabs').hidden=!!pick;$('pickbar').hidden=!pick;if(pick)$('pickbar').querySelector('b').textContent='Выбрано: '+pick.ids.size;
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  $('head').hidden=!a;if(a){$('hcover').src=url(coverOf(a));const h=$('head');h.querySelector('h2').textContent=a.name;h.querySelector('small').textContent=artists(list())+', треков: '+list().length}
- let html;if(grid){const found2=albums.filter(x=>has(x.name,...tracks.filter(t=>t.album===x.id).map(t=>t.title+' '+t.artist)));
+ let html;if(grid){const found2=albums.filter(x=>has(x.name,...tracks.filter(t=>inAl(t,x.id)).map(t=>t.title+' '+t.artist)));
   html=found2.length?'<div class="grid">'+found2.map(card).join('')+'</div>':'';if(q&&found.length)html+='<p>Треки</p>'+found.map(row).join('');
   html||=q?'<p>Ничего не найдено</p>':'<p>Альбомов пока нет. Добавьте ZIP кнопкой + или создайте альбом.</p>'}
  else html=found.map(row).join('')||(q?'<p>Ничего не найдено</p>':'<p>Здесь пока пусто. Нажмите +, чтобы добавить треки.</p>');
@@ -142,10 +144,11 @@ async function go(dir,change){const id=++navId,els=[$('head'),$('list')];navAnim
  navAnim=els.map(el=>el.animate({opacity:0,transform:`translateX(${-18*dir}px)`},{duration:110,easing:'ease-in',fill:'forwards'}));
  try{await Promise.all(navAnim.map(a=>a.finished))}catch{return}if(id!==navId)return;change();navAnim.forEach(a=>a.cancel());
  navAnim=els.map(el=>el.animate([{opacity:0,transform:`translateX(${24*dir}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'}))}
-function startPick(id){pick={album:id,ids:new Set(tracks.filter(t=>t.album===id).map(t=>t.id))};q=$('q').value='';view='';tab='tr';render();scrollTo(0,0)}
+function startPick(id){pick={album:id,ids:new Set(tracks.filter(t=>inAl(t,id)).map(t=>t.id))};q=$('q').value='';view='';tab='tr';render();scrollTo(0,0)}
 function endPick(){view=pick.album;pick=null;q=$('q').value='';render();scrollTo(0,0)}
-async function savePick(){const {album,ids}=pick,changed=tracks.filter(t=>ids.has(t.id)!==(t.album===album));endPick();
- for(const [i,t] of changed.entries()){progress('Сохраняю изменения',(i+1)/changed.length);t.album=ids.has(t.id)?album:'';await saveFile(t)}progress(null);render()}
+async function savePick(){const {album,ids}=pick,changed=tracks.filter(t=>ids.has(t.id)!==inAl(t,album));endPick();
+ for(const [i,t] of changed.entries()){progress('Сохраняю изменения',(i+1)/changed.length);const main=t.album,rest=albumsOf(t).filter(x=>x!==album);setAlbums(t,ids.has(t.id)?[...rest,album]:rest);
+  if(t.album!==main)await saveFile(t);else await put('tracks',t)}progress(null);render()}
 function play(t){if(!t)return;cur=t;URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(t.blob);au.play().catch(()=>say('Этот формат телефон не воспроизводит'));
  showNow();for(const el of [$('art'),$('now')])el.animate([{opacity:0},{opacity:1}],{duration:350,easing:'ease-out'});document.querySelectorAll('.t').forEach(el=>el.classList.toggle('cur',el.dataset.id===t.id));envelope(t);
  if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:al(t.album)?.name||'',artwork:t.cover?[{src:URL.createObjectURL(t.cover)}]:[]});
@@ -228,13 +231,13 @@ async function guessGenre(f,hint){const rate=22050,N=1024,H=512,a=await new Offl
  const dist=p=>p.reduce((s,x,i)=>s+((v[i]-x)/scale[i])**2*(i?1:Math.min(1,v[4]*3)),0);
  // Подсказка из названия или от исполнителя помогает выбрать между похожими по звуку жанрами
  const score=g=>dist(SOUND[g])*(g===hint?.35:1);guessGenre.top=Object.keys(SOUND).sort((x,y)=>score(x)-score(y)).slice(0,3);return guessGenre.top[0]}
-function editTrack(t,done){dialog(`<label>Жанр ${t.guess?'(определён автоматически, проверьте)':''}<input name="genre" value="${esc(t.genre)}"></label><p class="tip" role="tooltip" hidden></p><div class="row"><button type="button" data-detect aria-label="Определить жанр по звуку"><svg viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 5v14M22 10v4"/></svg></button><div class="chips strip">${GENRES.map(g=>`<button type="button" data-g="${g}" class="${g===t.genre?'on':''}">${g}</button>`).join('')}</div></div><label>Текст песни<textarea name="lyrics" rows="7">${esc(t.lyrics)}</textarea></label>`+field('Название','title',t.title)+field('Автор','artist',t.artist)+`<p>Альбом</p><div class="chips">${[{id:'',name:'Без альбома'},...albums].map(a=>`<label class="chip"><input type="radio" name="album" value="${a.id}" ${a.id===(t.album||'')?'checked':''}>${esc(a.name)}</label>`).join('')}</div>`+pic,
- async e=>{t.title=e.title.value||'Без названия';t.artist=e.artist.value;t.album=e.album.value;t.guess=t.guess&&t.genre===e.genre.value;t.genre=e.genre.value;t.lyrics=e.lyrics.value;if(e.cover.files[0]){t.cover=await jpeg(e.cover.files[0]);t.coverNew=true;t.thumb=await jpeg(t.cover,128)}await saveFile(t)},
+function editTrack(t,done){dialog(`<label>Жанр ${t.guess?'(определён автоматически, проверьте)':''}<input name="genre" value="${esc(t.genre)}"></label><p class="tip" role="tooltip" hidden></p><div class="row"><button type="button" data-detect aria-label="Определить жанр по звуку"><svg viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 5v14M22 10v4"/></svg></button><div class="chips strip">${GENRES.map(g=>`<button type="button" data-g="${g}" class="${g===t.genre?'on':''}">${g}</button>`).join('')}</div></div><label>Текст песни<textarea name="lyrics" rows="7">${esc(t.lyrics)}</textarea></label>`+field('Название','title',t.title)+field('Автор','artist',t.artist)+pic,
+ async e=>{t.title=e.title.value||'Без названия';t.artist=e.artist.value;t.guess=t.guess&&t.genre===e.genre.value;t.genre=e.genre.value;t.lyrics=e.lyrics.value;if(e.cover.files[0]){t.cover=await jpeg(e.cover.files[0]);t.coverNew=true;t.thumb=await jpeg(t.cover,128)}await saveFile(t)},
  async()=>{await del('tracks',t.id);tracks=tracks.filter(x=>x!==t)},done);
  editing=t;floatStrip($('form').querySelector('.strip'));
 }
 function editAlbum(a,isNew){let saved=false;dialog(field('Название альбома','name',a.name)+pic,async e=>{a.name=e.name.value||'Альбом';if(e.cover.files[0]){a.cover=await jpeg(e.cover.files[0]);a.thumb=await jpeg(a.cover,320);a.thumbV=2}await put('albums',a);if(isNew)albums.push(a);view=a.id;saved=true},
- isNew?null:async()=>{await del('albums',a.id);for(const t of tracks.filter(t=>t.album===a.id)){t.album='';await put('tracks',t)}albums=albums.filter(x=>x!==a);view=''},()=>{if(saved&&isNew&&tracks.length)startPick(a.id)})}
+ isNew?null:async()=>{await del('albums',a.id);for(const t of tracks.filter(t=>inAl(t,a.id))){setAlbums(t,albumsOf(t).filter(x=>x!==a.id));await put('tracks',t)}albums=albums.filter(x=>x!==a);view=''},()=>{if(saved&&isNew&&tracks.length)startPick(a.id)})}
 async function writeTags(t){if(!/\.mp3$/i.test(t.file))return false;
  let b=new Uint8Array(await t.blob.arrayBuffer()),ver=3,start=0;const keep=[],cover=t.coverNew&&t.cover?new Uint8Array(await t.cover.arrayBuffer()):null;
  const size=(n,sync)=>sync?[n>>21&127,n>>14&127,n>>7&127,n&127]:[n>>>24,n>>16&255,n>>8&255,n&255];
@@ -258,7 +261,7 @@ async function toMp3(t,num){let buf=new Uint8Array(await t.blob.arrayBuffer()),p
   const l=pcm(a.getChannelData(0)),r=a.numberOfChannels>1?pcm(a.getChannelData(1)):l;parts=[];
   for(let i=0,k=0;i<l.length;i+=1152,k++){parts.push(new Uint8Array(enc.encodeBuffer(l.subarray(i,i+1152),r.subarray(i,i+1152))));if(k%200==0){say(`Конвертирую «${t.title}»: ${Math.round(i/l.length*100)}%`);await new Promise(ok=>setTimeout(ok))}}
   parts.push(new Uint8Array(enc.flush()))}
- const c=t.cover||al(t.album)?.cover,copy={...t,file:'x.mp3',blob:new Blob(parts,{type:'audio/mpeg'}),cover:c,coverNew:!!c,track:num};await writeTags(copy);return copy.blob}
+ const album=view||t.album,c=t.cover||al(album)?.cover,copy={...t,album,file:'x.mp3',blob:new Blob(parts,{type:'audio/mpeg'}),cover:c,coverNew:!!c,track:num};await writeTags(copy);return copy.blob}
 const safe=s=>s.replace(/[\\/:*?"<>|]/g,'_').slice(0,100);
 async function toCache(b,n){const F=Capacitor.Plugins.Filesystem,o={path:n,directory:'CACHE'},step=3*2**18;
  for(let i=0;i<b.size;i+=step){const data=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b.slice(i,i+step))});await F[i?'appendFile':'writeFile']({...o,data})}return o}
