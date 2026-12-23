@@ -168,9 +168,13 @@ async function toCache(b,n){const F=Capacitor.Plugins.Filesystem,o={path:n,direc
 async function save(b,n){const {Filesystem:F,Share}=Capacitor.Plugins,{uri}=await F.getUri(await toCache(b,n));say('Выберите, куда сохранить файл');await Share.share({title:n,files:[uri]}).catch(()=>{})}
 const fail=e=>{console.error(e);say('Не получилось: формат не читается или не хватает памяти')};
 const sleep=ms=>new Promise(r=>setTimeout(r,document.hidden?0:ms));
-const work=()=>window.Capacitor?.Plugins?.DeviceFiles?.busy?.({on:adding>0||filling}).catch(console.error);
+let stopTimer=0,serviceOn=false;
+// Службу нельзя выключать сразу после включения: Android закрывает приложение
+const work=()=>{const D=window.Capacitor?.Plugins?.DeviceFiles;if(!D?.busy)return;clearTimeout(stopTimer);
+ const send=on=>{serviceOn=on;D.busy({on}).catch(console.error)};
+ if(adding>0||filling){if(!serviceOn)send(true)}else if(serviceOn)stopTimer=setTimeout(()=>send(false),5000)};
 let adding=0,filling=false;
-async function fillGenres(){if(filling)return;filling=true;work();try{for(let t;t=tracks.find(x=>x.needGenre);){await sleep(1200);
+async function fillGenres(){if(filling||!tracks.some(t=>t.needGenre))return;filling=true;work();try{for(let t;t=tracks.find(x=>x.needGenre);){await sleep(1200);
  if(adding||!tracks.includes(t))continue;
  const g=!t.genre&&t.blob.size<6e7?await guessGenre(t.blob).catch(()=>''):'';if(!tracks.includes(t))continue;
  if(g&&!t.genre){t.genre=g;t.guess=true}t.needGenre=false;await put('tracks',t);
