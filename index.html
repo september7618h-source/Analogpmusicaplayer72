@@ -60,17 +60,30 @@ dialog::backdrop{transition:background-color .4s,display .4s allow-discrete,over
 .alb b,.alb small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.alb b{display:block;margin-top:8px}
 #hcover{display:block;width:min(58vw,240px);aspect-ratio:1;object-fit:cover;margin:8px auto 16px;border-radius:8px;box-shadow:0 16px 40px #0009;background:var(--ac)}
 #head h2{margin:0;font-size:24px}#head>.row{margin:8px 0}#aplay{width:58px;height:58px;background:var(--ac)}
+.t,.t button,#bar:not(.full){-webkit-backdrop-filter:none;backdrop-filter:none}.t{box-shadow:none;background:#ffffff12;transition:none}.t button{border:0;background:none;box-shadow:none}
+#bar:not(.full){background:color-mix(in srgb,var(--ac) 18%,#05060c)}
+.x{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:400}
+#msg,#list>p{padding:14px 16px;border-radius:18px;background:#ffffff14;border:1px solid #ffffff26;text-align:center}#msg:empty{display:none}
+
+#bar input[type=range]{display:block;flex:none;width:100%;height:28px!important;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#bar input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--fg) var(--p,0%),color-mix(in srgb,var(--fg) 28%,transparent) var(--p,0%))}
+#bar input[type=range]::-webkit-slider-thumb{margin-top:-5px;background:var(--fg)}
+img[src="data:,"]{content:url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")}#bar #volume{flex:1;width:0;min-width:0}#volrow{display:none}.full #volrow{display:flex;gap:12px;margin-top:20px}
+#prog{padding:14px 16px;margin:10px 0;border-radius:18px;background:#ffffff14;border:1px solid #ffffff26}#prog span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#prog div{height:6px;margin-top:10px;border-radius:9px;background:color-mix(in srgb,var(--fg) 22%,transparent);overflow:hidden}#prog i{display:block;height:100%;background:var(--fg);transition:width .3s}
+html{background:var(--base,#000208)}#bg{background:linear-gradient(var(--top,color-mix(in srgb,var(--ac) 22%,#000)),var(--base,#000208))}
+dialog{background-color:var(--surf,color-mix(in srgb,var(--ac) 16%,#000))}#bar:not(.full){background:var(--surf,color-mix(in srgb,var(--ac) 18%,#05060c))}
 </style></head><body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="row"><h1>Аналог</h1><button id="gear" aria-label="Настройки"></button></div>
 <div class="row" id="tabs"><button data-tab="al">Альбомы</button><button data-tab="tr">Треки</button><span style="flex:1"></span><button id="newAl" aria-label="Новый альбом"></button><button id="add" aria-label="Добавить треки"></button></div>
 <div id="head" hidden><button id="back" aria-label="К альбомам"></button><img id="hcover" alt=""><h2></h2><small></small><div class="row"><button id="edAl" aria-label="Изменить альбом"></button><button id="zip" aria-label="Экспорт альбома в ZIP"></button><span style="flex:1"></span><button id="ashuf" aria-label="Слушать вперемешку"></button><button id="aplay" aria-label="Слушать альбом"></button></div></div>
-<p id="msg" role="status"></p><div id="list"></div><input id="file" type="file" multiple hidden accept="audio/*,.lrc,.txt,.flac,.opus,.ogg,.m4a,.aac,.wav,.mp3,.aif,.aiff,.zip">
+<div id="prog" role="status" hidden><span></span><div><i></i></div></div><p id="msg" role="status"></p><div id="list"></div><input id="file" type="file" multiple hidden accept="audio/*,.lrc,.txt,.flac,.opus,.ogg,.m4a,.aac,.wav,.mp3,.aif,.aiff,.zip">
 <div id="bar" hidden><button id="down" aria-label="Свернуть"></button><div class="row"><img id="art" alt="" src="data:,"><div id="now">Ничего не играет</div><button id="words" aria-label="Текст песни" ></button></div><div id="times"><span>0:00</span><span>0:00</span></div><input type="range" id="seek" value="0" max="1000" aria-label="Перемотка">
-<div class="row ctl"><button id="shuf" aria-label="Вперемешку" ></button><button id="prev" aria-label="Назад" ></button><button id="play" aria-label="Пуск или пауза" ></button><button id="next" aria-label="Дальше" ></button><button id="rep" aria-label="Повтор" ></button></div></div>
+<div class="row ctl"><button id="shuf" aria-label="Вперемешку" ></button><button id="prev" aria-label="Назад" ></button><button id="play" aria-label="Пуск или пауза" ></button><button id="next" aria-label="Дальше" ></button><button id="rep" aria-label="Повтор" ></button></div><div class="row" id="volrow"><span id="volicon"></span><input type="range" id="volume" min="0" max="100" aria-label="Громкость"></div></div>
 <dialog id="set"><p>Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
 <script>
-const P={"gear": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", "add": "M12 5v14M5 12h14", "album": "M3 7h7l2 2h9v10H3zM12 12v5M9.500 14.500h5", "edit": "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", "dl": "M12 4v11M7 11l5 5 5-5M5 20h14", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "shuf": "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3", "prev": "M6 5v14M19 5L9 12l10 7z", "next": "M18 5v14M5 5l10 7-10 7z", "play": "M7 4l13 8-13 8z", "pause": "M8 5v14M16 5v14", "rep": "M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3", "words": "M4 6h16M4 12h16M4 18h9", "ok": "M5 13l4 4L19 7", "no": "M6 6l12 12M18 6L6 18", "rm": "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13", "down": "M5 9l7 7 7-7", "back": "M15 5l-7 7 7 7", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "file": "M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"},ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+const P={"gear": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", "add": "M12 5v14M5 12h14", "album": "M3 7h7l2 2h9v10H3zM12 12v5M9.500 14.500h5", "edit": "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", "dl": "M12 4v11M7 11l5 5 5-5M5 20h14", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "shuf": "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3", "prev": "M6 5v14M19 5L9 12l10 7z", "next": "M18 5v14M5 5l10 7-10 7z", "play": "M7 4l13 8-13 8z", "pause": "M8 5v14M16 5v14", "rep": "M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3", "words": "M4 6h16M4 12h16M4 18h9", "ok": "M5 13l4 4L19 7", "no": "M6 6l12 12M18 6L6 18", "rm": "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13", "down": "M5 9l7 7 7-7", "back": "M15 5l-7 7 7 7", "vol": "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "file": "M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"},ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 const $=id=>document.getElementById(id),au=new Audio();
 let db,tracks=[],albums=[],view='',cur=null,shuf=false,urls=[];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -80,18 +93,19 @@ const put=(n,o)=>req(store(n,'readwrite').put(o)),del=(n,id)=>req(store(n,'readw
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
 const list=()=>view?tracks.filter(t=>t.album===view).sort((a,b)=>(a.n||0)-(b.n||0)):tracks;
 const al=id=>albums.find(a=>a.id===id);
-const url=b=>{if(!b)return'data:,';const u=URL.createObjectURL(b);urls.push(u);return u};
-const say=s=>$('msg').textContent=s;
+const urlMap=new WeakMap(),url=b=>{if(!b)return'data:,';let u=urlMap.get(b);if(!u)urlMap.set(b,u=URL.createObjectURL(b));return u};
+const progress=(text,v)=>{const p=$('prog');p.hidden=text===null;if(!p.hidden){p.firstChild.textContent=text;p.querySelector('i').style.width=Math.round(v*100)+'%'}};
+let sayTimer;const say=s=>{clearTimeout(sayTimer);$('msg').textContent=s;sayTimer=setTimeout(()=>$('msg').textContent='',6000)};
 const mq=x=>`<span class="m"><span>${esc(x)}</span></span>`;
 function marquee(){requestAnimationFrame(()=>document.querySelectorAll('.m:not(.run)').forEach(m=>{const x=m.firstChild;if(m.clientWidth&&x.scrollWidth>m.clientWidth+1){const t=x.textContent+'\u2003\u2003\u2003';x.textContent=t+t;m.style.setProperty('--d',Math.max(6,t.length/4)+'s');m.classList.add('run')}}))}
 let tab='al',queue=[];
-const coverOf=a=>a.cover||tracks.find(t=>t.album===a.id&&t.cover)?.cover;
+const coverOf=a=>a.thumb||tracks.find(t=>t.album===a.id&&t.thumb)?.thumb;
 const artists=l=>{const n=[...new Set(l.map(t=>t.artist))];return n.length>1?'Разные исполнители':n[0]||'Пока пусто'};
 function render(){urls.forEach(URL.revokeObjectURL);urls=[];if(view)tab='al';const a=al(view),grid=tab==='al'&&!a;
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  $('head').hidden=!a;if(a){$('hcover').src=url(coverOf(a));const h=$('head');h.querySelector('h2').textContent=a.name;h.querySelector('small').textContent=artists(list())+', треков: '+list().length}
  if(grid)$('list').innerHTML=albums.length?'<div class="grid">'+albums.map(x=>{const c=coverOf(x);return`<button class="alb" data-al="${x.id}">${c?`<img alt="" loading="lazy" decoding="async" src="${url(c)}">`:'<i></i>'}<b>${esc(x.name)}</b><small>${esc(artists(tracks.filter(t=>t.album===x.id)))}</small></button>`}).join('')+'</div>':'<p>Альбомов пока нет. Добавьте ZIP кнопкой + или создайте альбом.</p>';
- else $('list').innerHTML=list().map(t=>`<div class="t ${t.id===cur?.id?'cur':''}" data-id="${t.id}"><img alt="" loading="lazy" decoding="async" src="${url(t.cover?t.thumb||t.cover:al(t.album)?.thumb||al(t.album)?.cover)}"><div class="n">${mq(t.title)}<small>${mq(t.artist+(t.genre?' · '+t.genre:''))}</small></div><button data-a="ed" aria-label="Изменить">${ic('edit')}</button></div>`).join('')||'<p>Здесь пока пусто. Нажмите +, чтобы добавить треки.</p>';marquee()}
+ else $('list').innerHTML=list().map(t=>`<div class="t ${t.id===cur?.id?'cur':''}" data-id="${t.id}"><img alt="" loading="lazy" decoding="async" src="${url(t.cover?t.thumb:al(t.album)?.thumb)}"><div class="n"><b class="x">${esc(t.title)}</b><small class="x">${esc(t.artist+(t.genre?' · '+t.genre:''))}</small></div><button data-a="ed" aria-label="Изменить">${ic('edit')}</button></div>`).join('')||'<p>Здесь пока пусто. Нажмите +, чтобы добавить треки.</p>';marquee()}
 function play(t){if(!t)return;cur=t;URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(t.blob);au.play().catch(()=>say('Этот формат телефон не воспроизводит'));
  showNow();document.querySelectorAll('.t').forEach(el=>el.classList.toggle('cur',el.dataset.id===t.id));envelope(t);
  if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:al(t.album)?.name||'',artwork:t.cover?[{src:URL.createObjectURL(t.cover)}]:[]});
@@ -105,7 +119,7 @@ const field=(l,n,v)=>`<label>${l}<input name="${n}" value="${esc(v)}"></label>`,
 $('form').onchange=e=>{if(e.target.type==='file'&&e.target.files[0])e.target.previousElementSibling.textContent=e.target.files[0].name};
 $('form').onclick=e=>{const g=e.target.dataset.g;if(g)$('form').elements.genre.value=g};
 async function jpeg(f,max=800){const i=await createImageBitmap(f),s=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=Math.min(s,max);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
-async function thumbs(o,n){if(!o.cover||o.thumb)return;o.thumb=await jpeg(o.cover,128).catch(()=>undefined);if(o.thumb)await put(n,o)}
+async function thumbs(o,n){if(!o.cover||o.thumbV===2)return;o.thumb=await jpeg(o.cover,320).catch(()=>undefined);o.thumbV=2;if(o.thumb)await put(n,o)}
 const GENRES=['Поп','Рок','Хип-хоп','Рэп','Электроника','Танцевальная','R&B','Джаз','Классика','Метал','Инди','Фолк','Шансон','Саундтрек'];
 const ID3G='Blues,Classic Rock,Country,Dance,Disco,Funk,Grunge,Hip-Hop,Jazz,Metal,New Age,Oldies,Other,Pop,R&B,Rap,Reggae,Rock,Techno,Industrial'.split(',');
 const artOf=p=>{const k=p.findIndex((x,j)=>x===255&&p[j+1]===216&&p[j+2]===255||x===137&&p[j+1]===80&&p[j+2]===78);if(k>=0)return new Blob([p.slice(k)],{type:p[k]===255?'image/jpeg':'image/png'})};
@@ -178,27 +192,28 @@ async function fillGenres(){if(filling||!tracks.some(t=>t.needGenre))return;fill
  if(adding||!tracks.includes(t))continue;
  const g=!t.genre&&t.blob.size<6e7?await guessGenre(t.blob).catch(()=>''):'';if(!tracks.includes(t))continue;
  if(g&&!t.genre){t.genre=g;t.guess=true}t.needGenre=false;await put('tracks',t);
- const el=document.querySelector(`.t[data-id="${t.id}"] small`);if(el&&t.genre){el.innerHTML=mq(t.artist+' · '+t.genre);marquee()}}}catch(x){console.error(x)}filling=false;work()}
+ const el=document.querySelector(`.t[data-id="${t.id}"] small`);if(el&&t.genre){el.textContent=t.artist+' · '+t.genre}}}catch(x){console.error(x)}filling=false;work()}
 const AUDIO=/\.(mp3|flac|opus|ogg|m4a|aac|wav|aiff?)$/i,TEXT=/\.(lrc|txt)$/i,base=f=>f.name.replace(/\.[^.]+$/,'');
 const zipName=b=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('ibm866').decode(b)}};
 async function unzip(f){const z=await JSZip.loadAsync(f,{decodeFileName:zipName}),all=Object.values(z.files).filter(e=>!e.dir&&!/(^|\/)(\.|__MACOSX)/.test(e.name)).sort((a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true})),files=[];
- for(const e of all)if(AUDIO.test(e.name)||TEXT.test(e.name))files.push(new File([await e.async('blob')],e.name.split('/').pop()));
+ for(const [k,e] of all.entries())if(progress('Распаковываю '+f.name,k/all.length),AUDIO.test(e.name)||TEXT.test(e.name))files.push(new File([await e.async('blob')],e.name.split('/').pop()));
  if(!files.some(x=>AUDIO.test(x.name)))return null;
  const imgs=all.filter(e=>/\.(jpe?g|png|webp)$/i.test(e.name)),img=imgs.find(e=>/(cover|folder|front|обложка)/i.test(e.name))||imgs[0],a={id:uid(),name:base(f)};
  if(img)a.cover=await jpeg(await img.async('blob')).catch(()=>undefined);return{files,a}}
 async function addFiles(picked){let count=0;adding++;work();try{const loose=picked.filter(p=>!/\.zip$/i.test(p.file.name)),groups=[{files:loose.map(p=>p.file),uris:new Map(loose.map(p=>[p.file,p.uri]))}];
- for(const p of picked)if(/\.zip$/i.test(p.file.name)){say('Распаковываю '+p.file.name+'…');const g=await unzip(p.file);if(g){await put('albums',g.a);await thumbs(g.a,'albums');albums.push(g.a);groups.push(g);view=g.a.id}}
+ for(const p of picked)if(/\.zip$/i.test(p.file.name)){progress('Распаковываю '+p.file.name,0);const g=await unzip(p.file);if(g){await put('albums',g.a);await thumbs(g.a,'albums');albums.push(g.a);groups.push(g);view=g.a.id}}
  const pics=loose.filter(p=>/\.(jpe?g|png|webp)$/i.test(p.file.name));groups[0].img=pics[0]&&await jpeg(pics[0].file).catch(()=>undefined);
+ const total=groups.reduce((n,g)=>n+g.files.filter(x=>AUDIO.test(x.name)).length,0);
  for(const g of groups){const side=new Map(g.files.filter(f=>TEXT.test(f.name)).map(f=>[base(f),f]));let num=0;
-  for(const f of g.files.filter(f=>AUDIO.test(f.name))){say(`Добавляю трек ${num+1} из ${g.files.filter(x=>AUDIO.test(x.name)).length}${g.a?' · '+g.a.name:''}`);const n=base(f),p=n.replace(/^\d{1,3}(\s*[.)]\s*|\s+-\s+|_)/,'').split(' - ');
+  for(const f of g.files.filter(f=>AUDIO.test(f.name))){progress(`Добавляю трек ${count+1} из ${total}`,(count+1)/total);const n=base(f),p=n.replace(/^\d{1,3}(\s*[.)]\s*|\s+-\s+|_)/,'').split(' - ');
    const t={id:uid(),file:f.name,blob:f,uri:g.uris?.get(f),n:++num,artist:p.length>1?p.shift():'Неизвестный автор',title:p.join(' - '),album:g.a?.id||view};
    Object.assign(t,await readTags(f).catch(()=>({})));if(side.has(n))t.lyrics=(await side.get(n).text()).replace(/\[[^\]]*\]/g,'').trim();
-   if(!t.cover&&g.img)t.cover=g.img;t.needGenre=!t.genre;await put('tracks',t);await thumbs(t,'tracks');tracks.push(t);count++;render();await sleep(350)}}
- say(count?'Добавлено треков: '+count:'Музыка в выбранных файлах не найдена')}catch(x){console.error(x);say('Добавлено треков: '+count+'. Остальное не прочиталось или не хватило места')}adding--;render();fillGenres();work()}
+   if(!t.cover&&g.img)t.cover=g.img;t.needGenre=!t.genre;await put('tracks',t);await thumbs(t,'tracks');tracks.push(t);count++;if(count%5===1)render();await sleep(350)}}
+ say(count?'':'Музыка в выбранных файлах не найдена')}catch(x){console.error(x);say('Не все файлы прочитались или не хватило места')}progress(null);adding--;render();fillGenres();work()}
 const DF=window.Capacitor?.Plugins?.DeviceFiles;
 $('add').onclick=async()=>{if(!DF)return $('file').click();try{const {files}=await DF.pick(),got=[];if(files.length){adding++;work()}try{
- for(const {uri,name} of files){say('Открываю '+name+'…');const r=await fetch(Capacitor.convertFileSrc(uri));got.push({uri,file:new File([await r.blob()],name)})}
- if(got.length)await addFiles(got)}finally{if(files.length){adding--;work()}}}catch(x){console.error(x);say('Не удалось открыть файлы')}};
+ for(const {uri,name} of files){progress('Открываю '+name,got.length/files.length);const r=await fetch(Capacitor.convertFileSrc(uri));got.push({uri,file:new File([await r.blob()],name)})}
+ if(got.length)await addFiles(got)}finally{if(files.length){progress(null);adding--;work()}}}catch(x){console.error(x);say('Не удалось открыть файлы')}};
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f.map(file=>({file})))};
 $('list').onclick=e=>{const card=e.target.closest('.alb');if(card){view=card.dataset.al;render();scrollTo(0,0);return}
  const row=e.target.closest('.t');if(!row)return;const t=tracks.find(x=>x.id===row.dataset.id);if(e.target.dataset.a==='ed')editTrack(t);else{queue=list().map(x=>x.id);play(t)}};
@@ -209,7 +224,9 @@ $('aplay').onclick=()=>playAlbum(false);$('ashuf').onclick=()=>playAlbum(true);
 $('words').onclick=()=>{$('lyrText').textContent=cur?.lyrics||'Текста пока нет. Добавьте его кнопкой с карандашом.';$('lyr').showModal()};
 let hsv=[217,.7,1];
 const rgb=(h,s,v)=>'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')}).join('');
-const setAc=c=>{document.documentElement.style.setProperty('--ac',c);[...$('bg').children].forEach((el,k)=>el.style.setProperty('--c',rgb((hsv[0]+[0,55,-55,110][k]+360)%360,hsv[1],hsv[2])));try{localStorage.accent=c}catch{}};
+function theme(c){const [r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04?v/12.92:((v+.055)/1.055)**2.4}),light=.2126*r+.7152*g+.0722*b>.4,st=document.documentElement.style,mix=(p,o)=>`color-mix(in srgb,${c} ${p}%,${o})`;
+ for(const [k,v] of Object.entries({'--fg':light?mix(20,'#000'):mix(8,'#fff'),'--mut':light?mix(28,'#111'):mix(35,'#c4cbda'),'--top':light?mix(45,'#fff'):mix(22,'#000'),'--base':light?mix(14,'#fff'):'#000208','--surf':light?mix(22,'#fff'):mix(17,'#000')}))st.setProperty(k,v);st.colorScheme=light?'light':'dark'}
+const setAc=c=>{theme(c);document.documentElement.style.setProperty('--ac',c);[...$('bg').children].forEach((el,k)=>el.style.setProperty('--c',rgb(hsv[0],Math.min(1,hsv[1]*[1,.55,1.3,.8][k]),hsv[2]*[1,1,.65,.82][k])));try{localStorage.accent=c}catch{}};
 function drawWheel(){const c=$('wheel').getContext('2d'),g=c.createConicGradient(0,240,240);for(let h=0;h<=360;h+=60)g.addColorStop(h/360,rgb(h%360,1,1));c.fillStyle=g;c.beginPath();c.arc(240,240,240,0,7);c.fill();
  const w=c.createRadialGradient(240,240,0,240,240,240);w.addColorStop(0,'#fff');w.addColorStop(1,'#fff0');c.fillStyle=w;c.fill();
  const a=hsv[0]*Math.PI/180,r=hsv[1]*224;c.lineWidth=6;c.strokeStyle='#fff';c.fillStyle=rgb(...hsv);c.beginPath();c.arc(240+Math.cos(a)*r,240+Math.sin(a)*r,16,0,7);c.fill();c.stroke()}
@@ -236,6 +253,9 @@ if(MS){const state=p=>MS.setPlaybackState({playbackState:p}).catch(console.error
  for(const [action,fn] of Object.entries({play:()=>au.play(),pause:()=>au.pause(),nexttrack:()=>step(1),previoustrack:()=>step(-1)}))MS.setActionHandler({action},fn)}
 const two=n=>String(Math.floor(n)).padStart(2,'0'),clock=s=>!isFinite(s)?'0:00':s>=3600?Math.floor(s/3600)+':'+two(s/60%60)+':'+two(s%60):Math.floor(s/60)+':'+two(s%60);
 au.ontimeupdate=au.ondurationchange=()=>{if(au.paused&&!seeking)$('seek').value=au.currentTime/au.duration*1000||0;const [a,b]=$('times').children;a.textContent=clock(au.currentTime);b.textContent=clock(au.duration)};
+const fill=el=>el.style.setProperty('--p',(el.value-el.min)/((el.max||100)-el.min)*100+'%');
+$('volicon').innerHTML=ic('vol');try{au.volume=Math.min(1,Math.max(0,Number(localStorage.volume??1)||0))}catch{}
+$('volume').value=au.volume*100;fill($('volume'));$('volume').oninput=e=>{au.volume=e.target.value/100;fill(e.target);try{localStorage.volume=au.volume}catch{}};
 const setFull=on=>document.startViewTransition?document.startViewTransition(()=>applyFull(on)):applyFull(on);
 const applyFull=on=>{$('bar').classList.toggle('full',on);document.body.classList.toggle('full',on);document.querySelectorAll('.m').forEach(m=>{m.classList.remove('run');const x=m.firstChild;x.textContent=x.textContent.split('\u2003\u2003\u2003')[0]});marquee()};
 $('bar').onclick=e=>{if(!e.target.closest('button,input')&&!$('bar').classList.contains('full')){history.pushState({p:1},'');setFull(true)}};
@@ -249,6 +269,7 @@ async function envelope(t){env=null;if(!motion||t.blob.size>6e7)return;try{const
 const blobs=[...$('bg').children],still=matchMedia('(prefers-reduced-motion:reduce)');let beat=0,vol=0,phase=0,last=0;
 let drawn=false;
 (function frame(now=0){if(!au.paused&&au.duration&&!seeking)$('seek').value=au.currentTime/au.duration*1000;
+ fill($('seek'));
  if(document.hidden||drawn&&(!motion||now-last<32))return requestAnimationFrame(frame);drawn=true;const dt=Math.min(50,now-last);last=now;const pos=au.currentTime*30,i=Math.floor(pos),f=pos-i,on=env&&!au.paused,at=a=>(a[i]||0)*(1-f)+(a[i+1]||0)*f,b=on?at(env.low)**2:0,v=on?at(env.all):0,ease=r=>1-Math.pow(1-r,Math.max(0,dt)/16.7);
  beat+=(b-beat)*ease(b>beat?.18:.05);vol+=(v-vol)*ease(.04);if(!still.matches)phase+=dt*(.00022+vol*.0006);
  blobs.forEach((el,k)=>{const p=phase*(1+k*.27)+k*1.7,x=[15,90,30,75][k]+Math.sin(p)*24,y=[8,35,95,70][k]+Math.cos(p*.8)*16,m=still.matches?0:beat;el.style.transform=`translate3d(${x}vw,${y}vh,0) scale(${3*(.72+m*.38+Math.sin(p*1.7)*.08)})`;el.style.opacity=Math.min(1,.5+.3*Math.sin(p*1.9+k)+vol*.3)});
@@ -259,7 +280,7 @@ $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.durat
  tracks=await req(store('tracks').getAll());albums=await req(store('albums').getAll());render();
  navigator.storage?.persist?.();
  for(const t of tracks)if(t.needGenre===undefined)t.needGenre=!t.genre;fillGenres();
- let fresh=false;for(const a of albums)if(a.cover&&!a.thumb){await thumbs(a,'albums');fresh=true}
- (async()=>{for(const t of tracks){if(t.thumb||t.scanned&&!t.cover)continue;if(!t.cover){t.cover=(await readTags(t.blob).catch(()=>({}))).cover;t.scanned=true;await put('tracks',t)}await thumbs(t,'tracks');fresh||=!!t.thumb;await new Promise(r=>setTimeout(r,30))}if(fresh)render()})();
+ let fresh=false;for(const a of albums)if(a.cover&&a.thumbV!==2){await thumbs(a,'albums');fresh=true}
+ (async()=>{for(const t of tracks){if(t.thumbV===2||t.scanned&&!t.cover)continue;if(!t.cover){t.cover=(await readTags(t.blob).catch(()=>({}))).cover;t.scanned=true;await put('tracks',t)}await thumbs(t,'tracks');fresh||=!!t.thumb;await new Promise(r=>setTimeout(r,30))}if(fresh)render()})();
  const App=window.Capacitor?.Plugins?.App;App?.addListener('backButton',()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if($('bar').classList.contains('full'))history.back();else if(view){view='';render()}else App.minimizeApp()});})();
 </script></body></html>
