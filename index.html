@@ -97,6 +97,9 @@ body.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!import
 /* Сдвиг списка при переходе не должен расширять страницу: из-за этого дёргалась нижняя панель */
 html,body{overflow-x:clip}
 [data-rec]{flex:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-rec].busy svg{animation:listen .8s ease-in-out infinite alternate}#recInfo{flex:1;min-width:0;margin:0}
+#ly{display:none}.full #ly{display:block;position:relative;flex:none;height:55vh;overflow-y:auto;margin-top:24px;padding:12px 18px 30vh;border-radius:24px;background:color-mix(in srgb,var(--ac) 28%,transparent);scrollbar-width:none}#ly::-webkit-scrollbar{display:none}
+#ly p{margin:14px 0;font-size:22px;font-weight:800;line-height:1.3;opacity:.38;cursor:pointer;transition:opacity .35s,scale .35s;transform-origin:left;scale:.96}#ly p.now{opacity:1;scale:1}
+#bar.full{justify-content:safe center}.full>*{flex-shrink:0}
 </style></head><body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="row"><h1>Аналог</h1><button id="gear" aria-label="Настройки"></button></div>
@@ -105,7 +108,7 @@ html,body{overflow-x:clip}
 <div id="head" hidden><button id="back" aria-label="К альбомам"></button><img id="hcover" alt=""><h2></h2><small></small><div class="row"><button id="edAl" aria-label="Изменить альбом"></button><button id="pickTr" aria-label="Выбрать треки"></button><button id="zip" aria-label="Экспорт альбома в ZIP"></button><span style="flex:1"></span><button id="ashuf" aria-label="Слушать вперемешку"></button><button id="aplay" aria-label="Слушать альбом"></button></div></div>
 <div id="prog" role="status" hidden><span></span><div><i></i></div></div><p id="msg" role="status"></p><div id="list"></div><input id="file" type="file" multiple hidden accept="audio/*,.lrc,.txt,.flac,.opus,.ogg,.m4a,.aac,.wav,.mp3,.aif,.aiff,.zip">
 <div id="bar" hidden><button id="down" aria-label="Свернуть"></button><div class="row"><img id="art" alt="" src="data:,"><div id="now">Ничего не играет</div><button id="words" aria-label="Текст песни" ></button></div><div id="times"><span>0:00</span><span>0:00</span></div><input type="range" id="seek" value="0" max="1000" aria-label="Перемотка">
-<div class="row ctl"><button id="shuf" aria-label="Вперемешку" ></button><button id="prev" aria-label="Назад" ></button><button id="play" aria-label="Пуск или пауза" ></button><button id="next" aria-label="Дальше" ></button><button id="rep" aria-label="Повтор" ></button></div><div class="row" id="volrow"><span id="volicon"></span><input type="range" id="volume" min="0" max="100" aria-label="Громкость"></div></div>
+<div class="row ctl"><button id="shuf" aria-label="Вперемешку" ></button><button id="prev" aria-label="Назад" ></button><button id="play" aria-label="Пуск или пауза" ></button><button id="next" aria-label="Дальше" ></button><button id="rep" aria-label="Повтор" ></button></div><div class="row" id="volrow"><span id="volicon"></span><input type="range" id="volume" min="0" max="100" aria-label="Громкость"></div><div id="ly" aria-label="Текст песни"></div></div>
 <dialog id="set"><p>Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><label><input type="checkbox" id="blur"> Размытие панелей</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
 <script>
 const P={"gear": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", "add": "M12 5v14M5 12h14", "album": "M3 7h7l2 2h9v10H3zM12 12v5M9.500 14.500h5", "edit": "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", "dl": "M12 4v11M7 11l5 5 5-5M5 20h14", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "shuf": "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3", "prev": "M6 5v14M19 5L9 12l10 7z", "next": "M18 5v14M5 5l10 7-10 7z", "play": "M7 4l13 8-13 8z", "pause": "M8 5v14M16 5v14", "rep": "M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3", "words": "M4 6h16M4 12h16M4 18h9", "ok": "M5 13l4 4L19 7", "no": "M6 6l12 12M18 6L6 18", "rm": "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13", "down": "M5 9l7 7 7-7", "back": "M15 5l-7 7 7 7", "vol": "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "file": "M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"},ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
@@ -156,7 +159,7 @@ function play(t){if(!t)return;cur=t;URL.revokeObjectURL(au.src);au.src=URL.creat
  showNow();for(const el of [$('art'),$('now')])el.animate([{opacity:0},{opacity:1}],{duration:350,easing:'ease-out'});document.querySelectorAll('.t').forEach(el=>el.classList.toggle('cur',el.dataset.id===t.id));envelope(t);
  if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:al(t.album)?.name||'',artwork:t.cover?[{src:URL.createObjectURL(t.cover)}]:[]});
  navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}}
-function showNow(){$('words').disabled=!cur.lyrics?.trim();$('now').innerHTML=mq(cur.title)+'<small>'+mq(cur.artist)+'</small>';URL.revokeObjectURL($('art').src);const c=cur.cover||al(cur.album)?.cover;$('art').src=c?URL.createObjectURL(c):'data:,';marquee()}
+function showNow(){queueMicrotask(renderLy);$('words').disabled=!cur.lyrics?.trim();$('now').innerHTML=mq(cur.title)+'<small>'+mq(cur.artist)+'</small>';URL.revokeObjectURL($('art').src);const c=cur.cover||al(cur.album)?.cover;$('art').src=c?URL.createObjectURL(c):'data:,';marquee()}
 function choose(title,items){return new Promise(ok=>{const d=$('ask');d.innerHTML=`<p>${esc(title)}</p>`+items.map(([v,l])=>`<button class="opt" data-v="${esc(v)}">${esc(l)}</button>`).join('')+`<button class="opt" data-no>Отмена</button>`;let r=null;d.onclick=e=>{const b=e.target.closest('button');if(!b)return;r=b.dataset.v??null;d.close()};d.onclose=()=>ok(r);d.showModal()})}
 function step(d){let l=queue.map(id=>tracks.find(t=>t.id===id)).filter(Boolean);if(!l.length)l=list();if(!l.length)return;let i=l.findIndex(t=>t.id===cur?.id);i=shuf?Math.floor(Math.random()*l.length):(i+d+l.length)%l.length;play(l[i])}
 function dialog(html,save,remove,done){$('form').innerHTML=html+`<div class="row">${remove?`<button value="rm" aria-label="Удалить">${ic('rm')}</button>`:''}<button value="no" aria-label="Отмена">${ic('no')}</button><button value="ok" aria-label="Сохранить">${ic('ok')}</button></div>`;
@@ -180,10 +183,10 @@ $('form').oncontextmenu=e=>{if(e.target.closest('[data-detect]'))e.preventDefaul
 const ASR=`import{pipeline}from'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 onmessage=async({data:{audio,language}})=>{try{const files={};
  const asr=await pipeline('automatic-speech-recognition','onnx-community/whisper-base',{dtype:'q8',progress_callback:p=>{if(p.status!=='progress')return;files[p.file]=[p.loaded,p.total];const v=Object.values(files);postMessage({info:'Загружаю модель: '+Math.round(v.reduce((n,x)=>n+x[0],0)/1048576)+' МБ'})}});
- const lines=[],step=16000*30;
+ const lines=[],times=[],step=16000*30;
  for(let i=0;i<audio.length;i+=step){postMessage({info:'Распознаю: '+Math.round(i/audio.length*100)+'%'});const part=audio.subarray(i,i+step);let e=0;for(const x of part)e+=x*x;if(Math.sqrt(e/part.length)<.005)continue;
-  const out=await asr(part,{language,task:'transcribe',return_timestamps:true,no_repeat_ngram_size:4});for(const c of out.chunks||[out]){const x=c.text.trim();if(x&&x!==lines[lines.length-1])lines.push(x)}}
- postMessage({text:lines.join('\\n')})}catch(x){postMessage({error:String(x)})}}`;
+  const out=await asr(part,{language,task:'transcribe',return_timestamps:true,no_repeat_ngram_size:4});for(const c of out.chunks||[out]){const x=c.text.trim();if(x&&x!==lines[lines.length-1]){lines.push(x);times.push([i/16000+(c.timestamp?.[0]||0),x])}}}
+ postMessage({text:lines.join('\\n'),sync:times})}catch(x){postMessage({error:String(x)})}}`;
 let job=null;
 function showRec(info){const b=$('form').querySelector('[data-rec]'),p=$('recInfo');if(!b||!p)return;const mine=job&&job.t===editing;b.classList.toggle('busy',!!mine);info=info??(mine?job.info:'');p.textContent=info;p.hidden=!info}
 function endJob(message){job.worker?.terminate();URL.revokeObjectURL(job.src);job=null;showRec(message)}
@@ -197,8 +200,8 @@ async function recognize(t){if(job)return job.t===t?endJob('Распознава
   mine.worker.onmessage=async({data})=>{if(job!==mine)return;if(data.error)return fail(data.error);if(data.info){mine.info=data.info;if(editing===t)showRec();return}
    endJob('');const text=data.text,field=$('form').elements.lyrics;
    if(!text){showRec('Слова разобрать не удалось');return say('Слова разобрать не удалось')}
-   if($('dlg').open&&editing===t){if(!field.value.trim()||await choose('Заменить текущий текст распознанным?',[['y','Заменить']])){field.value=text;showRec('Проверьте текст и сохраните')}}
-   else if(tracks.includes(t)&&!t.lyrics){t.lyrics=text;await put('tracks',t);if(cur===t)$('words').disabled=false;say(`Текст «${t.title}» распознан. Проверьте его`)}};
+   if($('dlg').open&&editing===t){if(!field.value.trim()||await choose('Заменить текущий текст распознанным?',[['y','Заменить']])){field.value=text;t.sync=data.sync;showRec('Проверьте текст и сохраните')}}
+   else if(tracks.includes(t)&&!t.lyrics){t.lyrics=text;t.sync=data.sync;await put('tracks',t);if(cur===t){$('words').disabled=false;renderLy()}say(`Текст «${t.title}» распознан. Проверьте его`)}};
   mine.worker.postMessage({audio,language},[audio.buffer])}catch(x){fail(x)}}
 let recTimer,recHeld=false;
 $('form').addEventListener('click',e=>{if(!e.target.matches('[data-rec]'))return;if(recHeld){recHeld=false;return}recognize(editing)});
@@ -228,21 +231,24 @@ const artOf=p=>{const k=p.findIndex((x,j)=>x===255&&p[j+1]===216&&p[j+2]===255||
 // Убирает временные метки LRC и служебные строки
 const cleanLyrics=x=>String(x||'').replace(/\0/g,'').replace(/\ufeff/g,'').replace(/\r\n?/g,'\n').replace(/\[\d+:\d+([.:]\d+)?\]|<\d+:\d+([.:]\d+)?>|^\[(ar|ti|al|au|by|offset|length|re|ve):.*\]$/gim,'').trim();
 // Ищет текст там, где основные теги его не дали
+const tidy=x=>String(x||'').replace(/\0/g,'').trim();
+function parseLrc(raw){const out=[];for(const line of String(raw||'').split(/\r\n?|\n/)){const tags=[...line.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)],x=cleanLyrics(line);if(x)for(const m of tags)out.push([+m[1]*60+ +m[2].replace(':','.'),x])}return out.length>1?out.sort((a,b)=>a[0]-b[0]):null}
 async function moreLyrics(b){const v=new DataView(b.buffer,b.byteOffset,b.length),str=(x,y,enc='utf-8')=>new TextDecoder(enc).decode(b.subarray(x,y)),ENC=['windows-1251','utf-16','utf-16be','utf-8'];
  if(str(0,3)==='ID3'){const old=b[3]===2,h=old?6:10,safe=i=>b[i]<<21|b[i+1]<<14|b[i+2]<<7|b[i+3],end=Math.min(b.length,10+safe(6));
   for(let i=10;i+h<end&&b[i];){const id=str(i,i+(old?3:4)),n=old?b[i+3]<<16|b[i+4]<<8|b[i+5]:b[3]===4?safe(i+4):v.getUint32(i+4),d=i+h,z=d+n,enc=ENC[b[d]];i=z;if(!enc||z>b.length)continue;
-   if(id==='ULT'||id==='USLT'||(id==='TXXX'||id==='TXX')){const parts=str(d+(id[0]==='U'?4:1),z,enc).replace(/\0+$/,'').split('\0');if(id[0]==='U'||/lyric|текст/i.test(parts[0])){const x=cleanLyrics(parts.slice(1).join('\n'));if(x)return x}}
-   if(id==='SYLT'||id==='SLT'){const w=b[d]===1||b[d]===2?2:1,stop=p=>{while(p+w<=z&&(b[p]||w===2&&b[p+1]))p+=w;return p},lines=[];
-    for(let p=stop(d+6)+w;p<z;){const q=stop(p);lines.push(str(p,q,enc));p=q+w+4}
-    const x=cleanLyrics(lines.join(lines.some(l=>l.startsWith('\n'))?'':'\n'));if(x)return x}}}
+   if(id==='ULT'||id==='USLT'||(id==='TXXX'||id==='TXX')){const parts=str(d+(id[0]==='U'?4:1),z,enc).replace(/\0+$/,'').split('\0');if(id[0]==='U'||/lyric|текст/i.test(parts[0])){const x=tidy(parts.slice(1).join('\n'));if(x)return x}}
+   if(id==='SYLT'||id==='SLT'){const w=b[d]===1||b[d]===2?2:1,stop=p=>{while(p+w<=z&&(b[p]||w===2&&b[p+1]))p+=w;return p},parts=[];
+    for(let p=stop(d+6)+w;p<z;){const q=stop(p);if(q+w+4>z)break;parts.push([v.getUint32(q+w)/1000,str(p,q,enc).replace(/\ufeff/g,'')]);p=q+w+4}
+    const syl=parts.some(x=>x[1].startsWith('\n')),lines=[];for(const [at,x] of parts)if(syl&&lines.length&&!x.startsWith('\n'))lines[lines.length-1][1]+=x;else lines.push([at,x.trim()]);
+    const stamp=t=>'['+Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0')+']',x=tidy(lines.map(l=>(b[d+4]===2?stamp(l[0]):'')+l[1].trim()).join('\n'));if(x)return x}}}
  // APEv2 и Lyrics3 лежат в конце файла
  const from=Math.max(0,b.length-262144),tail=str(from,b.length,'latin1');
- const ape=tail.lastIndexOf('APETAGEX');if(ape>=0){const f=from+ape;let p=f+32-v.getUint32(f+12,true);while(p>=0&&p+8<f){const n=v.getUint32(p,true);let k=p+8;while(k<f&&b[k])k++;if(/lyrics/i.test(str(p+8,k)))return cleanLyrics(str(k+1,k+1+n));p=k+1+n}}
- const l3=tail.lastIndexOf('LYRICS200');if(l3>=6){const size=+tail.slice(l3-6,l3);for(let p=from+l3-6-size+11;p+8<from+l3-6&&p>=0;){const n=+str(p+3,p+8);if(str(p,p+3)==='LYR')return cleanLyrics(str(p+8,p+8+n,'windows-1251'));if(!(n>=0))break;p+=8+n}}
+ const ape=tail.lastIndexOf('APETAGEX');if(ape>=0){const f=from+ape;let p=f+32-v.getUint32(f+12,true);while(p>=0&&p+8<f){const n=v.getUint32(p,true);let k=p+8;while(k<f&&b[k])k++;if(/lyrics/i.test(str(p+8,k)))return tidy(str(k+1,k+1+n));p=k+1+n}}
+ const l3=tail.lastIndexOf('LYRICS200');if(l3>=6){const size=+tail.slice(l3-6,l3);for(let p=from+l3-6-size+11;p+8<from+l3-6&&p>=0;){const n=+str(p+3,p+8);if(str(p,p+3)==='LYR')return tidy(str(p+8,p+8+n,'windows-1251'));if(!(n>=0))break;p+=8+n}}
  // M4A: пользовательское поле с названием LYRICS
  if(str(4,8)==='ftyp'){let found='';const walk=(a,z)=>{while(!found&&a+8<=z){const n=v.getUint32(a),t=str(a+4,a+8,'latin1');if(n<8||a+n>z)break;
    if(t==='moov'||t==='udta'||t==='ilst')walk(a+8,a+n);if(t==='meta')walk(a+12,a+n);
-   if(t==='----'){let name='',text='';for(let c=a+8;c+8<=a+n;){const m=v.getUint32(c),k=str(c+4,c+8,'latin1');if(m<8)break;if(k==='name')name=str(c+12,c+m);if(k==='data')text=str(c+16,c+m);c+=m}if(/lyric/i.test(name))found=cleanLyrics(text)}a+=n}};walk(0,b.length);if(found)return found}
+   if(t==='----'){let name='',text='';for(let c=a+8;c+8<=a+n;){const m=v.getUint32(c),k=str(c+4,c+8,'latin1');if(m<8)break;if(k==='name')name=str(c+12,c+m);if(k==='data')text=str(c+16,c+m);c+=m}if(/lyric/i.test(name))found=tidy(text)}a+=n}};walk(0,b.length);if(found)return found}
  // WAV и AIFF хранят ID3 внутри своего блока
  const head=str(0,4);if(head==='RIFF'||head==='FORM'){const at=tail.lastIndexOf('ID3');const p=at>=0?from+at:-1;if(p>0)return moreLyrics(b.slice(p))}
  return''}
@@ -263,7 +269,7 @@ async function readTags(f){const out={},b=new Uint8Array(await f.arrayBuffer()),
    if(['moov','udta','ilst'].includes(t))walk(a+8,a+n);if(t==='meta')walk(a+12,a+n);
    if(t==='covr')out.cover=artOf(b.subarray(a+8,a+n));if(t==='\xa9gen')out.genre=str(a+24,a+n);if(t==='gnre')out.genre=ID3G[v.getUint16(a+24)-1];if(t==='\xa9lyr')out.lyrics=str(a+24,a+n);a+=n}};walk(0,b.length)}
  if(!out.genre&&str(b.length-128,b.length-125)==='TAG')out.genre=ID3G[b[b.length-1]];
- out.lyrics=cleanLyrics(out.lyrics)||await moreLyrics(b).catch(()=>'');
+ const raw=cleanLyrics(out.lyrics)?out.lyrics:await moreLyrics(b).catch(()=>'');out.sync=parseLrc(raw);out.lyrics=out.sync?out.sync.map(x=>x[1]).join('\n'):cleanLyrics(raw);
  return out}
 // Типичные признаки: темп, доля баса, яркость (Гц), шумность спектра, чёткость ритма, перепады громкости, громкость
 const SOUND={'Эмбиент':[80,.3,900,.05,.08,.35,.06],'Классика':[95,.12,1100,.03,.1,.65,.06],'Акустика':[100,.15,1600,.07,.2,.5,.1],'Джаз':[120,.22,1700,.12,.18,.45,.11],'Лоу-фай':[82,.45,1000,.08,.3,.3,.12],'Поп':[112,.3,2200,.18,.3,.3,.2],'Рок':[125,.25,2600,.25,.25,.25,.22],'Метал':[140,.22,3300,.35,.2,.18,.28],'Хип-хоп':[92,.5,2000,.18,.4,.35,.2],'Трэп':[140,.62,2100,.18,.35,.4,.21],'Фонк':[130,.55,2700,.3,.4,.2,.3],'Танцевальная':[108,.4,2400,.2,.45,.25,.23],'Хаус':[123,.48,2300,.2,.55,.25,.23],'Техно':[130,.55,1900,.22,.6,.2,.24],'Транс':[140,.42,2800,.22,.55,.28,.24],'Драм-н-бэйс':[174,.45,2700,.25,.4,.25,.25],'Дабстеп':[142,.55,2600,.3,.3,.45,.27],
@@ -347,7 +353,7 @@ async function addFiles(picked){let count=0;adding++;work();try{const loose=pick
  for(const g of groups){const side=new Map(g.files.filter(f=>TEXT.test(f.name)).map(f=>[base(f),f]));let num=0;
   for(const f of g.files.filter(f=>AUDIO.test(f.name))){progress(`Добавляю трек ${count+1} из ${total}`,(count+1)/total);const n=base(f),p=n.replace(/^\d{1,3}(\s*[.)]\s*|\s+-\s+|_)/,'').split(' - ');
    const t={id:uid(),file:f.name,blob:f,uri:g.uris?.get(f),n:++num,artist:p.length>1?p.shift():'Неизвестный автор',title:p.join(' - '),album:g.a?.id||view};
-   Object.assign(t,await readTags(f).catch(()=>({})));if(side.has(n))t.lyrics=(await side.get(n).text()).replace(/\[[^\]]*\]/g,'').trim();
+   Object.assign(t,await readTags(f).catch(()=>({})));if(side.has(n)){const raw=await side.get(n).text();t.sync=parseLrc(raw);t.lyrics=t.sync?t.sync.map(x=>x[1]).join('\n'):raw.replace(/\[[^\]]*\]/g,'').trim()}
    if(!t.cover&&g.img)t.cover=g.img;t.needGenre=!t.genre;await put('tracks',t);await thumbs(t,'tracks');tracks.push(t);count++;if(count%5===1)render();await sleep(350)}}
  say(count?'':'Музыка в выбранных файлах не найдена')}catch(x){console.error(x);say('Не все файлы прочитались или не хватило места')}progress(null);adding--;render();fillGenres();work()}
 const DF=window.Capacitor?.Plugins?.DeviceFiles;
@@ -365,7 +371,20 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){if(b.classLis
 $('back').onclick=()=>go(-1,()=>{view='';render()});
 const playAlbum=random=>{const l=list();if(!l.length)return;queue=l.map(t=>t.id);shuf=random;$('shuf').classList.toggle('on',random);play(l[random?Math.floor(Math.random()*l.length):0])};
 $('aplay').onclick=()=>playAlbum(false);$('ashuf').onclick=()=>playAlbum(true);
-$('words').onclick=()=>{$('lyrText').textContent=cur?.lyrics||'Текста пока нет. Добавьте его кнопкой с карандашом.';$('lyr').showModal()};
+// Текст в большой панели
+let lyTimes=[],lyAt=-1,lyHold=0,lyText='';
+function renderLy(){const box=$('ly');if(!cur)return;const lines=(cur.lyrics||'').split('\n').map(x=>x.trim()).filter(Boolean),exact=cur.sync?.length===lines.length,d=isFinite(au.duration)?au.duration:0,total=lines.reduce((n,x)=>n+x.length+8,0);
+ let sum=0;lyTimes=lines.map((x,i)=>{if(exact)return cur.sync[i][0];const at=d*(.05+.9*sum/total);sum+=x.length+8;return at});
+ const html=(lines.length&&!exact?'<small>Время строк примерное</small>':'')+lines.map((x,i)=>`<p data-i="${i}">${esc(x)}</p>`).join('');
+ box.hidden=!lines.length;if(html!==lyText){box.innerHTML=lyText=html;box.scrollTop=0}lyAt=-1}
+function lySync(){const box=$('ly');if(box.hidden||!$('bar').classList.contains('full'))return;let i=-1;while(i+1<lyTimes.length&&lyTimes[i+1]<=au.currentTime+.15)i++;
+ if(i===lyAt)return;lyAt=i;box.querySelector('.now')?.classList.remove('now');const p=box.querySelector(`p[data-i="${i}"]`);p?.classList.add('now');
+ if(performance.now()>lyHold)box.scrollTo({top:p?p.offsetTop-box.clientHeight*.3:0,behavior:'smooth'})}
+for(const ev of ['touchstart','touchmove','wheel','pointerdown'])$('ly').addEventListener(ev,()=>lyHold=performance.now()+4000,{passive:true});
+$('ly').onclick=e=>{const p=e.target.closest('p');if(p&&au.duration){au.currentTime=lyTimes[+p.dataset.i];lyHold=0;lyAt=-1}};
+au.addEventListener('durationchange',renderLy);au.addEventListener('seeked',()=>{lyAt=-1});
+$('words').onclick=()=>{let v;if(!$('bar').classList.contains('full')){history.pushState({p:1},'');v=setFull(true)}
+ Promise.resolve(v?.finished).then(()=>{lyAt=-1;lyHold=0;$('bar').scrollTo({top:$('ly').offsetTop-70,behavior:'smooth'})})};
 let hsv=[217,.7,1];
 const rgb=(h,s,v)=>'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')}).join('');
 function theme(c){const [r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04?v/12.92:((v+.055)/1.055)**2.4}),light=.2126*r+.7152*g+.0722*b>.4,st=document.documentElement.style,mix=(p,o)=>`color-mix(in srgb,${c} ${p}%,${o})`;
@@ -406,11 +425,11 @@ const fill=el=>el.style.setProperty('--p',(el.value-el.min)/((el.max||100)-el.mi
 $('volicon').innerHTML=ic('vol');try{au.volume=Math.min(1,Math.max(0,Number(localStorage.volume??1)||0))}catch{}
 $('volume').value=au.volume*100;fill($('volume'));$('volume').oninput=e=>{au.volume=e.target.value/100;fill(e.target);try{localStorage.volume=au.volume}catch{}};
 const setFull=on=>document.startViewTransition?document.startViewTransition(()=>applyFull(on)):applyFull(on);
-const applyFull=on=>{$('bar').classList.remove('drag');$('bar').style.translate='';$('bar').classList.toggle('full',on);document.body.classList.toggle('full',on);document.querySelectorAll('.m').forEach(m=>{m.classList.remove('run');const x=m.firstChild;x.textContent=x.textContent.split('\u2003\u2003\u2003')[0]});marquee()};
+const applyFull=on=>{lyAt=-1;if(!on)$('bar').scrollTop=0;$('bar').classList.remove('drag');$('bar').style.translate='';$('bar').classList.toggle('full',on);document.body.classList.toggle('full',on);document.querySelectorAll('.m').forEach(m=>{m.classList.remove('run');const x=m.firstChild;x.textContent=x.textContent.split('\u2003\u2003\u2003')[0]});marquee()};
 $('bar').onclick=e=>{if(!e.target.closest('button,input')&&!$('bar').classList.contains('full')){history.pushState({p:1},'');setFull(true)}};
 $('down').onclick=()=>history.back();onpopstate=()=>setFull(false);
 let y0=null,dy=0;const bar=$('bar'),drop=()=>{bar.classList.remove('drag');bar.style.translate=''};
-bar.ontouchstart=e=>{dy=0;y0=bar.classList.contains('full')&&bar.scrollTop<=0&&!e.target.closest('input')?e.touches[0].clientY:null};
+bar.ontouchstart=e=>{dy=0;y0=bar.classList.contains('full')&&bar.scrollTop<=0&&!e.target.closest('input,#ly')?e.touches[0].clientY:null};
 bar.ontouchmove=e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);bar.classList.add('drag');bar.style.translate='0 '+dy+'px'};
 bar.ontouchend=()=>{if(y0!==null&&dy>90)history.back();else drop();y0=null};bar.ontouchcancel=()=>{y0=null;drop()};
 // Фон: громкость считается заранее по копии трека, поэтому вывод звука не меняется
@@ -423,6 +442,7 @@ let drawn=false,shownPos,shownSec;
 (function frame(now=0){if(!au.paused&&au.duration&&!seeking)$('seek').value=au.currentTime/au.duration*1000;
  const sk=$('seek');if(sk.value!==shownPos){shownPos=sk.value;fill(sk)}
  const sec=Math.floor(au.currentTime);if(sec!==shownSec){shownSec=sec;$('times').firstElementChild.textContent=clock(au.currentTime)}
+ lySync();
  if(document.hidden||drawn&&(!motion||now-last<32))return requestAnimationFrame(frame);drawn=true;const dt=Math.min(50,now-last);last=now;const pos=au.currentTime*11025/368,i=Math.floor(pos),f=pos-i,on=env&&!au.paused,at=a=>(a[i]||0)*(1-f)+(a[i+1]||0)*f,b=on?at(env.low)**2:0,v=on?at(env.all):0,ease=r=>1-Math.pow(1-r,Math.max(0,dt)/16.7);
  beat+=(b-beat)*ease(b>beat?.18:.05);vol+=(v-vol)*ease(.04);if(!still.matches)phase+=dt*(.00022+vol*.0006);
  blobs.forEach((el,k)=>{const p=phase*(1+k*.27)+k*1.7,x=[15,90,30,75][k]+Math.sin(p)*24,y=[8,35,95,70][k]+Math.cos(p*.8)*16,m=still.matches?0:beat;el.style.transform=`translate3d(${x}vw,${y}vh,0) scale(${3*(.72+m*.38+Math.sin(p*1.7)*.08)})`;el.style.opacity=Math.min(1,.5+.3*Math.sin(p*1.9+k)+vol*.3)});
@@ -435,7 +455,7 @@ $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.durat
  for(const t of tracks)if(t.needGenre===undefined)t.needGenre=!t.genre;fillGenres();
  let fresh=false;for(const a of albums)if(a.cover&&a.thumbV!==2){await thumbs(a,'albums');fresh=true}
  (async()=>{for(const t of tracks){if(t.thumbV===2||t.scanned&&!t.cover)continue;if(!t.cover){t.cover=(await readTags(t.blob).catch(()=>({}))).cover;t.scanned=true;await put('tracks',t)}await thumbs(t,'tracks');fresh||=!!t.thumb;await new Promise(r=>setTimeout(r,30))}if(fresh)render()})();
- (async()=>{for(const t of [...tracks]){if(t.lyrics||t.lyrScan)continue;const found=(await readTags(t.blob).catch(()=>({}))).lyrics;if(!tracks.includes(t))continue;
-  if(found&&!t.lyrics){t.lyrics=found;if(cur===t)$('words').disabled=false}t.lyrScan=1;await put('tracks',t);await new Promise(r=>setTimeout(r,50))}})();
+ (async()=>{for(const t of [...tracks]){if(t.sync!==undefined)continue;const found=await readTags(t.blob).catch(()=>({}));if(!tracks.includes(t))continue;
+  if(found.lyrics&&!t.lyrics)t.lyrics=found.lyrics;t.sync=found.sync||null;await put('tracks',t);if(cur===t){$('words').disabled=!t.lyrics;renderLy()}await new Promise(r=>setTimeout(r,50))}})();
  const App=window.Capacitor?.Plugins?.App;App?.addListener('backButton',()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if($('bar').classList.contains('full'))history.back();else if(pick)endPick();else if(view)$('back').click();else App.minimizeApp()});})();
 </script></body></html>
