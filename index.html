@@ -113,6 +113,17 @@ html,body{overflow-x:clip}
 <script>
 const P={"gear": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", "add": "M12 5v14M5 12h14", "album": "M3 7h7l2 2h9v10H3zM12 12v5M9.500 14.500h5", "edit": "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", "dl": "M12 4v11M7 11l5 5 5-5M5 20h14", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "shuf": "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3", "prev": "M6 5v14M19 5L9 12l10 7z", "next": "M18 5v14M5 5l10 7-10 7z", "play": "M7 4l13 8-13 8z", "pause": "M8 5v14M16 5v14", "rep": "M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3", "words": "M4 6h16M4 12h16M4 18h9", "ok": "M5 13l4 4L19 7", "no": "M6 6l12 12M18 6L6 18", "rm": "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13", "down": "M5 9l7 7 7-7", "back": "M15 5l-7 7 7 7", "vol": "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "file": "M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"},ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 const $=id=>document.getElementById(id),au=new Audio();
+// Эти два значения подставляет сборка
+const BUILD=0,NATIVE='dev',UPDATES='https://github.com/september7618h-source/analog-updates/releases';
+async function checkUpdate(){const {CapacitorUpdater:U,CapacitorHttp:H}=window.Capacitor?.Plugins||{};if(!U||!H||!BUILD)return;
+ let info;try{const r=await H.get({url:UPDATES+'/latest/download/version.json',connectTimeout:8000,readTimeout:8000});if(r.status!==200)return;info=typeof r.data==='string'?JSON.parse(r.data):r.data}catch(x){return console.error(x)}
+ if(!(info.version>BUILD)||document.querySelector('dialog[open]'))return;const full=info.native!==NATIVE;
+ if(await choose(full?'Вышла новая версия. Для неё нужно установить APK':'Доступно обновление плеера',[['y',full?'Скачать APK':'Обновить']])===null)return;
+ if(full)return window.open(UPDATES+'/download/v'+info.version+'/app-debug.apk','_system');
+ try{progress('Скачиваю обновление',0);await U.addListener('download',e=>progress('Скачиваю обновление',e.percent/100));
+  const bundle=await U.download({url:UPDATES+'/download/v'+info.version+'/bundle.zip',version:String(info.version)});
+  if(adding>0){progress(null);return say('Обновление установится после следующего запуска, когда вы согласитесь снова')}await U.set(bundle)}
+ catch(x){console.error(x);progress(null);say('Не удалось обновить. Проверьте интернет')}}
 let db,tracks=[],albums=[],view='',cur=null,shuf=false,urls=[];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -451,6 +462,8 @@ $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.durat
 (async()=>{try{loadColor(localStorage.accent||'#4d8dff')}catch{}
  const o=indexedDB.open('analog',1);o.onupgradeneeded=()=>['tracks','albums'].forEach(n=>o.result.createObjectStore(n,{keyPath:'id'}));db=await req(o);
  tracks=await req(store('tracks').getAll());albums=await req(store('albums').getAll());render();
+ // Если новая версия не дойдёт до этой строки, плагин вернёт предыдущую
+ window.Capacitor?.Plugins?.CapacitorUpdater?.notifyAppReady().catch(console.error);checkUpdate();
  navigator.storage?.persist?.();
  for(const t of tracks)if(t.needGenre===undefined)t.needGenre=!t.genre;fillGenres();
  let fresh=false;for(const a of albums)if(a.cover&&a.thumbV!==2){await thumbs(a,'albums');fresh=true}

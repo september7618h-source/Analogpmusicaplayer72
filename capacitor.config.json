@@ -1,1 +1,11 @@
-{"appId":"com.analog.player","appName":"Аналог","webDir":"www"}
+{
+ "appId": "com.analog.player",
+ "appName": "Аналог",
+ "webDir": "www",
+ "plugins": {
+  "CapacitorUpdater": {
+   "autoUpdate": false,
+   "statsUrl": ""
+  }
+ }
+}
