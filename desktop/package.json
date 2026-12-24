@@ -1,0 +1,19 @@
+{
+  "name": "analog",
+  "productName": "Analog",
+  "version": "1.0.0",
+  "description": "Аналог",
+  "author": "september7618h-source",
+  "main": "main.js",
+  "dependencies": { "electron-updater": "^6.3.9" },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "com.analog.player",
+    "files": ["main.js", "preload.js", "update.html", "www/**"],
+    "artifactName": "Analog-${version}.${ext}",
+    "win": { "target": "nsis", "icon": "www/icon.png" },
+    "nsis": { "oneClick": true, "perMachine": false },
+    "linux": { "target": "AppImage", "icon": "www/icon.png", "category": "Audio" },
+    "publish": { "provider": "generic", "url": "https://github.com/september7618h-source/Analogpmusicaplayer72-updates/releases/download/desktop/" }
+  }
+}
