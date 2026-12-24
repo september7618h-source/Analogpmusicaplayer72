@@ -220,6 +220,7 @@ function dialog(html,save,remove,done){$('form').innerHTML='<span tabindex="-1" 
 let formStart='';
 const formState=()=>JSON.stringify([...$('form').elements].filter(x=>x.name).map(x=>x.type==='file'?x.files.length:x.value));
 async function closeEditor(){if(formState()===formStart)return $('dlg').close();const v=await choose('Сохранить изменения?',[['ok','Сохранить'],['no','Не сохранять']]);if(v)$('dlg').close(v)}
+$('form').addEventListener('click',e=>{if(e.target.closest('button[value=no]')){e.preventDefault();closeEditor()}});
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();closeEditor()});
 const field=(l,n,v)=>`<label><span class="cap">${l}</span><input name="${n}" value="${esc(v)}"></label>`,pic=`<label class="file">${ic('file')}<span>Выбрать обложку</span><input type="file" name="cover" accept="image/*" hidden></label>`;
 $('form').onchange=e=>{if(e.target.type==='file'&&e.target.files[0])e.target.previousElementSibling.textContent=e.target.files[0].name};
@@ -545,5 +546,5 @@ $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.durat
  (async()=>{for(const t of tracks){if(t.thumbV===2||t.scanned&&!t.cover)continue;if(!t.cover){t.cover=(await readTags(t.blob).catch(()=>({}))).cover;t.scanned=true;await put('tracks',t)}await thumbs(t,'tracks');fresh||=!!t.thumb;await new Promise(r=>setTimeout(r,30))}if(fresh)render()})();
  (async()=>{for(const t of [...tracks]){if(t.sync!==undefined)continue;const found=await readTags(t.blob).catch(()=>({}));if(!tracks.includes(t))continue;
   if(found.lyrics&&!t.lyrics)t.lyrics=found.lyrics;t.sync=found.sync||null;await put('tracks',t);if(cur===t){$('words').disabled=!t.lyrics;renderLy()}await new Promise(r=>setTimeout(r,50))}})();
- const App=window.Capacitor?.Plugins?.App;App?.addListener('backButton',()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if($('bar').classList.contains('full'))history.back();else if(pick)endPick();else if(view)$('back').click();else App.minimizeApp()});})();
+ const App=window.Capacitor?.Plugins?.App;App?.addListener('backButton',()=>{const d=document.querySelector('dialog[open]');if(d)d===$('dlg')?closeEditor():d.close();else if($('bar').classList.contains('full'))history.back();else if(pick)endPick();else if(view)$('back').click();else App.minimizeApp()});})();
 </script></body></html>
