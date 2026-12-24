@@ -9,7 +9,7 @@
   "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
   "build": {
     "appId": "com.analog.player",
-    "files": ["main.js", "preload.js", "update.html", "www/**"],
+    "files": ["main.js", "preload.js", "data.js", "update.html", "www/**"],
     "artifactName": "Analog-${version}.${ext}",
     "win": { "target": "nsis", "icon": "www/icon.png" },
     "nsis": { "oneClick": true, "perMachine": false },
