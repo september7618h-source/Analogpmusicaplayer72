@@ -19,6 +19,7 @@ jobs:
         run: |
           mkdir -p desktop/www
           cp index.html icon.png node_modules/jszip/dist/jszip.min.js node_modules/lamejs/lame.min.js desktop/www/
+          cp aero.jpg desktop/www/ 2>/dev/null || echo "aero.jpg не найден"
           cp ari-w9500.ttf ari-w9500-bold.ttf desktop/www/ 2>/dev/null || echo "Шрифт Windows 98 не найден"
           sed -i -E 's#https://cdnjs[^"]*jszip.min.js#jszip.min.js#; s#https://cdn.jsdelivr[^"]*lame.min.js#lame.min.js#' desktop/www/index.html
           # electron-builder требует значок не меньше 256x256
