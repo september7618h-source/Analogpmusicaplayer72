@@ -466,7 +466,7 @@ $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.durat
  const o=indexedDB.open('analog',1);o.onupgradeneeded=()=>['tracks','albums'].forEach(n=>o.result.createObjectStore(n,{keyPath:'id'}));db=await req(o);
  tracks=await req(store('tracks').getAll());albums=await req(store('albums').getAll());render();
  // Если новая версия не дойдёт до этой строки, плагин вернёт предыдущую
- window.Capacitor?.Plugins?.CapacitorUpdater?.notifyAppReady().catch(console.error);if(BUILD)say('Контрольное обновление, версия '+BUILD);checkUpdate();
+ window.Capacitor?.Plugins?.CapacitorUpdater?.notifyAppReady().catch(console.error);checkUpdate();
  navigator.storage?.persist?.();
  for(const t of tracks)if(t.needGenre===undefined)t.needGenre=!t.genre;fillGenres();
  let fresh=false;for(const a of albums)if(a.cover&&a.thumbV!==2){await thumbs(a,'albums');fresh=true}
