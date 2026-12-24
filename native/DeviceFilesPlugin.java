@@ -5,6 +5,8 @@ import android.database.Cursor;
 import android.media.MediaRouter2;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.DocumentsContract;
+import android.provider.DocumentsContract.Document;
 import android.provider.OpenableColumns;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.*;
@@ -53,6 +55,62 @@ public class DeviceFilesPlugin extends Plugin {
         f.put("uri", uri.toString());
         f.put("name", name);
         files.put(f);
+    }
+
+    // Папка с музыкой: выбирается целиком, вместе с вложенными папками
+    @PluginMethod
+    public void pickFolder(PluginCall call) {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        i.addFlags(RW | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(call, i, "pickedFolder");
+    }
+
+    @ActivityCallback
+    private void pickedFolder(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        Intent data = result.getData();
+        Uri tree = data == null ? null : data.getData();
+        if (tree == null) {
+            JSObject out = new JSObject();
+            out.put("files", new JSArray());
+            call.resolve(out);
+            return;
+        }
+        try {
+            getContext().getContentResolver().takePersistableUriPermission(tree, RW);
+        } catch (SecurityException ignored) { }
+        // Большая папка читается долго, поэтому не в главном потоке
+        new Thread(() -> {
+            try {
+                JSArray files = new JSArray();
+                walk(files, tree, DocumentsContract.getTreeDocumentId(tree), "");
+                JSObject out = new JSObject();
+                out.put("files", files);
+                call.resolve(out);
+            } catch (Exception e) {
+                call.reject("folder read failed", e);
+            }
+        }).start();
+    }
+
+    private void walk(JSArray files, Uri tree, String id, String dir) {
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id);
+        String[] columns = {Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE};
+        try (Cursor c = getContext().getContentResolver().query(children, columns, null, null, null)) {
+            while (c != null && c.moveToNext()) {
+                String child = c.getString(0), name = c.getString(1);
+                if (name == null || name.startsWith(".")) continue;
+                if (Document.MIME_TYPE_DIR.equals(c.getString(2))) {
+                    walk(files, tree, child, dir + "/" + name);
+                } else {
+                    JSObject f = new JSObject();
+                    f.put("uri", DocumentsContract.buildDocumentUriUsingTree(tree, child).toString());
+                    f.put("name", name);
+                    f.put("dir", dir);
+                    files.put(f);
+                }
+            }
+        }
     }
 
     @PluginMethod
