@@ -204,7 +204,7 @@ html[data-skin=win98] :is(button,.t,.chip,.file):active{transform:none!important
 <div class="row" id="tabs"><button data-tab="al"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Альбомы</span></button><button data-tab="tr"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Треки</span></button><span style="flex:1"></span><button id="add" aria-label="Добавить музыку"></button></div>
 <input type="search" id="q" placeholder="Поиск по трекам и альбомам" aria-label="Поиск"><div class="row" id="pickbar" hidden><button id="pickNo" aria-label="Отмена"></button><b></b><button id="pickOk" aria-label="Готово"></button></div>
 <div id="head" hidden><button id="back" aria-label="К альбомам"></button><img id="hcover" alt=""><h2></h2><small></small><div class="row"><button id="edAl" aria-label="Изменить альбом"></button><button id="pickTr" aria-label="Выбрать треки"></button><button id="zip" aria-label="Загрузить альбом из ZIP"></button><span style="flex:1"></span><button id="ashuf" aria-label="Слушать вперемешку"></button><button id="aplay" aria-label="Слушать альбом"></button></div></div>
-<style>#upd{position:fixed;left:8px;right:8px;top:8px;z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:460px;margin:0 auto;padding:14px 16px;border-radius:18px;border:1px solid #ffffff26;background:var(--surf,color-mix(in srgb,var(--ac) 18%,#05060c))}#upd[hidden]{display:none}#upd span{flex:1 0 100%}#upd button{flex:1}body.full>#upd{visibility:visible}</style>
+<style>#upd{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:460px;margin:0 auto;padding:14px 16px;border-radius:18px;border:1px solid #ffffff26;background:var(--surf,color-mix(in srgb,var(--ac) 18%,#05060c))}#upd[hidden]{display:none}#upd span{flex:1 0 100%}#upd button{flex:1}body.full>#upd{visibility:visible}</style>
 <style>/* Windows 98: без теней */
 html[data-skin=win98]:not(#a#b),html[data-skin=win98] :not(#a#b),html[data-skin=win98] :not(#a#b)::before,html[data-skin=win98] :not(#a#b)::after{box-shadow:none!important;text-shadow:none!important}
 html[data-skin=win98] :not(#a#b)::backdrop{box-shadow:none!important}
@@ -221,20 +221,29 @@ const P={"gear": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", "add": "M12 5v1
 const $=id=>document.getElementById(id),au=new Audio();
 // Эти два значения подставляет сборка
 const BUILD=0,NATIVE='dev',UPDATES='https://github.com/september7618h-source/Analogpmusicaplayer72-updates/releases';
-async function checkUpdate(){const {CapacitorUpdater:U,CapacitorHttp:H}=window.Capacitor?.Plugins||{};if(!U||!H||!BUILD)return;
- let info;try{const r=await H.get({url:UPDATES+'/latest/download/version.json',connectTimeout:8000,readTimeout:8000});if(r.status!==200)return;info=typeof r.data==='string'?JSON.parse(r.data):r.data}catch(x){return console.error(x)}
- if(!(info.version>BUILD)||document.querySelector('dialog[open]'))return;const full=info.native!==NATIVE;
- if(await choose(full?'Вышла новая версия. Для неё нужно установить APK':'Доступно обновление плеера',[['y',full?'Скачать APK':'Обновить']])===null)return;
- if(full)return window.open(UPDATES+'/download/v'+info.version+'/app-debug.apk','_system');
- try{progress('Скачиваю обновление: 0%',0);await U.addListener('download',e=>progress('Скачиваю обновление: '+Math.round(e.percent)+'%',e.percent/100));
-  const bundle=await U.download({url:UPDATES+'/download/v'+info.version+'/bundle.zip',version:String(info.version),checksum:info.checksum});
-  if(adding>0){progress(null);return say('Обновление установится после следующего запуска, когда вы согласитесь снова')}await U.set(bundle)}
- catch(x){console.error(x);progress(null);say('Не удалось обновить: '+(x?.message||x))}}
-// Компьютер: своя плашка обновления, загрузка идёт в отдельном окне
-window.desktop?.onUpdate(v=>{const p=$('upd');p.querySelector('span').textContent='Доступно обновление '+v;p.hidden=false;
- $('updNo').onclick=()=>p.hidden=true;
- $('updGo').onclick=()=>{if(adding>0)return say('Сначала дождитесь окончания добавления треков');const c=getComputedStyle(p),b=getComputedStyle($('updGo'));p.hidden=true;
-  window.desktop.install({bg:c.backgroundColor,fg:c.color,line:c.borderTopColor,radius:c.borderTopLeftRadius,font:c.fontFamily,ac:getComputedStyle(document.documentElement).getPropertyValue('--ac').trim(),btn:b.backgroundColor})}});
+let updating=false;
+async function checkUpdate(){const {CapacitorUpdater:U,CapacitorHttp:H}=window.Capacitor?.Plugins||{};if(!U||!H||!BUILD||updating)return;
+ let info;try{const r=await H.get({url:UPDATES+'/latest/download/version.json?t='+Date.now(),connectTimeout:8000,readTimeout:8000});if(r.status!==200)return;info=typeof r.data==='string'?JSON.parse(r.data):r.data}catch(x){return console.error(x)}
+ if(!(info.version>BUILD)||updating)return;const full=info.native!==NATIVE;
+ plate(info.version,full?'Вышла новая версия. Для неё нужно установить APK':'Доступно обновление плеера',full?'Скачать APK':'Обновить',async()=>{$('upd').hidden=true;
+  if(full)return window.open(UPDATES+'/download/v'+info.version+'/app-debug.apk','_system');
+  updating=true;let listener;
+  try{progress('Скачиваю обновление: 0%',0);listener=await U.addListener('download',e=>progress('Скачиваю обновление: '+Math.round(e.percent)+'%',e.percent/100));
+   const bundle=await U.download({url:UPDATES+'/download/v'+info.version+'/bundle.zip',version:String(info.version),checksum:info.checksum});
+   if(adding>0){progress(null);return say('Обновление установится, когда добавление треков закончится и вы нажмёте «Обновить» снова')}await U.set(bundle)}
+  catch(x){console.error(x);progress(null);say('Не удалось обновить: '+(x?.message||x))}
+  finally{updating=false;listener?.remove()}})}
+// Проверка каждую минуту и при возвращении в приложение
+setInterval(()=>{if(!document.hidden)checkUpdate()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+// Плашка обновления: «Позже» прячет эту версию до следующего запуска
+let skipped;
+function plate(version,text,button,go){const p=$('upd');if(version===skipped)return;p.querySelector('span').textContent=text;$('updGo').textContent=button;p.hidden=false;
+ $('updNo').onclick=()=>{skipped=version;p.hidden=true};$('updGo').onclick=go}
+// Компьютер: загрузка идёт в отдельном окне
+window.desktop?.onUpdate(v=>plate(v,'Доступно обновление '+v,'Обновить',()=>{if(adding>0)return say('Сначала дождитесь окончания добавления треков');
+ const p=$('upd'),c=getComputedStyle(p),b=getComputedStyle($('updGo'));p.hidden=true;
+ window.desktop.install({bg:c.backgroundColor,fg:c.color,line:c.borderTopColor,radius:c.borderTopLeftRadius,font:c.fontFamily,ac:getComputedStyle(document.documentElement).getPropertyValue('--ac').trim(),btn:b.backgroundColor})}));
 let db,tracks=[],albums=[],view='',cur=null,shuf=false,urls=[],calmUntil=0;
 const calm=()=>new Promise(r=>setTimeout(r,Math.max(0,calmUntil-performance.now())));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
