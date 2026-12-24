@@ -198,6 +198,21 @@ html[data-skin=win98] #stv img{border-radius:0!important;box-shadow:none!importa
 /* Windows 98: всё переключается мгновенно */
 html[data-skin=win98] *:not(.m>span,.busy svg),html[data-skin=win98] *::before,html[data-skin=win98] ::backdrop{transition:none!important;animation:none!important}
 html[data-skin=win98] :is(button,.t,.chip,.file):active{transform:none!important}
+/* Статистика без лагов: под карточками только плавный фон, поэтому их размытие не нужно */
+html:not([data-skin=win98]):not([data-skin=sc]) #stv#stv :is(.t,button){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* То же переливание, но сдвигом слоя (transform), без перерисовки карточек в каждом кадре */
+html.grad:not([data-skin=win98]):not([data-skin=sc]):not([data-skin=sp]) #stv#stv .t,html.spshim[data-skin=sp] #stv#stv .t{position:relative;isolation:isolate;overflow:hidden;background-image:none!important;animation:none!important}
+html.grad:not([data-skin=win98]):not([data-skin=sc]):not([data-skin=sp]) #stv#stv .t::before,html.spshim[data-skin=sp] #stv#stv .t::before{content:"";position:absolute;top:0;bottom:0;left:0;width:400%;z-index:-1;pointer-events:none;background-repeat:repeat-x;background-size:75% 100%;animation:slide 9s linear infinite}
+html.grad:not([data-skin=win98]):not([data-skin=sc]):not([data-skin=sp]) #stv#stv .t::before{background-image:linear-gradient(115deg,color-mix(in srgb,var(--ac) 12%,transparent),color-mix(in srgb,var(--ac) 55%,transparent) 25%,color-mix(in srgb,color-mix(in srgb,var(--ac),#fff 45%) 45%,transparent) 38%,color-mix(in srgb,color-mix(in srgb,var(--ac),#000 45%) 55%,transparent) 62%,color-mix(in srgb,var(--ac) 12%,transparent))}
+html.spshim[data-skin=sp] #stv#stv .t::before{background-image:linear-gradient(115deg,color-mix(in srgb,var(--ac) 8%,transparent),color-mix(in srgb,var(--ac) 45%,transparent) 28%,color-mix(in srgb,color-mix(in srgb,var(--ac),#fff 45%) 30%,transparent) 42%,color-mix(in srgb,color-mix(in srgb,var(--ac),#000 45%) 50%,transparent) 65%,color-mix(in srgb,var(--ac) 8%,transparent))}
+@keyframes slide{to{transform:translateX(-75%)}}
+@media (prefers-reduced-motion:reduce){html.grad:not([data-skin=win98]):not([data-skin=sc]):not([data-skin=sp]) #stv#stv .t::before,html.spshim[data-skin=sp] #stv#stv .t::before{animation:none}}
+/* Ползунки в настройках и окнах: дорожка и бегунок видны в любой теме и с любым цветом */
+html:root body :is(#setv,dialog) input[type=range]:not(#_):not(#__){background:color-mix(in srgb,var(--fg) 28%,transparent)!important}
+html:root body :is(#setv,dialog) input[type=range]:not(#_):not(#__)::-webkit-slider-thumb{background:var(--fg)}
+/* Spotify: больше чёрного в фоне */
+html[data-skin=sp]:root{background:radial-gradient(120% 60% at 0 0,color-mix(in srgb,var(--ac) 24%,#000),transparent 60%),radial-gradient(100% 50% at 100% 45%,color-mix(in srgb,var(--ac) 6%,transparent),transparent 70%),linear-gradient(color-mix(in srgb,var(--ac) 5%,#000),#000 45%) fixed #000!important}
+html[data-skin=sp]:root #bg#bg{filter:brightness(.22)}
 </style></head><body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="row"><h1>Аналог</h1><button id="gear" aria-label="Настройки"></button></div>
@@ -595,7 +610,7 @@ function lensFilter(w,h,r){const id=`lens-${w}-${h}-${r}`;if(made.has(id))return
  g.putImageData(img,0,0);const f=document.createElementNS(NS,'filter'),add=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);f.append(e)};
  for(const [k,v] of Object.entries({id,x:0,y:0,width:w,height:h,filterUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
  add('feImage',{href:c.toDataURL(),x:0,y:0,width:w,height:h,result:'map'});add('feDisplacementMap',{in:'SourceGraphic',in2:'map',scale:b*1.6,xChannelSelector:'R',yChannelSelector:'G'});defs.append(f);made.add(id);return id}
-const GLASS='button:not(.strip button,.alb),#bar,dialog:not(.mid)',sizes=new ResizeObserver(()=>queueLenses());
+const GLASS='button:not(.strip button,.alb,#stv button),#bar,dialog:not(.mid)',sizes=new ResizeObserver(()=>queueLenses());
 let lensWait=0;const queueLenses=()=>{lensWait||=requestAnimationFrame(()=>{lensWait=0;lenses()})};
 function lenses(){const on=refract&&blurOn&&!document.documentElement.dataset.skin;
  for(const el of document.querySelectorAll(GLASS)){sizes.observe(el);const w=el.offsetWidth,h=el.offsetHeight;let v='';if(on&&w&&h&&!el.matches('#bar.full')){const size=w+'x'+h;if(el.lensSize!==size){el.lensSize=size;el.lens=`url(#${lensFilter(w,h,Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,w/2,h/2)))}) blur(3px) saturate(180%)`}v=el.lens}if(el.style.backdropFilter!==v)el.style.backdropFilter=v}}
@@ -714,16 +729,16 @@ async function compute(){await save(e);const L=await req((await ev()).getAll()),
  const total=L.reduce((s,x)=>s+x.s,0),part=x=>x.d?Math.min(1,x.s/x.d):0;
  const done=L.filter(x=>x.d&&!(x===L.at(-1)&&!au.paused)),skips=done.filter(x=>part(x)<.5);
  const uq=f=>new Set(P.map(f).filter(Boolean)).size;
- const sum=(n,f)=>[...Array(n).keys()].map(i=>L.reduce((s,x)=>s+(f(new Date(x.t))===i?x.s:0),0));raw={L,P,h:sum(24,d=>d.getHours()),w:sum(7,d=>(d.getDay()+6)%7)};
+ const H=Array(24).fill(0),W=Array(7).fill(0);for(const x of L){const d=new Date(x.t);H[d.getHours()]+=x.s;W[(d.getDay()+6)%7]+=x.s}raw={L,P,h:H,w:W};
  R.plays=P.length;R.time=dur(total);R.uniq=[uq(key),uq(x=>x.a),uq(alb)].join(' / ');
  R.top='Треки\n'+top(rank(P,key))+'\nАльбомы\n'+top(rank(P,alb))+'\nЖанры\n'+top(rank(P,x=>x.g));
  R.fav=rank(P,alb)[0]?.[0]||'—';
  const perDay=rank(L,x=>String(day(x.t)),x=>x.s),days=perDay.map(x=>+x[0]).sort((a,b)=>a-b),today=day(now);
  let run=0,best=0,prev;for(const d of days){run=d===prev+1?run+1:1;prev=d;best=Math.max(best,run)}
  R.streak=`сейчас ${prev>=today-1?run:0}, рекорд ${best}, пропущено дней ${days.length?Math.max(0,today-days[0]+1-days.length):0}`;
- const spread=(names,f)=>names.map((n,i)=>[n,L.reduce((s,x)=>s+(f(new Date(x.t))===i?x.s:0),0)]).filter(x=>x[1]).map(([n,s])=>n+': '+dur(s)).join('\n')||'—';
- R.hours=spread([...Array(24).keys()].map(h=>h+':00'),d=>d.getHours());
- R.week=spread(['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],d=>(d.getDay()+6)%7);
+ const spread=(names,v)=>names.map((n,i)=>[n,v[i]]).filter(x=>x[1]).map(([n,s])=>n+': '+dur(s)).join('\n')||'—';
+ R.hours=spread([...Array(24).keys()].map(h=>h+':00'),H);
+ R.week=spread(['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],W);
  R.period=[['Неделя',7],['Месяц',30],['Квартал',91],['Полгода',182],['Год',365],['Всё время',1e5]].map(([n,d])=>n+': '+(rank(L.filter(x=>now-x.t<d*DAY),alb,x=>x.s)[0]?.[0]||'—')).join('\n');
  R.daily=days.length?`в среднем ${dur(total/days.length)}, максимум ${dur(perDay[0][1])}`:'—';
  const full=done.filter(x=>part(x)>=.9).length;
@@ -773,9 +788,17 @@ document.head.append(css);
 $('list').insertAdjacentHTML('afterend','<div id="stv"></div><input type="file" id="stf" accept=".json" hidden>');
 const tabs=$('tabs'),al0=tabs.querySelector('[data-tab=tr]');
 al0.insertAdjacentHTML('afterend','<button data-tab="st"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Статистика</span></button>');
-let other=null,busy=false,again=false,shownStats,back=0,per=0;
-const fade=()=>document.startViewTransition&&!win98()?document.startViewTransition(()=>paint()):paint();
-async function paint(anim){if(busy){again=true;return}busy=true;try{
+let other=null,busy=false,again=false,enter=false,shownStats,back=0,per=0;
+// Меняем только то, что изменилось: картинки и анимации не пересоздаются и не мигают
+function morph(a,b){const next=[...b.childNodes];next.forEach((y,i)=>{const x=a.childNodes[i];if(!x)return a.append(y);if(x.nodeName!==y.nodeName)return x.replaceWith(y);
+ if(x.nodeType===3){if(x.data!==y.data)x.data=y.data;return}
+ for(const {name} of [...x.attributes])if(!y.hasAttribute(name)&&!(name==='style'&&x.nodeName==='BUTTON'))x.removeAttribute(name);
+ for(const {name,value} of [...y.attributes])if(x.getAttribute(name)!==value)x.setAttribute(name,value);
+ morph(x,y)});while(a.childNodes.length>next.length)a.lastChild.remove()}
+const fade=async sel=>{await paint();if(!win98())$('stv').querySelector(sel)?.closest('.t')?.animate([{opacity:.35},{opacity:1}],{duration:250,easing:'ease-out'})};
+let job;
+function paint(){if(busy){again=true;return job}busy=true;return job=draw()}
+async function draw(){try{
  const S=await compute(),V=Object.fromEntries(S.map(x=>[x[0],x[2]])),o=new Map(other?.stats.map(x=>[x[0],x[2]]));
  const track=name=>tracks.find(t=>name===(t.artist||'Неизвестный')+' — '+t.title)||tracks.find(t=>name===al(t.album)?.name+' ('+(t.artist||'Неизвестный')+')')||tracks.find(t=>name===t.artist);
  const pic=name=>{const t=track(name);return t?.thumb?`<img src="${url(t.thumb)}" alt="">`:''};
@@ -795,12 +818,13 @@ async function paint(anim){if(busy){again=true;return}busy=true;try{
   for(const [name,items] of G){const c=S.filter(x=>x[0] in items&&!shown.includes(x[0]));if(c.length)h+=`<h2>${name}</h2><div class="stg">${c.map(([,l,v])=>`<div class="t col${v.split('\n').length>2?' wide':''}"><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>`}}
  if(other)h+=`<h2>Сравнение с файлом от ${esc(other.date)}</h2>${S.map(([k,l,v])=>`<div class="t col" style="white-space:pre-line"><b>${l}</b><small>Здесь</small>${esc(v)}<small>В файле</small>${esc(o.get(k)??'не собиралось')}</div>`).join('')}`;
  h+=`<div class="a"><button data-do="copy">Копировать</button><button data-do="exp">Экспорт</button><button data-do="imp">${other?'Убрать сравнение':'Сравнить'}</button></div>`;
- if(h!==shownStats)$('stv').innerHTML=shownStats=h;if(anim&&!win98())$('stv').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0'}],350)
-}finally{busy=false;if(again){again=false;paint()}}}
-const base=render;let was='';render=()=>{base();document.body.classList.toggle('stats',tab==='st');if(tab==='st')paint(was!=='st');was=tab};
+  if(h!==shownStats){const t=document.createElement('template');t.innerHTML=shownStats=h;morph($('stv'),t.content)}
+ if(enter){enter=false;$('stv').style.opacity='';if(!win98())$('stv').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0'}],350)}
+}finally{busy=false;if(again){again=false;await paint()}else $('stv').style.opacity=''}}
+const base=render;let was='';render=()=>{base();document.body.classList.toggle('stats',tab==='st');if(tab==='st'){if(was!=='st'){enter=true;$('stv').style.opacity=0}paint()}was=tab};
 setInterval(()=>{if(tab==='st'&&!au.paused&&!document.hidden)paint()},5000);
 $('stf').onchange=async x=>{try{const d=JSON.parse(await x.target.files[0].text());if(d.app!=='analog-stats'||!Array.isArray(d.stats))throw 0;other=d;paint()}catch{say('Это не файл статистики')}x.target.value=''};
-$('stv').onclick=async x=>{const c=x.target.closest('[data-cal]'),p=x.target.closest('[data-per]');if(c){back=Math.max(0,back+Number(c.dataset.cal));return fade()}if(p){per=Number(p.dataset.per);return fade()}
+$('stv').onclick=async x=>{const c=x.target.closest('[data-cal]'),p=x.target.closest('[data-per]');if(c){back=Math.max(0,back+Number(c.dataset.cal));return fade('.cal')}if(p){per=Number(p.dataset.per);await paint();if(!win98())$('stv').querySelector('.chips2')?.nextElementSibling?.animate([{opacity:.35},{opacity:1}],{duration:250,easing:'ease-out'});return}
  const a=x.target.closest('[data-do]')?.dataset.do;if(!a)return;
  if(a==='imp'){if(other){other=null;return paint()}return $('stf').click()}
  const S=await compute();
