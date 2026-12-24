@@ -124,7 +124,8 @@ async function checkUpdate(){const {CapacitorUpdater:U,CapacitorHttp:H}=window.C
   const bundle=await U.download({url:UPDATES+'/download/v'+info.version+'/bundle.zip',version:String(info.version),checksum:info.checksum});
   if(adding>0){progress(null);return say('Обновление установится после следующего запуска, когда вы согласитесь снова')}await U.set(bundle)}
  catch(x){console.error(x);progress(null);say('Не удалось обновить: '+(x?.message||x))}}
-let db,tracks=[],albums=[],view='',cur=null,shuf=false,urls=[];
+let db,tracks=[],albums=[],view='',cur=null,shuf=false,urls=[],calmUntil=0;
+const calm=()=>new Promise(r=>setTimeout(r,Math.max(0,calmUntil-performance.now())));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const store=(n,m='readonly')=>db.transaction(n,m).objectStore(n);
@@ -166,8 +167,8 @@ function endPick(){view=pick.album;pick=null;q=$('q').value='';render();scrollTo
 async function savePick(){const {album,ids}=pick,changed=tracks.filter(t=>ids.has(t.id)!==inAl(t,album));endPick();
  for(const [i,t] of changed.entries()){progress('Сохраняю изменения',(i+1)/changed.length);const main=t.album,rest=albumsOf(t).filter(x=>x!==album);setAlbums(t,ids.has(t.id)?[...rest,album]:rest);
   if(t.album!==main)await saveFile(t);else await put('tracks',t)}progress(null);render()}
-function play(t){if(!t)return;cur=t;URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(t.blob);env=null;$('bar').hidden=false;au.play().catch(e=>{if(cur===t&&e.name!=='AbortError')say('Этот формат телефон не воспроизводит')});
- showNow();for(const el of [$('art'),$('now')])el.animate([{opacity:0},{opacity:1}],{duration:350,easing:'ease-out'});document.querySelectorAll('.t').forEach(el=>el.classList.toggle('cur',el.dataset.id===t.id));setTimeout(()=>cur===t&&envelope(t),600);
+function play(t){if(!t)return;cur=t;URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(t.blob);env=null;if($('bar').hidden)calmUntil=performance.now()+950;au.play().catch(e=>{if(cur===t&&e.name!=='AbortError')say('Этот формат телефон не воспроизводит')});
+ showNow();if($('bar').hidden)Promise.race([$('art').decode().catch(()=>{}),new Promise(r=>setTimeout(r,150))]).then(()=>{if(cur===t){$('bar').hidden=false;marquee()}});else for(const el of [$('art'),$('now')])el.animate([{opacity:0},{opacity:1}],{duration:350,easing:'ease-out'});document.querySelectorAll('.t').forEach(el=>el.classList.toggle('cur',el.dataset.id===t.id));setTimeout(()=>cur===t&&envelope(t),1000);
  if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:al(t.album)?.name||'',artwork:t.cover?[{src:url(t.cover)}]:[]});
  navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}}
 function showNow(){queueMicrotask(renderLy);$('words').disabled=!cur.lyrics?.trim();$('now').innerHTML=mq(cur.title)+'<small>'+mq(cur.artist)+'</small>';URL.revokeObjectURL($('art').src);const c=cur.cover||al(cur.album)?.cover;$('art').src=c?URL.createObjectURL(c):'data:,';marquee()}
@@ -386,8 +387,8 @@ $('aplay').onclick=()=>playAlbum(false);$('ashuf').onclick=()=>playAlbum(true);
 let lyTimes=[],lyAt=-1,lyHold=0,lyText='';
 function renderLy(){const box=$('ly');if(!cur)return;const lines=(cur.lyrics||'').split('\n').map(x=>x.trim()).filter(Boolean),exact=cur.sync?.length===lines.length,d=isFinite(au.duration)?au.duration:0,total=lines.reduce((n,x)=>n+x.length+8,0);
  let sum=0;lyTimes=lines.map((x,i)=>{if(exact)return cur.sync[i][0];const at=d*(.05+.9*sum/total);sum+=x.length+8;return at});
- const html=(lines.length&&!exact?'<small>Время строк примерное</small>':'')+lines.map((x,i)=>`<p data-i="${i}">${esc(x)}</p>`).join('');
- box.hidden=!lines.length;if(html!==lyText){box.innerHTML=lyText=html;box.scrollTop=0}lyAt=-1}
+ const html=(!lines.length?'<small>Текста пока нет. Добавьте его в редактировании трека.</small>':!exact?'<small>Время строк примерное</small>':'')+lines.map((x,i)=>`<p data-i="${i}">${esc(x)}</p>`).join('');
+ box.hidden=false;if(html!==lyText){box.innerHTML=lyText=html;box.scrollTop=0}lyAt=-1}
 function lySync(){const box=$('ly');if(box.hidden||!$('bar').classList.contains('full'))return;let i=-1;while(i+1<lyTimes.length&&lyTimes[i+1]<=au.currentTime+.15)i++;
  if(i===lyAt)return;lyAt=i;box.querySelector('.now')?.classList.remove('now');const p=box.querySelector(`p[data-i="${i}"]`);p?.classList.add('now');
  if(performance.now()>lyHold)box.scrollTo({top:p?p.offsetTop-box.clientHeight*.3:0,behavior:'smooth'})}
@@ -417,20 +418,19 @@ let motion=true;try{motion=localStorage.motion!=='0'}catch{}
 $('motion').onchange=e=>{motion=e.target.checked;try{localStorage.motion=motion?'1':'0'}catch{}if(motion&&cur)envelope(cur)};
 $('newAl').onclick=()=>editAlbum({id:uid(),name:''},true);$('edAl').onclick=()=>editAlbum(al(view));
 for(const [id,n] of Object.entries({add:'add',newAl:'album',edAl:'edit',pickTr:'add',pickNo:'no',pickOk:'ok',back:'back',aplay:'play',ashuf:'shuf',zip:'zip',down:'down',words:'words',shuf:'shuf',prev:'prev',play:'play',next:'next',rep:'rep',close:'no',gear:'gear',setOk:'ok'}))$(id).innerHTML=ic(n);
-au.onplaying=()=>{$('bar').hidden=false;marquee()};au.onplay=()=>$('play').innerHTML=ic('pause');au.onpause=()=>$('play').innerHTML=ic('play');
+au.onplay=()=>$('play').innerHTML=ic('pause');au.onpause=()=>$('play').innerHTML=ic('play');
 $('play').onclick=()=>!cur?play(list()[0]):au.paused?au.play():au.pause();$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
 $('shuf').onclick=e=>{shuf=!shuf;e.target.classList.toggle('on',shuf)};$('rep').onclick=e=>{au.loop=!au.loop;e.target.classList.toggle('on',au.loop)};
 au.onended=()=>step(1);
 const MS=window.Capacitor?.isNativePlatform()&&window.Capacitor.Plugins.MediaSession;
 if(MS){const state=p=>MS.setPlaybackState({playbackState:p}).catch(console.error);
- au.addEventListener('play',async()=>{const t=cur,c=t.cover||al(t.album)?.cover;state('playing');
-  await new Promise(r=>setTimeout(r,500));if(cur!==t)return;
+ au.addEventListener('play',async()=>{const t=cur,c=t.cover||al(t.album)?.cover;await calm();if(cur!==t)return;if(!au.paused)state('playing');
   const small=c&&await createImageBitmap(c,{resizeWidth:512}).then(b=>{const k=new OffscreenCanvas(b.width,b.height);k.getContext('2d').drawImage(b,0,0);b.close();return k.convertToBlob({type:'image/jpeg',quality:.85})}).catch(()=>c);
   const art=small?await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(small)}):null;
   if(cur!==t)return;
   MS.setMetadata({title:t.title,artist:t.artist,album:al(t.album)?.name||'',artwork:art?[{src:art}]:[]}).catch(console.error)});
  au.addEventListener('pause',()=>state('paused'));
- const place=()=>isFinite(au.duration)&&MS.setPositionState({duration:au.duration,position:au.currentTime,playbackRate:au.playbackRate}).catch(console.error);
+ const place=async()=>{await calm();if(isFinite(au.duration))MS.setPositionState({duration:au.duration,position:au.currentTime,playbackRate:au.playbackRate}).catch(console.error)};
  for(const ev of ['durationchange','playing','pause','seeked'])au.addEventListener(ev,place);
  for(const [action,fn] of Object.entries({play:()=>au.play(),pause:()=>au.pause(),nexttrack:()=>step(1),previoustrack:()=>step(-1)}))MS.setActionHandler({action},fn)}
 const two=n=>String(Math.floor(n)).padStart(2,'0'),clock=s=>!isFinite(s)?'0:00':s>=3600?Math.floor(s/3600)+':'+two(s/60%60)+':'+two(s%60):Math.floor(s/60)+':'+two(s%60);
@@ -457,7 +457,7 @@ let drawn=false,shownPos,shownSec;
  const sk=$('seek');if(sk.value!==shownPos){shownPos=sk.value;fill(sk)}
  const sec=Math.floor(au.currentTime);if(sec!==shownSec){shownSec=sec;$('times').firstElementChild.textContent=clock(au.currentTime)}
  lySync();
- if(document.hidden||drawn&&(!motion||now-last<32))return requestAnimationFrame(frame);drawn=true;const dt=Math.min(50,now-last);last=now;const pos=au.currentTime*11025/368,i=Math.floor(pos),f=pos-i,on=env&&!au.paused,at=a=>(a[i]||0)*(1-f)+(a[i+1]||0)*f,b=on?at(env.low)**2:0,v=on?at(env.all):0,ease=r=>1-Math.pow(1-r,Math.max(0,dt)/16.7);
+ if(document.hidden||drawn&&(!motion||now-last<32||now<calmUntil))return requestAnimationFrame(frame);drawn=true;const dt=Math.min(50,now-last);last=now;const pos=au.currentTime*11025/368,i=Math.floor(pos),f=pos-i,on=env&&!au.paused,at=a=>(a[i]||0)*(1-f)+(a[i+1]||0)*f,b=on?at(env.low)**2:0,v=on?at(env.all):0,ease=r=>1-Math.pow(1-r,Math.max(0,dt)/16.7);
  beat+=(b-beat)*ease(b>beat?.18:.05);vol+=(v-vol)*ease(.04);if(!still.matches)phase+=dt*(.00022+vol*.0006);
  blobs.forEach((el,k)=>{const p=phase*(1+k*.27)+k*1.7,x=[15,90,30,75][k]+Math.sin(p)*24,y=[8,35,95,70][k]+Math.cos(p*.8)*16,m=still.matches?0:beat;el.style.transform=`translate3d(${x}vw,${y}vh,0) scale(${3*(.72+m*.38+Math.sin(p*1.7)*.08)})`;el.style.opacity=Math.min(1,.5+.3*Math.sin(p*1.9+k)+vol*.3)});
  requestAnimationFrame(frame)})();
@@ -468,6 +468,8 @@ $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.durat
  // Если новая версия не дойдёт до этой строки, плагин вернёт предыдущую
  window.Capacitor?.Plugins?.CapacitorUpdater?.notifyAppReady().catch(console.error);checkUpdate();
  navigator.storage?.persist?.();
+ // фоновая обработка библиотеки не мешает первым кадрам
+ await new Promise(r=>setTimeout(r,1500));
  for(const t of tracks)if(t.needGenre===undefined)t.needGenre=!t.genre;fillGenres();
  let fresh=false;for(const a of albums)if(a.cover&&a.thumbV!==2){await thumbs(a,'albums');fresh=true}
  (async()=>{for(const t of tracks){if(t.thumbV===2||t.scanned&&!t.cover)continue;if(!t.cover){t.cover=(await readTags(t.blob).catch(()=>({}))).cover;t.scanned=true;await put('tracks',t)}await thumbs(t,'tracks');fresh||=!!t.thumb;await new Promise(r=>setTimeout(r,30))}if(fresh)render()})();
