@@ -222,6 +222,8 @@ const $=id=>document.getElementById(id),au=new Audio();
 // Эти два значения подставляет сборка
 const BUILD=0,NATIVE='dev',UPDATES='https://github.com/september7618h-source/Analogpmusicaplayer72-updates/releases';
 let updating=false;
+// Разрешение на редактирование файлов: включено, пока его не выключат в настройках
+let canEdit=true;try{canEdit=localStorage.canEdit!=='0'}catch{}
 async function checkUpdate(){const {CapacitorUpdater:U,CapacitorHttp:H}=window.Capacitor?.Plugins||{};if(!U||!H||!BUILD||updating)return;
  let info;try{const r=await H.get({url:UPDATES+'/latest/download/version.json?t='+Date.now(),connectTimeout:8000,readTimeout:8000});if(r.status!==200)return;info=typeof r.data==='string'?JSON.parse(r.data):r.data}catch(x){return console.error(x)}
  if(!(info.version>BUILD)||updating)return;const full=info.native!==NATIVE;
@@ -465,6 +467,7 @@ async function writeTags(t){if(!/\.mp3$/i.test(t.file))return false;
  t.blob=new Blob([await new Blob([new Uint8Array([73,68,51,ver,0,0,...size(n,true)]),...body,b.subarray(start)]).arrayBuffer()],{type:'audio/mpeg'});return true}
 async function saveFile(t){try{const done=await writeTags(t);await put('tracks',t);
   if(!done){say('Изменения сохранены в плеере. Сам файл этого формата не переписан');return}
+  if(!canEdit){say('Изменения сохранены только в плеере');return}
   if(t.uri&&DF){await toCache(t.blob,'edit.tmp');await DF.commit({uri:t.uri,name:'edit.tmp'});say('Файл на телефоне обновлён')}else say('Обновлена копия внутри плеера. Чтобы менялся сам файл, добавьте трек заново')}
  catch(x){console.error(x);await put('tracks',t);say('Изменения есть в плеере, но исходный файл записать не удалось')}}
 async function toMp3(t,num){await assets;let buf=new Uint8Array(await t.blob.arrayBuffer()),parts;
@@ -811,8 +814,8 @@ let grad=true;try{grad=localStorage.grad!=='0'}catch{}
 const applyGrad=()=>document.documentElement.classList.toggle('grad',grad);applyGrad();
 $('grad').onchange=x=>{grad=x.target.checked;try{localStorage.grad=grad?'1':'0'}catch{}applyGrad()};
 $('vol2').oninput=x=>{$('volume').value=x.target.value;$('volume').oninput({target:$('volume')})};
-function privacy(){priv.innerHTML='<small>Статистика хранится только на этом устройстве.</small>'+G.slice(1).map(([name,items],i)=>`<label><input type="checkbox" data-g="${i+1}" ${Object.keys(items).some(on)?'checked':''}> <b>${name}</b></label>`+Object.entries(items).map(([k,l])=>`<label style="margin-left:24px"><input type="checkbox" data-k="${k}" ${on(k)?'checked':''}> ${l}</label>`).join('')).join('')+'<button data-wipe>Удалить всю статистику</button>'}
-priv.onchange=x=>{const c=x.target,keys=c.dataset.g?Object.keys(G[c.dataset.g][1]):[c.dataset.k];for(const k of keys)c.checked?off.delete(k):off.add(k);localStorage.statsOff=JSON.stringify([...off]);privacy()};
+function privacy(){priv.innerHTML=`<label><input type="checkbox" id="canEdit" ${canEdit?'checked':''}> <b>Редактирование файлов плеером</b></label><small style="margin-bottom:16px">Если выключить, изменения остаются только в плеере, а сами файлы не меняются.</small>`+'<small>Статистика хранится только на этом устройстве.</small>'+G.slice(1).map(([name,items],i)=>`<label><input type="checkbox" data-g="${i+1}" ${Object.keys(items).some(on)?'checked':''}> <b>${name}</b></label>`+Object.entries(items).map(([k,l])=>`<label style="margin-left:24px"><input type="checkbox" data-k="${k}" ${on(k)?'checked':''}> ${l}</label>`).join('')).join('')+'<button data-wipe>Удалить всю статистику</button>'}
+priv.onchange=x=>{const c=x.target;if(c.id==='canEdit'){canEdit=c.checked;try{localStorage.canEdit=canEdit?'1':'0'}catch{}return}const keys=c.dataset.g?Object.keys(G[c.dataset.g][1]):[c.dataset.k];for(const k of keys)c.checked?off.delete(k):off.add(k);localStorage.statsOff=JSON.stringify([...off]);privacy()};
 priv.onclick=async x=>{if(!x.target.closest('[data-wipe]')||await choose('Удалить всю статистику?',[['ok','Удалить'],['no','Отмена']])!=='ok')return;e=null;src='';await req((await ev('readwrite')).clear())};
 // прежний обработчик шестерёнки заполняет элементы управления, окно при этом не открываем
 // у Spotify свой цвет: запоминается отдельно от обычного пресета
