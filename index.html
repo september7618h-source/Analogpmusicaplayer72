@@ -670,32 +670,42 @@ body.stats #q,body.stats #list,body.stats #head,#stv{display:none}body.stats #st
 #stv .stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#stv .stg .t{margin:0;white-space:pre-line}#stv .stg b{display:block;font-size:18px;margin-top:6px}
 #stv .c{display:flex;align-items:flex-end;gap:3px;height:96px;margin:12px 0 6px}#stv .c u{flex:1;min-height:4px;border-radius:9px;text-decoration:none;background:color-mix(in srgb,var(--ac) 40%,transparent)}#stv .c u.max{background:var(--ac)}
 #stv .x{display:flex;justify-content:space-between}#stv .a{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
-body.stats #stv,body.stats #setv{padding-bottom:240px}body.cfg #stv,#setv{display:none}body.cfg #setv{display:block}body.stats #add,#gear{display:none}
+body.stats #stv,body.stats #setv{padding-bottom:240px}body.cfg #stv,#setv{display:none}body.cfg #setv{display:block}body.stats #add{visibility:hidden}#gear{display:none}
 #tabs [data-tab]{flex:1 1 0;width:auto!important;min-width:0}
 #setv .col{display:block;padding:16px;margin:12px 0}#setv label{display:block;margin:12px 0}#setv input[type=range]{width:100%}#setv input[type=checkbox]{accent-color:var(--ac)}
-#setv canvas{display:block;width:min(100%,220px);margin:8px auto}#setv .row{flex-wrap:wrap}#setv .nav{gap:6px;flex-wrap:nowrap}#setv .nav button{flex:auto;min-width:0;padding:0 8px;font-size:12px}#stv .stg .wide{grid-column:1/-1}
+#setv canvas{display:block;width:min(100%,220px);margin:8px auto}#setv .row{flex-wrap:wrap}#setv .nav{gap:6px;flex-wrap:nowrap}#setv .nav button{flex:auto;min-width:0;padding:0 8px;font-size:12px}#stv .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0;text-align:center}#stv .cal span{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;font-size:13px}#stv .cal span:not(:empty){background:#8882}#stv .cal .got{background:var(--ac)!important;color:#fff;font-weight:800}#stv .cal .now{outline:2px solid currentColor}#stv .hd{display:flex;justify-content:space-between;align-items:center}
+#stv .chips2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#stv .chips2 button{height:34px;min-width:0;padding:0 12px;font-size:13px}#stv .chips2 .on{background:var(--ac);color:#fff}#stv .t img.big2{width:84px;height:84px}
+html[data-skin=win98] #stv .cal span{border-radius:0}html[data-skin=win98] #stv .cal .got{background:#000080!important}html[data-skin=sc] #stv .cal .got,html[data-skin=sc] #stv .chips2 .on{background:#f50!important}
+#stv .stg .wide{grid-column:1/-1}
 html[data-skin=win98] :is(#stv,#setv) .t{background:#c0c0c0!important;color:#000!important;border-radius:0!important;border:0!important;box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080!important}
 html[data-skin=win98] :is(#stv,#setv) .t :is(small,.num){color:#333!important}html[data-skin=win98] #stv .c u{border-radius:0;background:#808080}html[data-skin=win98] #stv .c u.max{background:#000080}
 html[data-skin=sc] :is(#stv,#setv) .t{background:#8881!important;border:1px solid #8884!important;border-radius:8px!important;box-shadow:none!important}
 html[data-skin=sc] :is(#stv,#setv) .t small{color:#888!important}html[data-skin=sc] #stv .c u{border-radius:2px;background:#f506}html[data-skin=sc] #stv .c u.max,html[data-skin=sc] #stv .num{color:#f50}html[data-skin=sc] #stv .c u.max{background:#f50}
 html:is([data-skin=win98],[data-skin=sc]) :is(#stv .stg b,#stv .col){font-size:15px}html:is([data-skin=win98],[data-skin=sc]) #stv .big{font-size:34px}
-html.grad:not([data-skin=win98]):not([data-skin=sc]) :is(.t,button.alb,#bar:not(.full)){background-image:linear-gradient(135deg,color-mix(in srgb,var(--ac) 48%,transparent),color-mix(in srgb,var(--ac) 8%,transparent) 55%,#7b3cff47)!important}`;
+html.grad:not([data-skin=win98]):not([data-skin=sc]) :is(.t,button.alb,#bar:not(.full)){background-image:linear-gradient(115deg,color-mix(in srgb,var(--ac) 12%,transparent),color-mix(in srgb,var(--ac) 55%,transparent) 25%,color-mix(in srgb,color-mix(in srgb,var(--ac),#fff 45%) 45%,transparent) 38%,color-mix(in srgb,color-mix(in srgb,var(--ac),#000 45%) 55%,transparent) 62%,color-mix(in srgb,var(--ac) 12%,transparent))!important;background-size:300% 100%!important;background-repeat:repeat!important;animation:shimmer 9s linear infinite}
+@keyframes shimmer{from{background-position:0% 0}to{background-position:150% 0}}
+@media (prefers-reduced-motion:reduce){html.grad .t,html.grad button.alb,html.grad #bar{animation:none!important}}`;
 document.head.append(css);
 $('list').insertAdjacentHTML('afterend','<div id="stv"></div><input type="file" id="stf" accept=".json" hidden>');
 const tabs=$('tabs'),al0=tabs.querySelector('[data-tab=tr]');
 al0.insertAdjacentHTML('afterend','<button data-tab="st"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Статистика</span></button>');
-let other=null,busy=false;
+let other=null,busy=false,back=0,per=0;
 async function paint(anim){if(busy)return;busy=true;try{
  const S=await compute(),V=Object.fromEntries(S.map(x=>[x[0],x[2]])),o=new Map(other?.stats.map(x=>[x[0],x[2]]));
  const track=name=>tracks.find(t=>name===(t.artist||'Неизвестный')+' — '+t.title)||tracks.find(t=>name===al(t.album)?.name+' ('+(t.artist||'Неизвестный')+')')||tracks.find(t=>name===t.artist);
  const pic=name=>{const t=track(name);return t?.thumb?`<img src="${url(t.thumb)}" alt="">`:''};
  const ranks=(title,r,f)=>r.length?`<h2>${title}</h2>${r.slice(0,5).map(([k,v],i)=>`<div class="t"><span class="num">${i+1}</span>${pic(k)}<div class="n"><b>${esc(k)}</b><small>${f(v)}</small></div></div>`).join('')}`:'';
  const chart=(k,title,v,ax,peak)=>{if(!on(k))return'';const m=Math.max(1,...v);return `<div class="t col"><b>${title}</b><small>Пик: ${peak[v.indexOf(Math.max(...v))]}</small><div class="c">${v.map(n=>`<u class="${n===m?'max':''}" style="height:${n/m*100}%"></u>`).join('')}</div><small class="x">${ax.map(x=>`<span>${x}</span>`).join('')}</small></div>`};
- const shown=['plays','time','uniq','top','fav','hours','week','artists'],tr=rank(raw.P,key),days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+ const shown=['plays','time','uniq','top','fav','hours','week','artists','streak','period','daily'],tr=rank(raw.P,key),days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
  let h=`<div class="t col hero">${tr.length?pic(tr[0][0]):''}<div class="big">${esc(V.time)}</div><small>воспроизведений: ${V.plays}</small><small>песен / артистов / альбомов: ${V.uniq}</small></div>`;
  if(!raw.P.length)h+='<div class="t col">Включите музыку, и статистика появится здесь через несколько секунд.</div>';
  else{h+=ranks('Топ треков',tr,v=>'раз: '+v)+ranks('Топ артистов',rank(raw.L,x=>x.a,x=>x.s),dur)+ranks('Топ альбомов',rank(raw.P,alb),v=>'раз: '+v)+ranks('Топ жанров',rank(raw.P,x=>x.g),v=>'раз: '+v);
-  if(on('hours')||on('week'))h+='<h2>Когда вы слушаете</h2>';
+  if(on('streak')){const now=new Date(),m=new Date(now.getFullYear(),now.getMonth()-back,1),got=new Set(raw.L.map(x=>day(x.t))),len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+   h+=`<h2>Серия дней</h2><div class="t col"><div class="hd"><button data-cal="1" aria-label="Предыдущий месяц">‹</button><b>${m.toLocaleDateString('ru',{month:'long',year:'numeric'})}</b><button data-cal="-1" aria-label="Следующий месяц" ${back?'':'disabled'}>›</button></div><div class="cal">${days.map(d=>`<small>${d}</small>`).join('')}${'<span></span>'.repeat((m.getDay()+6)%7)}${[...Array(len).keys()].map(i=>{const d=day(new Date(m.getFullYear(),m.getMonth(),i+1));return `<span class="${got.has(d)?'got':''}${d===day(Date.now())?' now':''}">${i+1}</span>`}).join('')}</div><small>${esc(V.streak)}</small></div>`}
+  if(on('period')){const d=[7,30,91,182,365,1e5][per],L=raw.L.filter(x=>Date.now()-x.t<d*DAY),name=rank(L,alb,x=>x.s)[0]?.[0],t=name&&track(name),a=t&&al(t.album),img=(a&&coverOf(a))||t?.thumb,n=L.filter(x=>x.s>=3&&alb(x)===name).length;
+   h+=`<h2>Альбом периода</h2><div class="chips2">${['Неделя','Месяц','Квартал','Полгода','Год','Всё'].map((p,i)=>`<button data-per="${i}" class="${i===per?'on':''}">${p}</button>`).join('')}</div><div class="t">${img?`<img class="big2" src="${url(img)}" alt="">`:''}<div class="n"><b>${esc(name||'Пока нет альбома')}</b><small>${name?'прослушиваний: '+n:''}</small></div></div>`}
+  if(on('hours')||on('week')||on('daily'))h+='<h2>Когда вы слушаете</h2>';
+  if(on('daily')){const p=V.daily.match(/в среднем (.+), максимум (.+)/);if(p)h+=`<div class="stg"><div class="t col"><small>В среднем за день</small><b>${p[1]}</b></div><div class="t col"><small>Максимум за день</small><b>${p[2]}</b></div></div>`}
   h+=chart('hours','По часам',raw.h,[0,6,12,18,23],[...Array(24).keys()].map(i=>i+':00'))+chart('week','По дням недели',raw.w,days,days);
   for(const [name,items] of G){const c=S.filter(x=>x[0] in items&&!shown.includes(x[0]));if(c.length)h+=`<h2>${name}</h2><div class="stg">${c.map(([,l,v])=>`<div class="t col${v.split('\n').length>2?' wide':''}"><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>`}}
  if(other)h+=`<h2>Сравнение с файлом от ${esc(other.date)}</h2>${S.map(([k,l,v])=>`<div class="t col" style="white-space:pre-line"><b>${l}</b><small>Здесь</small>${esc(v)}<small>В файле</small>${esc(o.get(k)??'не собиралось')}</div>`).join('')}`;
@@ -705,7 +715,8 @@ async function paint(anim){if(busy)return;busy=true;try{
 const base=render;let was='';render=()=>{base();document.body.classList.toggle('stats',tab==='st');if(tab==='st')paint(was!=='st');was=tab};
 setInterval(()=>{if(tab==='st'&&!au.paused&&!document.hidden)paint()},5000);
 $('stf').onchange=async x=>{try{const d=JSON.parse(await x.target.files[0].text());if(d.app!=='analog-stats'||!Array.isArray(d.stats))throw 0;other=d;paint()}catch{say('Это не файл статистики')}x.target.value=''};
-$('stv').onclick=async x=>{const a=x.target.closest('[data-do]')?.dataset.do;if(!a)return;
+$('stv').onclick=async x=>{const c=x.target.closest('[data-cal]'),p=x.target.closest('[data-per]');if(c){back=Math.max(0,back+Number(c.dataset.cal));return paint()}if(p){per=Number(p.dataset.per);return paint()}
+ const a=x.target.closest('[data-do]')?.dataset.do;if(!a)return;
  if(a==='imp'){if(other){other=null;return paint()}return $('stf').click()}
  const S=await compute();
  if(a==='copy'){const s=S.map(([,l,v])=>l+':\n'+v).join('\n\n');try{await navigator.clipboard.writeText(s)}catch{const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();document.execCommand('copy');t.remove()}return say('Скопировано')}
