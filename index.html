@@ -459,7 +459,7 @@ $('list').onclick=e=>{const card=e.target.closest('.alb');if(card){go(1,()=>{vie
  else if(e.target.dataset.a==='ed')editTrack(t);else{queue=[...$('list').querySelectorAll('.t')].map(x=>x.dataset.id);play(t)}};
 $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
 $('pickTr').onclick=()=>startPick(view);$('pickNo').onclick=endPick;$('pickOk').onclick=savePick;
-$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){if(b.classList.contains('on')&&!view)return;const next=b.dataset.tab,dir=['al','tr','st'].indexOf(next)>['al','tr','st'].indexOf(tab)?1:-1;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));go(dir,()=>{tab=next;view='';q=$('q').value='';render()})}};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){if(b.classList.contains('on')&&!view)return;const next=b.dataset.tab,dir=['al','tr','st','cfg'].indexOf(next)>['al','tr','st','cfg'].indexOf(tab)?1:-1;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));go(dir,()=>{tab=next;view='';q=$('q').value='';render()})}};
 $('back').onclick=()=>go(-1,()=>{view='';render()});
 const playAlbum=random=>{const l=list();if(!l.length)return;queue=l.map(t=>t.id);shuf=random;$('shuf').classList.toggle('on',random);play(l[random?Math.floor(Math.random()*l.length):0])};
 $('aplay').onclick=()=>playAlbum(false);$('ashuf').onclick=()=>playAlbum(true);
@@ -654,7 +654,7 @@ async function compute(){await save(e);const L=await req((await ev()).getAll()),
  R.fresh=[['Месяц',30],['Квартал',91],['Полгода',182],['Год',365]].map(([n,d])=>{const k=new Set(P.filter(x=>now-x.t<d*DAY).map(key));return n+': '+pc([...k].filter(i=>now-first.get(i)<d*DAY).length,k.size)}).join('\n');
  const old=L.reduce((s,x)=>s+(x.t-x.add>=182*DAY?x.s:0),0);R.old=total>old?(old/(total-old)).toFixed(2):'—';
  let seen=new Set(),who,m=[0,'—'];for(const x of P){if(x.a!==who||seen.has(x.n)){seen=new Set();who=x.a}seen.add(x.n);if(seen.size>m[0])m=[seen.size,who]}
- R.marathon=`${m[1]}: ${m[0]} треков`;
+ R.marathon=`${m[1]}, треков: ${m[0]}`;
  const Y=P.map(x=>x.y).filter(Boolean),my=med(Y);
  R.year=my||'нет данных в тегах';R.decade=my?Math.floor(med(Y.map(y=>Math.floor(y/10)*10))/10)*10+'-е':'—';
  R.age=Y.length?(new Date().getFullYear()-avg(Y)).toFixed(1)+' лет':'—';
@@ -667,9 +667,19 @@ body.stats #q,body.stats #list,body.stats #head,#stv{display:none}body.stats #st
 #stv .hero{text-align:center;padding:26px 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 55%,transparent),transparent 80%)}
 #stv .hero img{width:150px;height:150px;border-radius:22px;box-shadow:0 16px 40px color-mix(in srgb,var(--ac) 55%,transparent)}
 #stv .big{font-size:44px;font-weight:800;margin-top:12px}
-#stv .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}#stv .g .t{margin:0;white-space:pre-line}#stv .g b{display:block;font-size:18px;margin-top:6px}
+#stv .stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#stv .stg .t{margin:0;white-space:pre-line}#stv .stg b{display:block;font-size:18px;margin-top:6px}
 #stv .c{display:flex;align-items:flex-end;gap:3px;height:96px;margin:12px 0 6px}#stv .c u{flex:1;min-height:4px;border-radius:9px;text-decoration:none;background:color-mix(in srgb,var(--ac) 40%,transparent)}#stv .c u.max{background:var(--ac)}
-#stv .x{display:flex;justify-content:space-between}#stv .a{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}`;
+#stv .x{display:flex;justify-content:space-between}#stv .a{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+body.stats #stv,body.stats #setv{padding-bottom:240px}body.cfg #stv,#setv{display:none}body.cfg #setv{display:block}body.stats #add,#gear{display:none}
+#tabs [data-tab]{flex:1 1 0;width:auto!important;min-width:0}
+#setv .col{display:block;padding:16px;margin:12px 0}#setv label{display:block;margin:12px 0}#setv input[type=range]{width:100%}#setv input[type=checkbox]{accent-color:var(--ac)}
+#setv canvas{display:block;width:min(100%,220px);margin:8px auto}#setv .row{flex-wrap:wrap}#setv .nav{gap:6px;flex-wrap:nowrap}#setv .nav button{flex:auto;min-width:0;padding:0 8px;font-size:12px}#stv .stg .wide{grid-column:1/-1}
+html[data-skin=win98] :is(#stv,#setv) .t{background:#c0c0c0!important;color:#000!important;border-radius:0!important;border:0!important;box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080!important}
+html[data-skin=win98] :is(#stv,#setv) .t :is(small,.num){color:#333!important}html[data-skin=win98] #stv .c u{border-radius:0;background:#808080}html[data-skin=win98] #stv .c u.max{background:#000080}
+html[data-skin=sc] :is(#stv,#setv) .t{background:#8881!important;border:1px solid #8884!important;border-radius:8px!important;box-shadow:none!important}
+html[data-skin=sc] :is(#stv,#setv) .t small{color:#888!important}html[data-skin=sc] #stv .c u{border-radius:2px;background:#f506}html[data-skin=sc] #stv .c u.max,html[data-skin=sc] #stv .num{color:#f50}html[data-skin=sc] #stv .c u.max{background:#f50}
+html:is([data-skin=win98],[data-skin=sc]) :is(#stv .stg b,#stv .col){font-size:15px}html:is([data-skin=win98],[data-skin=sc]) #stv .big{font-size:34px}
+html.grad:not([data-skin=win98]):not([data-skin=sc]) :is(.t,button.alb,#bar:not(.full)){background-image:linear-gradient(135deg,color-mix(in srgb,var(--ac) 48%,transparent),color-mix(in srgb,var(--ac) 8%,transparent) 55%,#7b3cff47)!important}`;
 document.head.append(css);
 $('list').insertAdjacentHTML('afterend','<div id="stv"></div><input type="file" id="stf" accept=".json" hidden>');
 const tabs=$('tabs'),al0=tabs.querySelector('[data-tab=tr]');
@@ -687,7 +697,7 @@ async function paint(anim){if(busy)return;busy=true;try{
  else{h+=ranks('Топ треков',tr,v=>'раз: '+v)+ranks('Топ артистов',rank(raw.L,x=>x.a,x=>x.s),dur)+ranks('Топ альбомов',rank(raw.P,alb),v=>'раз: '+v)+ranks('Топ жанров',rank(raw.P,x=>x.g),v=>'раз: '+v);
   if(on('hours')||on('week'))h+='<h2>Когда вы слушаете</h2>';
   h+=chart('hours','По часам',raw.h,[0,6,12,18,23],[...Array(24).keys()].map(i=>i+':00'))+chart('week','По дням недели',raw.w,days,days);
-  for(const [name,items] of G){const c=S.filter(x=>x[0] in items&&!shown.includes(x[0]));if(c.length)h+=`<h2>${name}</h2><div class="g">${c.map(([,l,v])=>`<div class="t col"><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>`}}
+  for(const [name,items] of G){const c=S.filter(x=>x[0] in items&&!shown.includes(x[0]));if(c.length)h+=`<h2>${name}</h2><div class="stg">${c.map(([,l,v])=>`<div class="t col${v.split('\n').length>2?' wide':''}"><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>`}}
  if(other)h+=`<h2>Сравнение с файлом от ${esc(other.date)}</h2>${S.map(([k,l,v])=>`<div class="t col" style="white-space:pre-line"><b>${l}</b><small>Здесь</small>${esc(v)}<small>В файле</small>${esc(o.get(k)??'не собиралось')}</div>`).join('')}`;
  h+=`<div class="a"><button data-do="copy">Копировать</button><button data-do="exp">Экспорт</button><button data-do="imp">${other?'Убрать сравнение':'Сравнить'}</button></div>`;
  $('stv').innerHTML=h;if(anim)$('stv').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0'}],350)
@@ -702,17 +712,28 @@ $('stv').onclick=async x=>{const a=x.target.closest('[data-do]')?.dataset.do;if(
  const b=new Blob([JSON.stringify({app:'analog-stats',date:new Date().toLocaleDateString('ru'),stats:S},null,1)],{type:'application/json'}),name='analog-stats.json';
  if(window.Capacitor?.isNativePlatform?.())return window.save(b,name);
  const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=name;l.click()};
-// настройки: две вкладки
-const set=$('set'),row=$('setOk').parentNode,main=document.createElement('div'),priv=document.createElement('div');
-main.append(...[...set.children].filter(c=>c!==row&&!c.hasAttribute('autofocus')));
-const nav=document.createElement('div');nav.className='row';nav.innerHTML='<button>Оформление</button><button>Конфиденциальность</button>';
-row.before(nav,main,priv);
-const pick2=i=>{main.hidden=!!i;priv.hidden=!i;[...nav.children].forEach((b,n)=>b.style.background=n===i?'var(--ac)':'')};
-nav.onclick=x=>{const i=[...nav.children].indexOf(x.target.closest('button'));if(i>=0)pick2(i)};
-function privacy(){priv.innerHTML='<p>Статистика хранится только на этом устройстве. Изменения здесь применяются сразу.</p>'+G.slice(1).map(([name,items],i)=>`<div class="card"><label><input type="checkbox" data-g="${i+1}" ${Object.keys(items).some(on)?'checked':''}> <b>${name}</b></label>`+Object.entries(items).map(([k,l])=>`<label style="margin-left:24px"><input type="checkbox" data-k="${k}" ${on(k)?'checked':''}> ${l}</label>`).join('')+'</div>').join('')+'<button data-wipe>Удалить всю статистику</button>'}
-priv.onchange=x=>{const c=x.target,keys=c.dataset.g?Object.keys(G[c.dataset.g][1]):[c.dataset.k];for(const k of keys)c.checked?off.delete(k):off.add(k);localStorage.statsOff=JSON.stringify([...off]);privacy();if(tab==='st')paint()};
-priv.onclick=async x=>{if(!x.target.closest('[data-wipe]')||await choose('Удалить всю статистику?',[['ok','Удалить'],['no','Отмена']])!=='ok')return;e=null;src='';await req((await ev('readwrite')).clear());if(tab==='st')paint()};
-$('gear').addEventListener('click',()=>{privacy();pick2(0)});
+// настройки: вкладка с подвкладками
+const set=$('set');$('stv').insertAdjacentHTML('afterend','<div id="setv"></div>');
+tabs.querySelector('[data-tab=st]').insertAdjacentHTML('afterend',`<button data-tab="cfg"><svg viewBox="0 0 24 24"><path d="${P.gear}"/></svg><span>Настройки</span></button>`);
+const [look,sound,priv]=[0,1,2].map(()=>Object.assign(document.createElement('div'),{className:'t col'}));
+const out=$('out'),outCap=out.previousElementSibling;
+sound.innerHTML='<label>Громкость<input type="range" id="vol2" min="0" max="100"></label>';sound.append(outCap,out);
+look.append(...[...set.children].filter(c=>!c.hasAttribute('autofocus')&&!c.contains($('setOk'))));
+look.insertAdjacentHTML('beforeend','<label id="gradRow"><input type="checkbox" id="grad"> Градиент стеклянных панелей</label>');
+const nav=document.createElement('div');nav.className='row nav';nav.innerHTML='<button>Оформление</button><button>Конфиденциальность</button><button>Звук</button>';
+$('setv').append(nav,look,priv,sound);
+const panels=[look,priv,sound],open2=i=>{panels.forEach((p,n)=>p.hidden=n!==i);[...nav.children].forEach((b,n)=>b.style.background=n===i?'var(--ac)':'')};
+nav.onclick=x=>{const i=[...nav.children].indexOf(x.target.closest('button'));if(i>=0)open2(i)};
+let grad=true;try{grad=localStorage.grad!=='0'}catch{}
+const applyGrad=()=>document.documentElement.classList.toggle('grad',grad);applyGrad();
+$('grad').onchange=x=>{grad=x.target.checked;try{localStorage.grad=grad?'1':'0'}catch{}applyGrad()};
+$('vol2').oninput=x=>{$('volume').value=x.target.value;$('volume').oninput({target:$('volume')})};
+function privacy(){priv.innerHTML='<small>Статистика хранится только на этом устройстве.</small>'+G.slice(1).map(([name,items],i)=>`<label><input type="checkbox" data-g="${i+1}" ${Object.keys(items).some(on)?'checked':''}> <b>${name}</b></label>`+Object.entries(items).map(([k,l])=>`<label style="margin-left:24px"><input type="checkbox" data-k="${k}" ${on(k)?'checked':''}> ${l}</label>`).join('')).join('')+'<button data-wipe>Удалить всю статистику</button>'}
+priv.onchange=x=>{const c=x.target,keys=c.dataset.g?Object.keys(G[c.dataset.g][1]):[c.dataset.k];for(const k of keys)c.checked?off.delete(k):off.add(k);localStorage.statsOff=JSON.stringify([...off]);privacy()};
+priv.onclick=async x=>{if(!x.target.closest('[data-wipe]')||await choose('Удалить всю статистику?',[['ok','Удалить'],['no','Отмена']])!=='ok')return;e=null;src='';await req((await ev('readwrite')).clear())};
+// прежний обработчик шестерёнки заполняет элементы управления, окно при этом не открываем
+set.showModal=()=>{};
+const prev=render;let shown2=false;render=()=>{prev();const c=tab==='cfg';document.body.classList.toggle('cfg',c);if(c){document.body.classList.add('stats');if(!shown2){$('gear').onclick();privacy();$('grad').checked=grad;$('vol2').value=Math.round(au.volume*100);open2(0)}}shown2=c};
 })();
 </script>
 </body></html>
