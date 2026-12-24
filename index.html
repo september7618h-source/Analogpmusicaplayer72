@@ -141,6 +141,8 @@ html[data-skin=win98] #tabs [data-tab]::before{background:#fff}
 #set[open],#dlg[open]{translate:none;transition-delay:.08s,.08s,0s,0s}
 @starting-style{#set[open],#dlg[open]{opacity:0;translate:0 100%}}
 #timeHint{animation:none}
+#ask.mid,#ask.mid[open]{margin:auto;width:min(320px,calc(100% - 32px))}
+html:not(.ready) body>:not(#bg,dialog){opacity:0}
 </style></head><body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="row"><h1>Аналог</h1><button id="gear" aria-label="Настройки"></button></div>
@@ -201,7 +203,7 @@ let shownHtml,navId=0,navAnim=[];
 // Плавная смена экрана: dir=1 вперёд, -1 назад
 async function go(dir,change){const id=++navId,els=[$('head'),$('list')];navAnim.forEach(a=>a.cancel());if(still.matches)return change();
  navAnim=els.map(el=>el.animate({opacity:0,transform:`translateX(${-18*dir}px)`},{duration:110,easing:'ease-in',fill:'forwards'}));
- try{await Promise.all(navAnim.map(a=>a.finished))}catch{return}if(id!==navId)return;change();navAnim.forEach(a=>a.cancel());
+ try{await Promise.all(navAnim.map(a=>a.finished))}catch{return}if(id!==navId)return;change();await Promise.race([loaded(),new Promise(r=>setTimeout(r,300))]);if(id!==navId)return;navAnim.forEach(a=>a.cancel());
  navAnim=els.map(el=>el.animate([{opacity:0,transform:`translateX(${24*dir}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'}));}
 function startPick(id){pick={album:id,ids:new Set(tracks.filter(t=>inAl(t,id)).map(t=>t.id))};q=$('q').value='';view='';tab='tr';render();scrollTo(0,0)}
 function endPick(){view=pick.album;pick=null;q=$('q').value='';render();scrollTo(0,0)}
@@ -213,7 +215,7 @@ function play(t){if(!t)return;cur=t;URL.revokeObjectURL(au.src);au.src=URL.creat
  if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:al(t.album)?.name||'',artwork:t.cover?[{src:url(t.cover)}]:[]});
  navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}}
 function showNow(){queueMicrotask(renderLy);$('words').disabled=!cur.lyrics?.trim();$('now').innerHTML=mq(cur.title)+'<small>'+mq(cur.artist)+'</small>';URL.revokeObjectURL($('art').src);const c=cur.cover||al(cur.album)?.cover;$('art').src=c?URL.createObjectURL(c):'data:,';marquee()}
-function choose(title,items){return new Promise(ok=>{const d=$('ask');d.innerHTML=`<span tabindex="-1" autofocus></span><p>${esc(title)}</p>`+items.map(([v,l])=>`<button class="opt" data-v="${esc(v)}">${esc(l)}</button>`).join('')+`<button class="opt" data-no>Отмена</button>`;let r=null;d.onclick=e=>{const b=e.target.closest('button');if(!b)return;r=b.dataset.v??null;d.close()};d.onclose=()=>ok(r);d.showModal()})}
+function choose(title,items){return new Promise(ok=>{const d=$('ask');d.classList.toggle('mid',/^(Сохранить|Удалить|Заменить)/.test(title));d.innerHTML=`<span tabindex="-1" autofocus></span><p>${esc(title)}</p>`+items.map(([v,l])=>`<button class="opt" data-v="${esc(v)}">${esc(l)}</button>`).join('')+`<button class="opt" data-no>Отмена</button>`;let r=null;d.onclick=e=>{const b=e.target.closest('button');if(!b)return;r=b.dataset.v??null;d.close()};d.onclose=()=>ok(r);d.showModal()})}
 function step(d){let l=queue.map(id=>tracks.find(t=>t.id===id)).filter(Boolean);if(!l.length)l=list();if(!l.length)return;let i=l.findIndex(t=>t.id===cur?.id);i=shuf?(i<0||l.length<2?Math.floor(Math.random()*l.length):(i+1+Math.floor(Math.random()*(l.length-1)))%l.length):(i+d+l.length)%l.length;play(l[i])}
 function dialog(html,save,remove,done){$('form').innerHTML='<span tabindex="-1" autofocus></span>'+html+`<div class="row">${remove?`<button value="rm" aria-label="Удалить">${ic('rm')}</button>`:''}<button value="no" aria-label="Отмена">${ic('no')}</button><button value="ok" aria-label="Сохранить">${ic('ok')}</button></div>`;
  $('dlg').returnValue='';formStart=formState();$('dlg').onclose=async()=>{const v=$('dlg').returnValue;if(v==='ok')await save($('form').elements);if(v==='rm'&&await choose('Удалить из плеера?',[['y','Удалить']])!==null)await remove();render();if(cur)showNow();done?.()};$('dlg').showModal()}
@@ -427,7 +429,7 @@ const DF=window.Capacitor?.Plugins?.DeviceFiles;
 // Нажатие мимо открытой панели закрывает её (как «Отмена»)
 const outside=e=>{if(e.target.tagName!=='DIALOG')return false;const r=e.target.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
 let downOut=null;document.addEventListener('pointerdown',e=>downOut=outside(e)?e.target:null);
-document.addEventListener('click',e=>{if(e.target===downOut&&outside(e))downOut===$('dlg')?closeEditor():downOut.close();downOut=null});
+document.addEventListener('click',e=>{if(e.target===downOut&&outside(e))downOut===$('dlg')?closeEditor():downOut===$('set')?closeSettings():downOut.close();downOut=null});
 $('add').onclick=async()=>{const v=await choose('Что добавить?',[['new','Создать новый альбом'],['tracks','Загрузить треки'],['album','Загрузить альбом (ZIP)']]);
  if(v==='new')return editAlbum({id:uid(),name:''},true);if(v)pickMusic(v==='album')};
 const ACCEPT=$('file').accept,onlyZip=list=>list.filter(x=>/\.zip$/i.test(x.name));
@@ -474,7 +476,12 @@ const pickColor=e=>{const q=$('wheel').getBoundingClientRect(),x=e.clientX-q.lef
 $('wheel').onpointerdown=e=>{$('wheel').setPointerCapture(e.pointerId);pickColor(e)};$('wheel').onpointermove=e=>e.buttons&&pickColor(e);
 $('light').oninput=e=>{hsv[2]=e.target.value/100;setAc(rgb(...hsv));drawWheel()};$('setOk').onclick=()=>$('set').close();
 function loadColor(c){const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),v=Math.max(r,g,b),d=v-Math.min(r,g,b),h=!d?0:v===r?(g-b)/d%6:v===g?(b-r)/d+2:(r-g)/d+4;hsv=[(h*60+360)%360,v?d/v:0,v];$('light').value=v*100;setAc(c)}
-$('gear').onclick=()=>{drawWheel();$('motion').checked=motion;$('blur').checked=blurOn;$('set').showModal();$('out').innerHTML='<button class="opt">Выбрать устройство</button>';
+let setStart;
+const setState=()=>({accent:localStorage.accent||'#4d8dff',motion,blur:blurOn,skin:document.documentElement.dataset.skin||'',tone:document.documentElement.dataset.tone});
+async function closeSettings(){const a=setStart;if(JSON.stringify(a)===JSON.stringify(setState()))return $('set').close();const v=await choose('Сохранить изменения?',[['ok','Сохранить'],['no','Не сохранять']]);if(!v)return;
+ if(v==='no'){loadColor(a.accent);setSkin(a.skin);setTone(a.tone);for(const [id,x] of [['motion',a.motion],['blur',a.blur]]){$(id).checked=x;$(id).onchange({target:$(id)})}}$('set').close()}
+$('set').addEventListener('cancel',e=>{e.preventDefault();closeSettings()});
+$('gear').onclick=()=>{setStart=setState();drawWheel();$('motion').checked=motion;$('blur').checked=blurOn;$('set').showModal();$('out').innerHTML='<button class="opt">Выбрать устройство</button>';
  $('out').firstChild.onclick=()=>{const D=window.Capacitor?.Plugins?.DeviceFiles;D?.output?D.output().catch(()=>say('Переключите вывод в настройках звука телефона')):say('Выбор вывода работает в новой сборке APK')}};
 const setSkin=v=>{document.documentElement.dataset.skin=v;if(!v)delete document.documentElement.dataset.skin;try{localStorage.skin=v}catch{}$('skins').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.skin===v))};
 $('skins').onclick=e=>{const b=e.target.closest('button');if(b)setSkin(b.dataset.skin)};
@@ -533,9 +540,13 @@ let drawn=false,shownPos,shownSec;
  blobs.forEach((el,k)=>{const p=phase*(1+k*.27)+k*1.7,x=[15,90,30,75][k]+Math.sin(p)*24,y=[8,35,95,70][k]+Math.cos(p*.8)*16,m=still.matches?0:beat;el.style.transform=`translate3d(${x}vw,${y}vh,0) scale(${3*(.72+m*.38+Math.sin(p*1.7)*.08)})`;el.style.opacity=Math.min(1,.5+.3*Math.sin(p*1.9+k)+vol*.3)});
  requestAnimationFrame(frame)})();
 $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
+const loaded=()=>Promise.all([...document.querySelectorAll('#head:not([hidden]) img,#list img')].slice(0,40).map(i=>i.decode().catch(()=>{})));
+function reveal(){const c=document.documentElement.classList;if(c.contains('ready'))return;c.add('ready');}
+setTimeout(reveal,2000);
 (async()=>{try{loadColor(localStorage.accent||'#4d8dff')}catch{}
  const o=indexedDB.open('analog',1);o.onupgradeneeded=()=>['tracks','albums'].forEach(n=>o.result.createObjectStore(n,{keyPath:'id'}));db=await req(o);
  tracks=await req(store('tracks').getAll());albums=await req(store('albums').getAll());render();
+ await Promise.race([Promise.all([document.fonts.ready,loaded()]),new Promise(r=>setTimeout(r,1200))]);reveal();
  // Если новая версия не дойдёт до этой строки, плагин вернёт предыдущую
  window.Capacitor?.Plugins?.CapacitorUpdater?.notifyAppReady().catch(console.error);checkUpdate();
  navigator.storage?.persist?.();
@@ -546,5 +557,5 @@ $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.durat
  (async()=>{for(const t of tracks){if(t.thumbV===2||t.scanned&&!t.cover)continue;if(!t.cover){t.cover=(await readTags(t.blob).catch(()=>({}))).cover;t.scanned=true;await put('tracks',t)}await thumbs(t,'tracks');fresh||=!!t.thumb;await new Promise(r=>setTimeout(r,30))}if(fresh)render()})();
  (async()=>{for(const t of [...tracks]){if(t.sync!==undefined)continue;const found=await readTags(t.blob).catch(()=>({}));if(!tracks.includes(t))continue;
   if(found.lyrics&&!t.lyrics)t.lyrics=found.lyrics;t.sync=found.sync||null;await put('tracks',t);if(cur===t){$('words').disabled=!t.lyrics;renderLy()}await new Promise(r=>setTimeout(r,50))}})();
- const App=window.Capacitor?.Plugins?.App;App?.addListener('backButton',()=>{const d=document.querySelector('dialog[open]');if(d)d===$('dlg')?closeEditor():d.close();else if($('bar').classList.contains('full'))history.back();else if(pick)endPick();else if(view)$('back').click();else App.minimizeApp()});})();
+ const App=window.Capacitor?.Plugins?.App;App?.addListener('backButton',()=>{const d=document.querySelector('dialog[open]');if(d)d===$('dlg')?closeEditor():d===$('set')?closeSettings():d.close();else if($('bar').classList.contains('full'))history.back();else if(pick)endPick();else if(view)$('back').click();else App.minimizeApp()});})();
 </script></body></html>
