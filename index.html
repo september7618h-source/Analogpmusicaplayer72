@@ -116,7 +116,7 @@ html[data-skin=win98]{--fg:#000!important;--mut:#333!important;--ac:#000080!impo
 [data-skin=win98] :is(h1,#head h2,#head>small){color:#fff}
 html[data-skin=sc]{--fg:#222!important;--mut:#777!important;--ac:#f50!important;--base:#fff!important;--surf:#fff!important;color-scheme:light!important;background:#fff!important}
 [data-skin=sc] body{font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#222}
-[data-skin=sc] :is(button,input,select,textarea,.t,#bar,dialog,.tip,#prog,#pickbar){background-color:#fff!important;color:#222!important;border:1px solid #e5e5e5!important;border-radius:4px!important;box-shadow:none!important}
+[data-skin=sc] :is(button,input:not([type=range]),select,textarea,.t,#bar,dialog,.tip,#prog,#pickbar){background-color:#fff!important;color:#222!important;border:1px solid #e5e5e5!important;border-radius:4px!important;box-shadow:none!important}
 [data-skin=sc] .t{border-width:0 0 1px!important}
 [data-skin=sc] #bar:not(.full){background-color:#f2f2f2!important;border-top:2px solid #f50!important}
 [data-skin=sc] :is(button.on,#tabs .on,#aplay){background-color:#f50!important;border-color:#f50!important;color:#fff!important}
@@ -125,14 +125,22 @@ html[data-skin=sc]{--fg:#222!important;--mut:#777!important;--ac:#f50!important;
 html:not([data-skin=sc]) #scTone{display:none!important}#scTone{justify-content:flex-start!important}
 html[data-skin=sc][data-tone=dark]{--fg:#eee!important;--mut:#999!important;--base:#121212!important;--surf:#181818!important;color-scheme:dark!important;background:#121212!important}
 html[data-skin=sc][data-tone=dark] body{color:#eee}
-html[data-skin=sc][data-tone=dark] :is(button,input,select,textarea,.t,#bar,dialog,.tip,#prog,#pickbar){background-color:#181818!important;color:#eee!important;border-color:#333!important}
+html[data-skin=sc][data-tone=dark] :is(button,input:not([type=range]),select,textarea,.t,#bar,dialog,.tip,#prog,#pickbar){background-color:#181818!important;color:#eee!important;border-color:#333!important}
 html[data-skin=sc][data-tone=dark] #bar:not(.full){background-color:#222!important;border-top-color:#f50!important}
 html[data-skin=sc][data-tone=dark] :is(button.on,#tabs .on,#aplay){background-color:#f50!important;border-color:#f50!important;color:#fff!important}
 @keyframes appear{from{opacity:0;translate:0 16px}}
-#bar,#head,#volrow,#ly,#scTone,#colorCap,#wheel,#pickbar,#prog,.tip{animation:appear .35s cubic-bezier(.2,.8,.2,1)}
+#bar,#head,#volrow,#ly,#pickbar,#prog,.tip{animation:appear .35s cubic-bezier(.2,.8,.2,1)}
 #pickbar,#prog,.tip{transition:opacity .25s,translate .25s,display .25s allow-discrete}
 #pickbar[hidden],#prog[hidden],.tip[hidden]{opacity:0;translate:0 8px}
 @media(prefers-reduced-motion:reduce){#bar,#head,#volrow,#ly,#scTone,#colorCap,#wheel,#pickbar,#prog,.tip,dialog{animation:none!important;transition:none!important}}
+#skins,#scTone{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr}#skins button,#scTone button{padding:10px 4px;font-size:14px}
+.chips.strip{padding-inline:20px}
+html[data-skin=win98] #tabs [data-tab].on{background-color:#fff!important;color:#000080!important}
+html[data-skin=win98] #tabs [data-tab]::before{background:#fff}
+#set,#dlg{translate:0 100%;transition:opacity .55s cubic-bezier(.33,1,.68,1),translate .55s cubic-bezier(.33,1,.68,1),display .55s allow-discrete,overlay .55s allow-discrete}
+#set[open],#dlg[open]{translate:none;transition-delay:.08s,.08s,0s,0s}
+@starting-style{#set[open],#dlg[open]{opacity:0;translate:0 100%}}
+#timeHint{animation:none}
 </style></head><body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="row"><h1>Аналог</h1><button id="gear" aria-label="Настройки"></button></div>
@@ -142,7 +150,7 @@ html[data-skin=sc][data-tone=dark] :is(button.on,#tabs .on,#aplay){background-co
 <div id="prog" role="status" hidden><span></span><div><i></i></div></div><p id="msg" role="status"></p><div id="list"></div><input id="file" type="file" multiple hidden accept="audio/*,.lrc,.txt,.flac,.opus,.ogg,.m4a,.aac,.wav,.mp3,.aif,.aiff,.zip">
 <div id="bar" hidden><button id="down" aria-label="Свернуть"></button><div class="row"><img id="art" alt="" decoding="async" src="data:,"><div id="now">Ничего не играет</div><button id="words" aria-label="Текст песни" ></button></div><div id="times"><span>0:00</span><span>0:00</span></div><input type="range" id="seek" value="0" max="1000" aria-label="Перемотка">
 <div class="row ctl"><button id="shuf" aria-label="Вперемешку" ></button><button id="prev" aria-label="Назад" ></button><button id="play" aria-label="Пуск или пауза" ></button><button id="next" aria-label="Дальше" ></button><button id="rep" aria-label="Повтор" ></button></div><div class="row" id="volrow"><span id="volicon"></span><input type="range" id="volume" min="0" max="100" aria-label="Громкость"></div><div id="ly" aria-label="Текст песни"></div></div>
-<dialog id="set"><p>Пресет интерфейса</p><div class="row" id="skins"><button data-skin="">Обычный</button><button data-skin="win98">Windows 98</button><button data-skin="sc">SoundCloud</button></div><div class="row" id="scTone"><button data-tone="light">Светлая</button><button data-tone="dark">Тёмная</button></div><p id="colorCap">Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><label><input type="checkbox" id="blur"> Размытие панелей</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+<dialog id="set"><span tabindex="-1" autofocus></span><p>Пресет интерфейса</p><div class="row" id="skins"><button data-skin="">Обычный</button><button data-skin="win98">Windows 98</button><button data-skin="sc">SoundCloud</button></div><div class="row" id="scTone"><button data-tone="light">Светлая</button><button data-tone="dark">Тёмная</button></div><p id="colorCap">Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><label><input type="checkbox" id="blur"> Размытие панелей</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
 <script>
 const P={"gear": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", "add": "M12 5v14M5 12h14", "album": "M3 7h7l2 2h9v10H3zM12 12v5M9.500 14.500h5", "edit": "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", "dl": "M12 4v11M7 11l5 5 5-5M5 20h14", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "shuf": "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3", "prev": "M6 5v14M19 5L9 12l10 7z", "next": "M18 5v14M5 5l10 7-10 7z", "play": "M7 4l13 8-13 8z", "pause": "M8 5v14M16 5v14", "rep": "M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3", "words": "M4 6h16M4 12h16M4 18h9", "ok": "M5 13l4 4L19 7", "no": "M6 6l12 12M18 6L6 18", "rm": "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13", "down": "M5 9l7 7 7-7", "back": "M15 5l-7 7 7 7", "vol": "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "file": "M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"},ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 const $=id=>document.getElementById(id),au=new Audio();
@@ -205,10 +213,14 @@ function play(t){if(!t)return;cur=t;URL.revokeObjectURL(au.src);au.src=URL.creat
  if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:al(t.album)?.name||'',artwork:t.cover?[{src:url(t.cover)}]:[]});
  navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}}
 function showNow(){queueMicrotask(renderLy);$('words').disabled=!cur.lyrics?.trim();$('now').innerHTML=mq(cur.title)+'<small>'+mq(cur.artist)+'</small>';URL.revokeObjectURL($('art').src);const c=cur.cover||al(cur.album)?.cover;$('art').src=c?URL.createObjectURL(c):'data:,';marquee()}
-function choose(title,items){return new Promise(ok=>{const d=$('ask');d.innerHTML=`<p>${esc(title)}</p>`+items.map(([v,l])=>`<button class="opt" data-v="${esc(v)}">${esc(l)}</button>`).join('')+`<button class="opt" data-no>Отмена</button>`;let r=null;d.onclick=e=>{const b=e.target.closest('button');if(!b)return;r=b.dataset.v??null;d.close()};d.onclose=()=>ok(r);d.showModal()})}
+function choose(title,items){return new Promise(ok=>{const d=$('ask');d.innerHTML=`<span tabindex="-1" autofocus></span><p>${esc(title)}</p>`+items.map(([v,l])=>`<button class="opt" data-v="${esc(v)}">${esc(l)}</button>`).join('')+`<button class="opt" data-no>Отмена</button>`;let r=null;d.onclick=e=>{const b=e.target.closest('button');if(!b)return;r=b.dataset.v??null;d.close()};d.onclose=()=>ok(r);d.showModal()})}
 function step(d){let l=queue.map(id=>tracks.find(t=>t.id===id)).filter(Boolean);if(!l.length)l=list();if(!l.length)return;let i=l.findIndex(t=>t.id===cur?.id);i=shuf?(i<0||l.length<2?Math.floor(Math.random()*l.length):(i+1+Math.floor(Math.random()*(l.length-1)))%l.length):(i+d+l.length)%l.length;play(l[i])}
 function dialog(html,save,remove,done){$('form').innerHTML='<span tabindex="-1" autofocus></span>'+html+`<div class="row">${remove?`<button value="rm" aria-label="Удалить">${ic('rm')}</button>`:''}<button value="no" aria-label="Отмена">${ic('no')}</button><button value="ok" aria-label="Сохранить">${ic('ok')}</button></div>`;
- $('dlg').returnValue='';$('dlg').onclose=async()=>{const v=$('dlg').returnValue;if(v==='ok')await save($('form').elements);if(v==='rm'&&await choose('Удалить из плеера?',[['y','Удалить']])!==null)await remove();render();if(cur)showNow();done?.()};$('dlg').showModal()}
+ $('dlg').returnValue='';formStart=formState();$('dlg').onclose=async()=>{const v=$('dlg').returnValue;if(v==='ok')await save($('form').elements);if(v==='rm'&&await choose('Удалить из плеера?',[['y','Удалить']])!==null)await remove();render();if(cur)showNow();done?.()};$('dlg').showModal()}
+let formStart='';
+const formState=()=>JSON.stringify([...$('form').elements].filter(x=>x.name).map(x=>x.type==='file'?x.files.length:x.value));
+async function closeEditor(){if(formState()===formStart)return $('dlg').close();const v=await choose('Сохранить изменения?',[['ok','Сохранить'],['no','Не сохранять']]);if(v)$('dlg').close(v)}
+$('dlg').addEventListener('cancel',e=>{e.preventDefault();closeEditor()});
 const field=(l,n,v)=>`<label><span class="cap">${l}</span><input name="${n}" value="${esc(v)}"></label>`,pic=`<label class="file">${ic('file')}<span>Выбрать обложку</span><input type="file" name="cover" accept="image/*" hidden></label>`;
 $('form').onchange=e=>{if(e.target.type==='file'&&e.target.files[0])e.target.previousElementSibling.textContent=e.target.files[0].name};
 let editing;
@@ -411,6 +423,10 @@ async function addFiles(picked){let count=0;adding++;work();try{const loose=pick
    if(!t.cover&&g.img)t.cover=g.img;t.needGenre=!t.genre;await put('tracks',t);await thumbs(t,'tracks');tracks.push(t);count++;if(count%5===1)render();await sleep(350)}}
  say(count?'':'Музыка в выбранных файлах не найдена')}catch(x){console.error(x);say('Не все файлы прочитались или не хватило места')}progress(null);adding--;render();fillGenres();work()}
 const DF=window.Capacitor?.Plugins?.DeviceFiles;
+// Нажатие мимо открытой панели закрывает её (как «Отмена»)
+const outside=e=>{if(e.target.tagName!=='DIALOG')return false;const r=e.target.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+let downOut=null;document.addEventListener('pointerdown',e=>downOut=outside(e)?e.target:null);
+document.addEventListener('click',e=>{if(e.target===downOut&&outside(e))downOut===$('dlg')?closeEditor():downOut.close();downOut=null});
 $('add').onclick=async()=>{const v=await choose('Что добавить?',[['new','Создать новый альбом'],['tracks','Загрузить треки'],['album','Загрузить альбом (ZIP)']]);
  if(v==='new')return editAlbum({id:uid(),name:''},true);if(v)pickMusic(v==='album')};
 const ACCEPT=$('file').accept,onlyZip=list=>list.filter(x=>/\.zip$/i.test(x.name));
