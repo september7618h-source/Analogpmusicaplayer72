@@ -136,7 +136,7 @@ html[data-skin=sc][data-tone=dark] :is(button.on,#tabs .on,#aplay){background-co
 </style></head><body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="row"><h1>Аналог</h1><button id="gear" aria-label="Настройки"></button></div>
-<div class="row" id="tabs"><button data-tab="al"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Альбомы</span></button><button data-tab="tr"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Треки</span></button><span style="flex:1"></span><button id="newAl" aria-label="Новый альбом"></button><button id="add" aria-label="Добавить треки"></button></div>
+<div class="row" id="tabs"><button data-tab="al"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Альбомы</span></button><button data-tab="tr"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Треки</span></button><span style="flex:1"></span><button id="add" aria-label="Добавить музыку"></button></div>
 <input type="search" id="q" placeholder="Поиск по трекам и альбомам" aria-label="Поиск"><div class="row" id="pickbar" hidden><button id="pickNo" aria-label="Отмена"></button><b></b><button id="pickOk" aria-label="Готово"></button></div>
 <div id="head" hidden><button id="back" aria-label="К альбомам"></button><img id="hcover" alt=""><h2></h2><small></small><div class="row"><button id="edAl" aria-label="Изменить альбом"></button><button id="pickTr" aria-label="Выбрать треки"></button><button id="zip" aria-label="Экспорт альбома в ZIP"></button><span style="flex:1"></span><button id="ashuf" aria-label="Слушать вперемешку"></button><button id="aplay" aria-label="Слушать альбом"></button></div></div>
 <div id="prog" role="status" hidden><span></span><div><i></i></div></div><p id="msg" role="status"></p><div id="list"></div><input id="file" type="file" multiple hidden accept="audio/*,.lrc,.txt,.flac,.opus,.ogg,.m4a,.aac,.wav,.mp3,.aif,.aiff,.zip">
@@ -411,10 +411,13 @@ async function addFiles(picked){let count=0;adding++;work();try{const loose=pick
    if(!t.cover&&g.img)t.cover=g.img;t.needGenre=!t.genre;await put('tracks',t);await thumbs(t,'tracks');tracks.push(t);count++;if(count%5===1)render();await sleep(350)}}
  say(count?'':'Музыка в выбранных файлах не найдена')}catch(x){console.error(x);say('Не все файлы прочитались или не хватило места')}progress(null);adding--;render();fillGenres();work()}
 const DF=window.Capacitor?.Plugins?.DeviceFiles;
-$('add').onclick=async()=>{if(!DF)return $('file').click();try{const {files}=await DF.pick(),got=[];if(files.length){adding++;work()}try{
+$('add').onclick=async()=>{const v=await choose('Что добавить?',[['new','Создать новый альбом'],['tracks','Загрузить треки'],['album','Загрузить альбом (ZIP)']]);
+ if(v==='new')return editAlbum({id:uid(),name:''},true);if(v)pickMusic(v==='album')};
+const ACCEPT=$('file').accept,onlyZip=list=>list.filter(x=>/\.zip$/i.test(x.name));
+async function pickMusic(zip){if(!DF){$('file').accept=zip?'.zip':ACCEPT;$('file').dataset.zip=zip?'1':'';return $('file').click()}try{let {files}=await DF.pick();const got=[];if(zip&&files.length){files=onlyZip(files);if(!files.length)return say('Выберите ZIP-архив с альбомом')}if(files.length){adding++;work()}try{
  for(const {uri,name} of files){progress('Открываю '+name,got.length/files.length);const r=await fetch(Capacitor.convertFileSrc(uri));got.push({uri,file:new File([await r.blob()],name)})}
  if(got.length)await addFiles(got)}finally{if(files.length){progress(null);adding--;work()}}}catch(x){console.error(x);say('Не удалось открыть файлы')}};
-$('file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f.map(file=>({file})))};
+$('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(e.target.dataset.zip&&f.length&&!onlyZip(f).length)return say('Выберите ZIP-архив с альбомом');addFiles((e.target.dataset.zip?onlyZip(f):f).map(file=>({file})))};
 $('list').onclick=e=>{const card=e.target.closest('.alb');if(card){go(1,()=>{view=card.dataset.al;q=$('q').value='';render();scrollTo(0,0)});return}
  const el=e.target.closest('.t');if(!el)return;const t=tracks.find(x=>x.id===el.dataset.id);
  if(pick){pick.ids.has(t.id)?pick.ids.delete(t.id):pick.ids.add(t.id);const on=pick.ids.has(t.id);el.classList.toggle('sel',on);el.querySelector('.mark').innerHTML=on?ic('ok'):'';$('pickbar').querySelector('b').textContent='Выбрано: '+pick.ids.size}
@@ -467,8 +470,8 @@ const applyBlur=()=>document.body.classList.toggle('noblur',!blurOn);applyBlur()
 $('blur').onchange=e=>{blurOn=e.target.checked;try{localStorage.blur=blurOn?'1':'0'}catch{}applyBlur()};
 let motion=true;try{motion=localStorage.motion!=='0'}catch{}
 $('motion').onchange=e=>{motion=e.target.checked;try{localStorage.motion=motion?'1':'0'}catch{}if(motion&&cur)envelope(cur)};
-$('newAl').onclick=()=>editAlbum({id:uid(),name:''},true);$('edAl').onclick=()=>editAlbum(al(view));
-for(const [id,n] of Object.entries({add:'add',newAl:'album',edAl:'edit',pickTr:'add',pickNo:'no',pickOk:'ok',back:'back',aplay:'play',ashuf:'shuf',zip:'zip',down:'down',words:'words',shuf:'shuf',prev:'prev',play:'play',next:'next',rep:'rep',close:'no',gear:'gear',setOk:'ok'}))$(id).innerHTML=ic(n);
+$('edAl').onclick=()=>editAlbum(al(view));
+for(const [id,n] of Object.entries({add:'add',edAl:'edit',pickTr:'add',pickNo:'no',pickOk:'ok',back:'back',aplay:'play',ashuf:'shuf',zip:'zip',down:'down',words:'words',shuf:'shuf',prev:'prev',play:'play',next:'next',rep:'rep',close:'no',gear:'gear',setOk:'ok'}))$(id).innerHTML=ic(n);
 au.onplay=()=>$('play').innerHTML=ic('pause');au.onpause=()=>$('play').innerHTML=ic('play');
 $('play').onclick=()=>!cur?play(list()[0]):au.paused?au.play():au.pause();$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
 $('shuf').onclick=e=>{shuf=!shuf;e.target.classList.toggle('on',shuf)};$('rep').onclick=e=>{au.loop=!au.loop;e.target.classList.toggle('on',au.loop)};
