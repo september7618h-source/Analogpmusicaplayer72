@@ -49,7 +49,7 @@ dialog[open]{opacity:1;translate:none}@starting-style{dialog[open]{opacity:0;tra
 dialog::backdrop{transition:background-color .4s,display .4s allow-discrete,overlay .4s allow-discrete;background:#0000}dialog[open]::backdrop{background:#000a}@starting-style{dialog[open]::backdrop{background:#0000}}
 #bar{view-transition-name:bar}#art{view-transition-name:art}#bg{view-transition-name:bg}
 ::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
-#bar:not([hidden]){animation:rise .45s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;translate:0 40px}}
+#bar:not([hidden]){animation:rise .55s cubic-bezier(.33,1,.68,1) .08s backwards}@keyframes rise{from{opacity:0;translate:0 100%}}
 @media(prefers-reduced-motion:reduce){*,::view-transition-group(*){transition:none!important;animation:none!important}}
 .t{-webkit-backdrop-filter:none;backdrop-filter:none;content-visibility:auto;contain-intrinsic-size:auto 70px}
 
@@ -121,7 +121,7 @@ async function checkUpdate(){const {CapacitorUpdater:U,CapacitorHttp:H}=window.C
  if(await choose(full?'Вышла новая версия. Для неё нужно установить APK':'Доступно обновление плеера',[['y',full?'Скачать APK':'Обновить']])===null)return;
  if(full)return window.open(UPDATES+'/download/v'+info.version+'/app-debug.apk','_system');
  try{progress('Скачиваю обновление',0);await U.addListener('download',e=>progress('Скачиваю обновление',e.percent/100));
-  const bundle=await U.download({url:UPDATES+'/download/v'+info.version+'/bundle.zip',version:String(info.version)});
+  const bundle=await U.download({url:UPDATES+'/download/v'+info.version+'/bundle.zip',version:String(info.version),checksum:info.checksum});
   if(adding>0){progress(null);return say('Обновление установится после следующего запуска, когда вы согласитесь снова')}await U.set(bundle)}
  catch(x){console.error(x);progress(null);say('Не удалось обновить: '+(x?.message||x))}}
 let db,tracks=[],albums=[],view='',cur=null,shuf=false,urls=[];
