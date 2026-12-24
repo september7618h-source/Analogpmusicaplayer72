@@ -98,7 +98,7 @@ body.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!import
 html,body{overflow-x:clip}
 [data-rec]{flex:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-rec].busy svg{animation:listen .8s ease-in-out infinite alternate}#recInfo{flex:1;min-width:0;margin:0}
 #ly{display:none}.full #ly{display:block;position:relative;flex:none;max-height:55vh;overflow-y:auto;margin-top:24px;padding:12px 18px;border-radius:24px;background:color-mix(in srgb,var(--ac) 28%,transparent);scrollbar-width:none}#ly::-webkit-scrollbar{display:none}
-#ly p{margin:14px 0;font-size:22px;font-weight:800;line-height:1.3;opacity:.38;cursor:pointer;transition:opacity .35s,scale .35s;transform-origin:left;scale:.96}#ly p.now{opacity:1;scale:1}#ly p.now span{opacity:.45}#ly p.now span.on{opacity:1}#ly span{padding:1px 3px;margin:0 -3px;border-radius:12px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:opacity .45s ease,background-color .45s ease}html[data-skin=win98] #ly span{border-radius:0}
+#ly p{margin:14px 0;font-size:22px;font-weight:800;line-height:1.3;opacity:.38;cursor:pointer;transition:opacity .35s,scale .35s;transform-origin:left;scale:.96}#ly p.now{opacity:1;scale:1}#ly p.now span{opacity:.45}#ly p.now span.on{opacity:1}#ly span{display:inline-block;background:none;transition:opacity .25s ease,scale .25s cubic-bezier(.2,.8,.2,1)}#ly p.now span.sing{scale:1.16}#ly p{word-spacing:.24em}
 #bar.full{justify-content:safe center}.full>*{flex-shrink:0}
 small,.tip{font-weight:600}.cap{display:block;padding:0 14px 4px}dialog label:first-of-type{margin-top:4px}#timeHint{flex:1;min-width:0;margin:0}#recInfo{margin-top:8px!important}
 #skins{flex-wrap:wrap;justify-content:flex-start!important}#skins .on{outline:2px solid var(--ac)}
@@ -550,6 +550,9 @@ function renderLy(){const box=$('ly');if(!cur)return;const lines=(cur.lyrics||''
  box.hidden=false;if(html!==lyText){box.innerHTML=lyText=html;box.scrollTop=0}lyAt=-1}
 function lySync(){const box=$('ly');if(box.hidden||!$('bar').classList.contains('full'))return;const now=au.currentTime+.15;let i=-1;lyTimes.forEach((v,k)=>{if(v<=now&&(i<0||v>=lyTimes[i]))i=k});
  box.querySelectorAll('span[data-t]').forEach(w=>w.classList.toggle('on',+w.dataset.t<=now));
+ // увеличиваем только слово, которое звучит сейчас
+ const word=[...box.querySelectorAll(`p[data-i="${i}"] span.on`)].pop();
+ box.querySelectorAll('span.sing').forEach(w=>w!==word&&w.classList.remove('sing'));word?.classList.add('sing');
  if(i===lyAt)return;lyAt=i;box.querySelector('.now')?.classList.remove('now');const p=box.querySelector(`p[data-i="${i}"]`);p?.classList.add('now');
  if(performance.now()>lyHold)box.scrollTo({top:p?p.offsetTop-box.clientHeight*.3:0,behavior:win98()?'auto':'smooth'})}
 for(const ev of ['touchstart','touchmove','wheel','pointerdown'])$('ly').addEventListener(ev,()=>lyHold=performance.now()+4000,{passive:true});
