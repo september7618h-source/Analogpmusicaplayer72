@@ -267,13 +267,29 @@ html[data-skin=win98] input[type=range]::-webkit-slider-thumb{border-radius:0}
 #bar.full.lyr #ly small{text-align:center}
 }
 </style>
-<style>#upd{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:460px;margin:0 auto;padding:14px 16px;border-radius:18px;border:1px solid #ffffff26;background:var(--surf,color-mix(in srgb,var(--ac) 18%,#05060c))}#upd[hidden]{display:none}#upd span{flex:1 0 100%}#upd button{flex:1}body.full>#upd{visibility:visible}</style>
+<style>#upd{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:460px;margin:0 auto;padding:14px 16px;border-radius:18px;border:1px solid #ffffff26;background:var(--surf,color-mix(in srgb,var(--ac) 18%,#05060c))}#upd[hidden]{display:none}#upd span{flex:1 0 100%}#upd button{flex:1}body.full>#upd{visibility:visible}
+/* Обновление: без фоновой панели и затемнения, только текст и кнопки сверху */
+html:root body #upd#upd:not(#_#__){justify-content:center;padding:0;border:0!important;box-shadow:none!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none}
+html:root body #upd#upd:not(#_#__)[hidden]{display:none}
+html:root body #upd#upd span{flex:0 0 100%;text-align:center}
+html:root body #upd#upd :is(span,button){pointer-events:auto}
+html:root body #upd#upd :is(span,button):not(#_#__){padding:10px 14px;border-radius:99px;border:1px solid #ffffff40;background:color-mix(in srgb,var(--ac) 24%,#0a0c14)!important;color:#fff!important;box-shadow:0 6px 18px #0008!important}
+html[data-skin=sp]:root body #upd#upd :is(span,button):not(#_#__){background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 38%,#121212),#121212 75%)!important}
+html:is([data-skin=win98],[data-skin=sc]):root body #upd#upd :is(span,button):not(#_#__){background:var(--surf)!important;color:var(--fg)!important;border-color:#8888!important}
+html[data-skin=win98]:root body #upd#upd :is(span,button):not(#_#__){border-radius:0}
+</style>
 <style>/* Малую панель можно смахнуть или оттянуть мышью вниз */
 #peek{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(8px + env(safe-area-inset-bottom));width:112px;min-width:0;height:28px;padding:0;opacity:.65;touch-action:none;animation:appear .35s cubic-bezier(.2,.8,.2,1)}
 #peek i{width:40px;height:4px;border-radius:9px;background:currentColor;pointer-events:none}#bar:not(.away)~#peek,#bar[hidden]~#peek{display:none}
 #bar.away:not(.full){translate:0 calc(100% + 24px + env(safe-area-inset-bottom));visibility:hidden;transition:translate .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
 #more{display:none}#more svg{stroke-width:3}#bar.full:not(.lyr) #more{display:inline-grid;position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top))}
 @media (min-width:900px) and (min-height:560px) and (orientation:landscape) and (hover:hover){#bar.full:not(.lyr) #lyx:not([hidden]){right:72px}}
+/* Меню из кнопок без фоновой панели: только затемнение, текст, кнопки и ползунок */
+html:root body dialog:is(#ask,#menu):not(#_#__){background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;outline:0}
+html:root body dialog:is(#ask,#menu):not(#_#__)[open]::backdrop{background:#000e!important}
+html:root body dialog:is(#ask,#menu):not(#_#__) :is(p,p b){color:#fff!important}
+html:root body dialog#menu:not(#_#__) input[type=range]{background:#ffffff55!important}
+html:root body dialog#menu:not(#_#__) input[type=range]::-webkit-slider-thumb{background:#fff}
 body.baraway{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 html.csync #bg#bg{display:block!important;filter:none;background:linear-gradient(color-mix(in srgb,var(--ac) 48%,#000),color-mix(in srgb,var(--ac2) 22%,#000))!important}
 html.csync[data-skin=sp]:root #bg#bg{filter:none;background:linear-gradient(color-mix(in srgb,var(--ac) 42%,#000),color-mix(in srgb,var(--ac2) 14%,#000) 55%,#000 92%)!important}
