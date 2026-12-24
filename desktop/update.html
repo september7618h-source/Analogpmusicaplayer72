@@ -1,12 +1,29 @@
 <!doctype html><meta charset="utf-8"><title>Обновление</title>
 <style>
-body{margin:0;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:22px;background:var(--bg);color:var(--fg);font:15px/1.35 var(--font);border:1px solid var(--line);-webkit-app-region:drag;user-select:none}
-b{font-size:18px}#bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--fg) 22%,transparent);overflow:hidden}
-i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
-button{align-self:flex-end;height:40px;padding:0 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--btn);color:var(--fg);font:inherit;-webkit-app-region:no-drag}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+body{color:#eef4ff;font:14px/1.35 "Segoe UI",system-ui,sans-serif;user-select:none;-webkit-app-region:drag}
+main{position:relative;height:100%;overflow:hidden;border-radius:32px;background:#000;isolation:isolate}
+/* Движущийся синий градиент */
+main>i{position:absolute;z-index:-1;width:320px;height:320px;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);animation:move var(--d) ease-in-out infinite alternate}
+i:nth-child(1){--c:#1f6bffdd;--d:5s;left:-130px;top:-120px;--x:150px;--y:100px}
+i:nth-child(2){--c:#0a3cc9;--d:7s;right:-140px;bottom:-110px;--x:-160px;--y:-90px}
+i:nth-child(3){--c:#27b4ffaa;--d:6s;left:-80px;bottom:-170px;--x:190px;--y:-120px}
+@keyframes move{to{transform:translate(var(--x),var(--y)) scale(1.25)}}
+/* Жидкое стекло */
+.glass{border:1px solid #ffffff30;background:linear-gradient(135deg,#ffffff2b,#ffffff05 40%,#ffffff00 65%,#ffffff1c);box-shadow:inset 1px 1px 1px #ffffff70,inset -1px -1px 1px #ffffff26,0 12px 32px #0007;backdrop-filter:blur(18px) saturate(180%)}
+section{position:absolute;inset:18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 20px 18px;border-radius:26px;text-align:center}
+b{font-size:17px}#percent{font-size:58px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+#text{color:#a9bde6;min-height:38px}
+#bar{width:100%;height:14px;padding:2px;box-sizing:border-box;border-radius:99px}
+#fill{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#1f6bff,#5fd0ff);box-shadow:0 0 14px #2f8cff;transition:width .3s}
+button{min-width:120px;height:38px;border-radius:99px;color:inherit;font:inherit;cursor:pointer;-webkit-app-region:no-drag}
+@media(prefers-reduced-motion:reduce){main>i{animation:none}}
 </style>
-<b>Обновление плеера</b><span id="text">Скачиваю: 0%</span><div id="bar"><i></i></div><button onclick="window.close()">Отмена</button>
+<main><i></i><i></i><i></i>
+<section class="glass"><b>Обновление плеера</b><div id="percent">0%</div><div id="text">Скачиваю обновление</div>
+<div id="bar" class="glass" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span id="fill"></span></div>
+<button class="glass" onclick="window.close()">Отмена</button></section></main>
 <script>
-for(const [k,v] of new URLSearchParams(location.search))document.documentElement.style.setProperty('--'+k,v);
-function show(t,p){document.getElementById('text').textContent=t;if(p!==undefined)document.querySelector('i').style.width=p+'%'}
+const $=id=>document.getElementById(id);
+function show(t,p){$('text').textContent=t;if(p===undefined)return;$('percent').textContent=p+'%';$('fill').style.width=p+'%';$('bar').setAttribute('aria-valuenow',p)}
 </script>
