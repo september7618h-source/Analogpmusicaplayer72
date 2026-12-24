@@ -459,7 +459,7 @@ $('list').onclick=e=>{const card=e.target.closest('.alb');if(card){go(1,()=>{vie
  else if(e.target.dataset.a==='ed')editTrack(t);else{queue=[...$('list').querySelectorAll('.t')].map(x=>x.dataset.id);play(t)}};
 $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
 $('pickTr').onclick=()=>startPick(view);$('pickNo').onclick=endPick;$('pickOk').onclick=savePick;
-$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){if(b.classList.contains('on')&&!view)return;const next=b.dataset.tab,dir=next==='tr'?1:-1;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));go(dir,()=>{tab=next;view='';q=$('q').value='';render()})}};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){if(b.classList.contains('on')&&!view)return;const next=b.dataset.tab,dir=['al','tr','st'].indexOf(next)>['al','tr','st'].indexOf(tab)?1:-1;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));go(dir,()=>{tab=next;view='';q=$('q').value='';render()})}};
 $('back').onclick=()=>go(-1,()=>{view='';render()});
 const playAlbum=random=>{const l=list();if(!l.length)return;queue=l.map(t=>t.id);shuf=random;$('shuf').classList.toggle('on',random);play(l[random?Math.floor(Math.random()*l.length):0])};
 $('aplay').onclick=()=>playAlbum(false);$('ashuf').onclick=()=>playAlbum(true);
@@ -593,7 +593,7 @@ setTimeout(reveal,8000);
  (async()=>{for(const t of tracks){if(t.thumbV===2||t.scanned&&!t.cover)continue;if(!t.cover){t.cover=(await readTags(t.blob).catch(()=>({}))).cover;t.scanned=true;await put('tracks',t)}await thumbs(t,'tracks');fresh||=!!t.thumb;await new Promise(r=>setTimeout(r,30))}if(fresh)render()})();
  (async()=>{for(const t of [...tracks]){if(t.sync!==undefined)continue;const found=await readTags(t.blob).catch(()=>({}));if(!tracks.includes(t))continue;
   if(found.lyrics&&!t.lyrics)t.lyrics=found.lyrics;t.sync=found.sync||null;await put('tracks',t);if(cur===t){$('words').disabled=!t.lyrics;renderLy()}await new Promise(r=>setTimeout(r,50))}})();
- const App=window.Capacitor?.Plugins?.App;App?.addListener('backButton',()=>{const d=$('st').open&&!$('ask').open?$('st'):document.querySelector('dialog[open]');if(d)d===$('dlg')?closeEditor():d===$('set')?closeSettings():d.close();else if($('bar').classList.contains('full'))history.back();else if(pick)endPick();else if(view)$('back').click();else App.minimizeApp()});})();
+ const App=window.Capacitor?.Plugins?.App;App?.addListener('backButton',()=>{const d=document.querySelector('dialog[open]');if(d)d===$('dlg')?closeEditor():d===$('set')?closeSettings():d.close();else if($('bar').classList.contains('full'))history.back();else if(pick)endPick();else if(view)$('back').click();else App.minimizeApp()});})();
 </script><script>
 // Статистика: только на этом устройстве, без сети
 (()=>{
@@ -604,6 +604,7 @@ const G=[['Базовые',{plays:'Воспроизведения',time:'Про�
 ['Метаданные',{year:'Медиана года выпуска',decade:'Медиана десятилетия',age:'Средний возраст треков',length:'Средняя длина трека'}]];
 let off=new Set();try{off=new Set(JSON.parse(localStorage.statsOff||'[]'))}catch{}
 const on=k=>!off.has(k);
+let raw={};
 const ready=new Promise((ok,no)=>{const o=indexedDB.open('analog-stats',1);o.onupgradeneeded=()=>o.result.createObjectStore('ev',{keyPath:'t'});o.onsuccess=()=>ok(o.result);o.onerror=()=>no(o.error)});
 const ev=async(mode='readonly')=>(await ready).transaction('ev',mode).objectStore('ev');
 const save=async e=>{if(e&&e.s>=1)(await ev('readwrite')).put({...e})};
@@ -629,6 +630,7 @@ async function compute(){await save(e);const L=await req((await ev()).getAll()),
  const total=L.reduce((s,x)=>s+x.s,0),part=x=>x.d?Math.min(1,x.s/x.d):0;
  const done=L.filter(x=>x.d&&!(x===L.at(-1)&&!au.paused)),skips=done.filter(x=>part(x)<.5);
  const uq=f=>new Set(P.map(f).filter(Boolean)).size;
+ const sum=(n,f)=>[...Array(n).keys()].map(i=>L.reduce((s,x)=>s+(f(new Date(x.t))===i?x.s:0),0));raw={L,P,h:sum(24,d=>d.getHours()),w:sum(7,d=>(d.getDay()+6)%7)};
  R.plays=P.length;R.time=dur(total);R.uniq=[uq(key),uq(x=>x.a),uq(alb)].join(' / ');
  R.top='Треки\n'+top(rank(P,key))+'\nАльбомы\n'+top(rank(P,alb))+'\nЖанры\n'+top(rank(P,x=>x.g));
  R.fav=rank(P,alb)[0]?.[0]||'—';
@@ -658,29 +660,58 @@ async function compute(){await save(e);const L=await req((await ev()).getAll()),
  R.age=Y.length?(new Date().getFullYear()-avg(Y)).toFixed(1)+' лет':'—';
  const len=avg([...new Map(P.filter(x=>x.d).map(x=>[key(x),x.d])).values()]);R.length=len?Math.floor(len/60)+':'+String(Math.floor(len%60)).padStart(2,'0'):'—';
  return G.flatMap(([,items])=>Object.entries(items).filter(([k])=>on(k)).map(([k,label])=>[k,label,String(R[k])]))}
-document.body.insertAdjacentHTML('beforeend','<dialog id="st"></dialog>');
-const box=$('st'),text=v=>`<div style="white-space:pre-line;overflow-wrap:anywhere">${esc(v)}</div>`;
-let other=null;
-async function show(){const S=await compute(),o=new Map(other?.stats.map(x=>[x[0],x[2]]));
- box.innerHTML='<h3>Статистика</h3>'+(other?`<p>Сравнение с файлом от ${esc(other.date)}</p>`:'')+
- S.map(([k,l,v])=>`<div class="card"><b>${l}</b>${other?'<small>Это устройство</small>':''}${text(v)}${other?'<small>Из файла</small>'+text(o.get(k)??'не собиралось'):''}</div>`).join('')+
- '<details class="card"><summary>Конфиденциальность</summary>'+G.slice(1).map(([name,items],i)=>`<label><input type="checkbox" data-g="${i+1}" ${Object.keys(items).some(on)?'checked':''}> <b>${name}</b></label>`+Object.entries(items).map(([k,l])=>`<label style="margin-left:24px"><input type="checkbox" data-k="${k}" ${on(k)?'checked':''}> ${l}</label>`).join('')).join('')+'<button data-do="wipe">Удалить всю статистику</button></details>'+
- '<div class="card"><button data-do="copy">Копировать</button> <button data-do="exp">Экспорт</button> <button data-do="imp">Сравнить</button> <button data-do="close">Закрыть</button></div><input type="file" accept=".json" hidden>';
- if(!box.open)box.showModal()}
-box.onchange=async x=>{const c=x.target;
- if(c.type==='file'){try{const d=JSON.parse(await c.files[0].text());if(d.app!=='analog-stats'||!Array.isArray(d.stats))throw 0;other=d;show()}catch{say('Это не файл статистики')}return}
- const keys=c.dataset.g?Object.keys(G[c.dataset.g][1]):[c.dataset.k];for(const k of keys)c.checked?off.delete(k):off.add(k);
- localStorage.statsOff=JSON.stringify([...off]);await show();box.querySelector('details').open=true};
-box.onclick=async x=>{const a=x.target.closest('[data-do]')?.dataset.do;if(!a)return;
- if(a==='close'){other=null;return box.close()}
- if(a==='imp')return box.querySelector('[type=file]').click();
- if(a==='wipe'){if(await choose('Удалить всю статистику?',[['ok','Удалить'],['no','Отмена']])!=='ok')return;e=null;src='';await req((await ev('readwrite')).clear());return show()}
+const css=document.createElement('style');css.textContent=`
+body.stats #q,body.stats #list,body.stats #head,#stv{display:none}body.stats #stv{display:block;padding-bottom:180px}
+#stv>*{margin:0 0 12px;border-radius:24px;padding:16px;border:1px solid #ffffff26;background:#ffffff0f;overflow-wrap:anywhere}
+#stv .hero{background:linear-gradient(140deg,var(--ac),#6b2fd6 55%,#0a0f2c);color:#fff;padding:24px 18px}
+#stv .big{font-size:46px;font-weight:800;line-height:1.1}#stv small{display:block;opacity:.7}
+#stv .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;border:0;background:none}
+#stv .g>div{border-radius:20px;padding:14px;background:color-mix(in srgb,var(--ac) 18%,transparent);white-space:pre-line}#stv .g b{display:block;font-size:17px}
+#stv .r{display:flex;gap:10px;align-items:center;margin-top:10px}#stv .r>i{font:800 22px/1 inherit;width:20px}#stv .r div{flex:1;min-width:0}
+#stv .r img{width:52px;height:52px;border-radius:12px;object-fit:cover}#stv u{display:block;height:5px;border-radius:9px;background:var(--ac);text-decoration:none}
+#stv .c{display:flex;align-items:flex-end;gap:2px;height:90px}#stv .c u{flex:1;min-height:3px;height:auto}
+#stv .x{display:flex;justify-content:space-between;font-size:11px;opacity:.7}#stv .a{background:none;border:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}`;
+document.head.append(css);
+$('list').insertAdjacentHTML('afterend','<div id="stv"></div><input type="file" id="stf" accept=".json" hidden>');
+const tabs=$('tabs'),al0=tabs.querySelector('[data-tab=tr]');
+al0.insertAdjacentHTML('afterend','<button data-tab="st"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Итоги</span></button>');
+let other=null,busy=false;
+async function paint(anim){if(busy)return;busy=true;try{
+ const S=await compute(),V=Object.fromEntries(S.map(x=>[x[0],x[2]])),o=new Map(other?.stats.map(x=>[x[0],x[2]]));
+ const cover=name=>{const t=tracks.find(t=>name===(t.artist||'Неизвестный')+' — '+t.title)||tracks.find(t=>name===al(t.album)?.name+' ('+(t.artist||'Неизвестный')+')');return t?.thumb?`<img src="${url(t.thumb)}" alt="">`:''};
+ const ranks=(title,r,f)=>r.length?`<div><b>${title}</b>${r.slice(0,5).map(([k,v],i)=>`<div class="r"><i>${i+1}</i>${cover(k)}<div>${esc(k)}<small>${f(v)}</small><u style="width:${v/r[0][1]*100}%"></u></div></div>`).join('')}</div>`:'';
+ const chart=(k,title,v,ax)=>on(k)?`<div><b>${title}</b><div class="c">${v.map(n=>`<u style="height:${n/Math.max(1,...v)*100}%" title="${dur(n)}"></u>`).join('')}</div><div class="x">${ax.map(a=>`<span>${a}</span>`).join('')}</div></div>`:'';
+ const shown=['plays','time','uniq','top','fav','hours','week','artists'];
+ let h=`<div class="hero"><small>Ваши итоги · прямо сейчас</small><div class="big">${esc(V.time)}</div>музыки · воспроизведений: ${V.plays}<small>песен / артистов / альбомов: ${V.uniq}</small></div>`;
+ if(!raw.P.length)h+='<div>Включите музыку — итоги появятся здесь через несколько секунд.</div>';
+ else{h+=ranks('Топ треков',rank(raw.P,key),v=>'раз: '+v)+ranks('Топ артистов',rank(raw.L,x=>x.a,x=>x.s),dur)+ranks('Топ альбомов',rank(raw.P,alb),v=>'раз: '+v)+ranks('Топ жанров',rank(raw.P,x=>x.g),v=>'раз: '+v);
+  h+=chart('hours','Когда вы слушаете',raw.h,['0:00','6:00','12:00','18:00','23:00'])+chart('week','Дни недели',raw.w,['Пн','Вт','Ср','Чт','Пт','Сб','Вс']);
+  for(const [name,items] of G){const c=S.filter(x=>x[0] in items&&!shown.includes(x[0]));if(c.length)h+=`<div class="g">${c.map(([,l,v])=>`<div><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>`}}
+ if(other)h+=`<div><b>Сравнение с файлом от ${esc(other.date)}</b>${S.map(([k,l,v])=>`<p style="white-space:pre-line"><small>${l} — здесь</small>${esc(v)}<small>в файле</small>${esc(o.get(k)??'не собиралось')}</p>`).join('')}</div>`;
+ h+=`<div class="a"><button data-do="copy">Копировать</button><button data-do="exp">Экспорт</button><button data-do="imp">${other?'Убрать сравнение':'Сравнить'}</button></div>`;
+ $('stv').innerHTML=h;if(anim)$('stv').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0'}],350)
+}finally{busy=false}}
+const base=render;let was='';render=()=>{base();document.body.classList.toggle('stats',tab==='st');if(tab==='st')paint(was!=='st');was=tab};
+setInterval(()=>{if(tab==='st'&&!au.paused&&!document.hidden)paint()},5000);
+$('stf').onchange=async x=>{try{const d=JSON.parse(await x.target.files[0].text());if(d.app!=='analog-stats'||!Array.isArray(d.stats))throw 0;other=d;paint()}catch{say('Это не файл статистики')}x.target.value=''};
+$('stv').onclick=async x=>{const a=x.target.closest('[data-do]')?.dataset.do;if(!a)return;
+ if(a==='imp'){if(other){other=null;return paint()}return $('stf').click()}
  const S=await compute();
- if(a==='copy'){const s=S.map(([,l,v])=>l+':\n'+v).join('\n\n');try{await navigator.clipboard.writeText(s)}catch{const t=document.createElement('textarea');t.value=s;box.append(t);t.select();document.execCommand('copy');t.remove()}return say('Скопировано')}
+ if(a==='copy'){const s=S.map(([,l,v])=>l+':\n'+v).join('\n\n');try{await navigator.clipboard.writeText(s)}catch{const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();document.execCommand('copy');t.remove()}return say('Скопировано')}
  const b=new Blob([JSON.stringify({app:'analog-stats',date:new Date().toLocaleDateString('ru'),stats:S},null,1)],{type:'application/json'}),name='analog-stats.json';
  if(window.Capacitor?.isNativePlatform?.())return window.save(b,name);
  const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=name;l.click()};
-const open=document.createElement('button');open.textContent='Статистика';open.onclick=show;$('setOk').parentNode.prepend(open);
+// настройки: две вкладки
+const set=$('set'),row=$('setOk').parentNode,main=document.createElement('div'),priv=document.createElement('div');
+main.append(...[...set.children].filter(c=>c!==row&&!c.hasAttribute('autofocus')));
+const nav=document.createElement('div');nav.className='row';nav.innerHTML='<button>Оформление</button><button>Конфиденциальность</button>';
+row.before(nav,main,priv);
+const pick2=i=>{main.hidden=!!i;priv.hidden=!i;[...nav.children].forEach((b,n)=>b.style.background=n===i?'var(--ac)':'')};
+nav.onclick=x=>{const i=[...nav.children].indexOf(x.target.closest('button'));if(i>=0)pick2(i)};
+function privacy(){priv.innerHTML='<p>Статистика хранится только на этом устройстве. Изменения здесь применяются сразу.</p>'+G.slice(1).map(([name,items],i)=>`<div class="card"><label><input type="checkbox" data-g="${i+1}" ${Object.keys(items).some(on)?'checked':''}> <b>${name}</b></label>`+Object.entries(items).map(([k,l])=>`<label style="margin-left:24px"><input type="checkbox" data-k="${k}" ${on(k)?'checked':''}> ${l}</label>`).join('')+'</div>').join('')+'<button data-wipe>Удалить всю статистику</button>'}
+priv.onchange=x=>{const c=x.target,keys=c.dataset.g?Object.keys(G[c.dataset.g][1]):[c.dataset.k];for(const k of keys)c.checked?off.delete(k):off.add(k);localStorage.statsOff=JSON.stringify([...off]);privacy();if(tab==='st')paint()};
+priv.onclick=async x=>{if(!x.target.closest('[data-wipe]')||await choose('Удалить всю статистику?',[['ok','Удалить'],['no','Отмена']])!=='ok')return;e=null;src='';await req((await ev('readwrite')).clear());if(tab==='st')paint()};
+$('gear').addEventListener('click',()=>{privacy();pick2(0)});
 })();
 </script>
 </body></html>
