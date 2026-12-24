@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Аналог</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<title>Аналог</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" media="print" onload="this.media='all'"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 <style>
@@ -120,7 +120,7 @@ async function checkUpdate(){const {CapacitorUpdater:U,CapacitorHttp:H}=window.C
  if(!(info.version>BUILD)||document.querySelector('dialog[open]'))return;const full=info.native!==NATIVE;
  if(await choose(full?'Вышла новая версия. Для неё нужно установить APK':'Доступно обновление плеера',[['y',full?'Скачать APK':'Обновить']])===null)return;
  if(full)return window.open(UPDATES+'/download/v'+info.version+'/app-debug.apk','_system');
- try{progress('Скачиваю обновление',0);await U.addListener('download',e=>progress('Скачиваю обновление',e.percent/100));
+ try{progress('Скачиваю обновление: 0%',0);await U.addListener('download',e=>progress('Скачиваю обновление: '+Math.round(e.percent)+'%',e.percent/100));
   const bundle=await U.download({url:UPDATES+'/download/v'+info.version+'/bundle.zip',version:String(info.version),checksum:info.checksum});
   if(adding>0){progress(null);return say('Обновление установится после следующего запуска, когда вы согласитесь снова')}await U.set(bundle)}
  catch(x){console.error(x);progress(null);say('Не удалось обновить: '+(x?.message||x))}}
