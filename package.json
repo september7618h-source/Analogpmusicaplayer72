@@ -1,5 +1,19 @@
-{"name":"analog","version":"1.0.0","private":true,"dependencies":{
-"@capacitor/android":"^6.2.0","@capacitor/core":"^6.2.0","@capacitor/cli":"^6.2.0",
-"@capacitor/app":"^6.0.0","@capacitor/filesystem":"^6.0.0","@capacitor/share":"^6.0.0",
-"@capgo/capacitor-updater":"lts-v6",
-"@jofr/capacitor-media-session":"4.0.0","jszip":"3.10.1","lamejs":"1.2.1"}}
+{
+  "name": "analog",
+  "productName": "Analog",
+  "version": "1.0.0",
+  "description": "Аналог",
+  "author": "september7618h-source",
+  "main": "main.js",
+  "dependencies": { "electron-updater": "^6.3.9" },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "com.analog.player",
+    "files": ["main.js", "preload.js", "update.html", "www/**"],
+    "artifactName": "Analog-${version}.${ext}",
+    "win": { "target": "nsis", "icon": "www/icon.png" },
+    "nsis": { "oneClick": true, "perMachine": false },
+    "linux": { "target": "AppImage", "icon": "www/icon.png", "category": "Audio" },
+    "publish": { "provider": "generic", "url": "https://github.com/september7618h-source/Analogpmusicaplayer72-updates/releases/download/desktop/" }
+  }
+}
