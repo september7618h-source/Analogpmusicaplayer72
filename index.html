@@ -98,7 +98,7 @@ body.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!import
 html,body{overflow-x:clip}
 [data-rec]{flex:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-rec].busy svg{animation:listen .8s ease-in-out infinite alternate}#recInfo{flex:1;min-width:0;margin:0}
 #ly{display:none}.full #ly{display:block;position:relative;flex:none;max-height:55vh;overflow-y:auto;margin-top:24px;padding:12px 18px;border-radius:24px;background:color-mix(in srgb,var(--ac) 28%,transparent);scrollbar-width:none}#ly::-webkit-scrollbar{display:none}
-#ly p{margin:14px 0;font-size:22px;font-weight:800;line-height:1.3;opacity:.38;cursor:pointer;transition:opacity .35s,scale .35s;transform-origin:left;scale:.96}#ly p.now{opacity:1;scale:1}#ly p.now span{opacity:.45}#ly p.now span.on{opacity:1}#ly span{display:inline-block;background:none;transition:opacity .25s ease,scale .25s cubic-bezier(.2,.8,.2,1)}#ly p.now span.sing{scale:1.16}#ly p{word-spacing:.24em}
+#ly p{margin:0;padding:9px 0;text-align:left;font-size:26px;font-weight:800;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere;opacity:.32;cursor:pointer;transform-origin:left;scale:.92;transition:opacity .3s,scale .35s cubic-bezier(.2,.8,.2,1)}#ly p.past{opacity:.6}#ly p.now{opacity:1;scale:1}#ly p.now span[data-t]{opacity:.4;transition:opacity .2s}#ly p.now span.on{opacity:1}#ly small{display:block;text-align:left;opacity:.6}.full #ly:has(p+p)::after{content:"";display:block;height:30vh}@media(hover:hover){#ly p:hover{opacity:.85}}
 #bar.full{justify-content:safe center}.full>*{flex-shrink:0}
 small,.tip{font-weight:600}.cap{display:block;padding:0 14px 4px}dialog label:first-of-type{margin-top:4px}#timeHint{flex:1;min-width:0;margin:0}#recInfo{margin-top:8px!important}
 #skins{flex-wrap:wrap;justify-content:flex-start!important}#skins .on{outline:2px solid var(--ac)}
@@ -246,7 +246,7 @@ function plate(version,text,button,go){const p=$('upd');if(version===skipped)ret
 window.desktop?.onUpdate(v=>plate(v,'Доступно обновление '+v,'Обновить',()=>{if(adding>0)return say('Сначала дождитесь окончания добавления треков');
  const p=$('upd'),c=getComputedStyle(p),b=getComputedStyle($('updGo'));p.hidden=true;
  window.desktop.install({bg:c.backgroundColor,fg:c.color,line:c.borderTopColor,radius:c.borderTopLeftRadius,font:c.fontFamily,ac:getComputedStyle(document.documentElement).getPropertyValue('--ac').trim(),btn:b.backgroundColor})}));
-let db,tracks=[],albums=[],view='',cur=null,shuf=false,urls=[],calmUntil=0;
+let db,tracks=[],albums=[],view='',cur=null,shuf=false,urls=[],calmUntil=0,lyP=[],lyW=[],lyOn=-1;
 const calm=()=>new Promise(r=>setTimeout(r,Math.max(0,calmUntil-performance.now())));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -262,6 +262,7 @@ const progress=(text,v)=>{const p=$('prog');p.hidden=text===null;if(!p.hidden){p
 let sayTimer;const say=s=>{clearTimeout(sayTimer);$('msg').textContent=s;sayTimer=setTimeout(()=>$('msg').textContent='',6000)};
 const mq=x=>`<span class="m"><span>${esc(x)}</span></span>`;
 function marquee(){requestAnimationFrame(()=>document.querySelectorAll('.m:not(.run)').forEach(m=>{const x=m.firstChild;if(m.clientWidth&&x.scrollWidth>m.clientWidth+1){const t=x.textContent+'\u2003\u2003\u2003';x.textContent=t+t;m.style.setProperty('--d',Math.max(6,t.length/4)+'s');m.classList.add('run')}}))}
+let rz,rzW=innerWidth;addEventListener('resize',()=>{if(innerWidth===rzW)return;rzW=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{document.querySelectorAll('.m.run').forEach(unrun);marquee();lyAt=-1},200)});
 const win98=()=>document.documentElement.dataset.skin==='win98';
 const unrun=m=>{m.classList.remove('run');const x=m.firstChild;x.textContent=x.textContent.split('\u2003\u2003\u2003')[0]};
 let tab='al',queue=[];
@@ -543,18 +544,16 @@ $('aplay').onclick=()=>playAlbum(false);$('ashuf').onclick=()=>playAlbum(true);
 // Текст в большой панели
 let lyTimes=[],lyAt=-1,lyHold=0,lyText='';
 function renderLy(){const box=$('ly');if(!cur)return;const lines=(cur.lyrics||'').split('\n').map(x=>x.trim()).filter(Boolean),exact=cur.sync?.length===lines.length,d=isFinite(au.duration)?au.duration:0,total=lines.reduce((n,x)=>n+x.length+8,0);
- let sum=0;lyTimes=lines.map((x,i)=>{if(exact)return cur.sync[i][0];const at=d*(.05+.9*sum/total);sum+=x.length+8;return at});
+ let sum=0;lyTimes=lines.map((x,i)=>{if(exact)return cur.sync[i][0];const at=d?d*(.05+.9*sum/total):Infinity;sum+=x.length+8;return at});
  if(exact)for(let i=0;i<lines.length;i++){if(lyTimes[i]!=null)continue;let j=i;while(j<lines.length&&lyTimes[j]==null)j++;const a=i?lyTimes[i-1]:0,b=j<lines.length?lyTimes[j]:Math.max(a,d),n=j-i+(i?1:0);for(let k=i;k<j;k++)lyTimes[k]=a+(b-a)*(k-i+(i?1:0))/(n||1)}
  const inner=(x,i)=>{const w=exact&&cur.sync[i][2],p=x.split(/\s+/);return w&&w.length===p.length?p.map((v,k)=>`<span data-t="${w[k]}">${esc(v)}</span>`).join(' '):esc(x)};
  const html=(!lines.length?'<small>Текста пока нет. Добавьте его в редактировании трека.</small>':!exact?'<small>Время строк примерное</small>':'')+lines.map((x,i)=>`<p data-i="${i}">${inner(x,i)}</p>`).join('');
- box.hidden=false;if(html!==lyText){box.innerHTML=lyText=html;box.scrollTop=0}lyAt=-1}
-function lySync(){const box=$('ly');if(box.hidden||!$('bar').classList.contains('full'))return;const now=au.currentTime+.15;let i=-1;lyTimes.forEach((v,k)=>{if(v<=now&&(i<0||v>=lyTimes[i]))i=k});
- box.querySelectorAll('span[data-t]').forEach(w=>w.classList.toggle('on',+w.dataset.t<=now));
- // увеличиваем только слово, которое звучит сейчас
- const word=[...box.querySelectorAll(`p[data-i="${i}"] span.on`)].pop();
- box.querySelectorAll('span.sing').forEach(w=>w!==word&&w.classList.remove('sing'));word?.classList.add('sing');
- if(i===lyAt)return;lyAt=i;box.querySelector('.now')?.classList.remove('now');const p=box.querySelector(`p[data-i="${i}"]`);p?.classList.add('now');
- if(performance.now()>lyHold)box.scrollTo({top:p?p.offsetTop-box.clientHeight*.3:0,behavior:win98()?'auto':'smooth'})}
+ box.hidden=false;if(html!==lyText){box.innerHTML=lyText=html;box.scrollTop=0}lyP=[...box.querySelectorAll('p')];lyW=lyP.map(p=>[...p.querySelectorAll('span[data-t]')]);lyAt=lyOn=-1}
+function lySync(){const box=$('ly');if(box.hidden||!$('bar').classList.contains('full'))return;const now=au.currentTime+.15;let i=-1;for(let k=0;k<lyTimes.length;k++)if(lyTimes[k]<=now&&(i<0||lyTimes[k]>=lyTimes[i]))i=k;
+ const moved=i!==lyAt,words=lyW[i]||[];let on=0;for(const w of words)if(+w.dataset.t<=now)on++;
+ if(!moved&&on===lyOn)return;lyOn=on;words.forEach(w=>w.classList.toggle('on',+w.dataset.t<=now));
+ if(!moved)return;lyAt=i;lyP.forEach((p,k)=>{p.classList.toggle('now',k===i);p.classList.toggle('past',k<i)});
+ if(performance.now()>lyHold)box.scrollTo({top:i<0?0:lyP[i].offsetTop-box.clientHeight*.3,behavior:win98()||still.matches?'auto':'smooth'})}
 for(const ev of ['touchstart','touchmove','wheel','pointerdown'])$('ly').addEventListener(ev,()=>lyHold=performance.now()+4000,{passive:true});
 $('ly').onclick=e=>{const p=e.target.closest('p');if(p&&au.duration){au.currentTime=lyTimes[+p.dataset.i];lyHold=0;lyAt=-1}};
 au.addEventListener('durationchange',renderLy);au.addEventListener('seeked',()=>{lyAt=-1});
@@ -594,10 +593,11 @@ function lensFilter(w,h,r){const id=`lens-${w}-${h}-${r}`;if(made.has(id))return
  g.putImageData(img,0,0);const f=document.createElementNS(NS,'filter'),add=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);f.append(e)};
  for(const [k,v] of Object.entries({id,x:0,y:0,width:w,height:h,filterUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
  add('feImage',{href:c.toDataURL(),x:0,y:0,width:w,height:h,result:'map'});add('feDisplacementMap',{in:'SourceGraphic',in2:'map',scale:b*1.6,xChannelSelector:'R',yChannelSelector:'G'});defs.append(f);made.add(id);return id}
-const GLASS='button:not(.strip button,.alb),#bar,dialog:not(.mid)',sizes=new ResizeObserver(()=>requestAnimationFrame(lenses));
+const GLASS='button:not(.strip button,.alb),#bar,dialog:not(.mid)',sizes=new ResizeObserver(()=>queueLenses());
+let lensWait=0;const queueLenses=()=>{lensWait||=requestAnimationFrame(()=>{lensWait=0;lenses()})};
 function lenses(){const on=refract&&blurOn&&!document.documentElement.dataset.skin;
  for(const el of document.querySelectorAll(GLASS)){sizes.observe(el);const w=el.offsetWidth,h=el.offsetHeight;let v='';if(on&&w&&h&&!el.matches('#bar.full')){const size=w+'x'+h;if(el.lensSize!==size){el.lensSize=size;el.lens=`url(#${lensFilter(w,h,Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,w/2,h/2)))}) blur(3px) saturate(180%)`}v=el.lens}if(el.style.backdropFilter!==v)el.style.backdropFilter=v}}
-new MutationObserver(m=>{if(m.some(x=>x.type==='attributes'||[...x.addedNodes].some(n=>n.nodeType===1)))lenses()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','open']});new MutationObserver(lenses).observe(document.documentElement,{attributeFilter:['data-skin']});
+new MutationObserver(m=>{if(m.some(x=>!x.target.closest?.('#ly,#times')&&(x.type==='attributes'||[...x.addedNodes].some(n=>n.nodeType===1))))queueLenses()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','open']});new MutationObserver(lenses).observe(document.documentElement,{attributeFilter:['data-skin']});
 $('refract').onchange=e=>{refract=e.target.checked;try{localStorage.refract=refract?'1':'0'}catch{}lenses()};
 let blurOn=true;try{blurOn=localStorage.blur!=='0'}catch{}
 const applyBlur=()=>document.body.classList.toggle('noblur',!blurOn);applyBlur();lenses();
