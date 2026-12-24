@@ -90,7 +90,7 @@ body.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!import
 #bar{transition:translate .3s cubic-bezier(.2,.8,.2,1)}#bar.full{overscroll-behavior:none}#bar.drag{transition:none}
 .chips.strip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent)}
 .strip::-webkit-scrollbar{display:none}.strip button{flex:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.strip button.on{background:var(--ac)}
-#words:disabled{opacity:.3;transform:none}
+#words:disabled{opacity:.3;transform:none}#bar:not(.full) #words{display:none}
 [data-detect]{flex:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-detect].busy svg{animation:listen .8s ease-in-out infinite alternate}@keyframes listen{to{scale:1 .45}}
 .row>.strip{flex:1;min-width:0}.strip button.maybe{border-style:dashed;border-color:var(--ac)}
 .tip{margin:8px 0 0;padding:10px 14px;border-radius:16px;background:#ffffff1f;font-size:13px}
@@ -244,6 +244,29 @@ html[data-skin=win98] input[type=range]::-webkit-slider-thumb{border-radius:0}
 <div class="row" id="tabs"><button data-tab="al"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Альбомы</span></button><button data-tab="tr"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Треки</span></button><span style="flex:1"></span><button id="add" aria-label="Добавить музыку"></button></div>
 <input type="search" id="q" placeholder="Поиск по трекам и альбомам" aria-label="Поиск"><div class="row" id="pickbar" hidden><button id="pickNo" aria-label="Отмена"></button><b></b><button id="pickOk" aria-label="Готово"></button></div>
 <div id="head" hidden><button id="back" aria-label="К альбомам"></button><img id="hcover" alt=""><h2></h2><small></small><div class="row"><button id="edAl" aria-label="Изменить альбом"></button><button id="pickTr" aria-label="Выбрать треки"></button><button id="zip" aria-label="Загрузить альбом из ZIP"></button><span style="flex:1"></span><button id="ashuf" aria-label="Слушать вперемешку"></button><button id="aplay" aria-label="Слушать альбом"></button></div></div>
+<style id="desk">
+/* Десктоп: развёрнутый плеер в две колонки. Цвета, рамки и кнопки берутся из выбранного пресета */
+@media (min-width:900px) and (min-height:560px) and (orientation:landscape) and (hover:hover){
+#bar.full{--col:clamp(320px,34vw,480px);--art:min(var(--col),calc(100vh - 370px));--gap:clamp(32px,5vw,80px);--lyw:min(660px,calc(100vw - var(--col) - var(--gap) - 80px));--x:calc((100vw - var(--col) - var(--gap) - var(--lyw))/2);padding:56px 0 32px;align-items:flex-start}
+#bar.full:not(.lyr)>:is(.row,#times,#seek){box-sizing:border-box;width:var(--col);margin-left:var(--x)}
+#bar.full:not(.lyr) #art{width:var(--art);height:var(--art);margin:0 calc((100% - var(--art))/2) 24px}
+#bar.full #now{font-size:26px}
+#bar.full #words{display:none}
+#bar.full:not(.lyr) #volrow{margin-top:16px}
+#bar.full:not(.lyr) #lyx:not([hidden]){position:absolute;right:16px;top:12px;margin:0}
+#bar.full:not(.lyr) #ly{position:absolute;left:calc(var(--x) + var(--col) + var(--gap));top:72px;bottom:40px;width:var(--lyw);box-sizing:border-box;height:auto;max-height:none;margin:0;padding:24px 32px;display:block;overflow-y:auto;cursor:auto}
+#bar.full:not(.lyr) #ly p{display:block;font-size:clamp(22px,2vw,30px);padding:9px 0}
+#bar.full:not(.lyr) #ly p.near{animation:none}
+#bar.full:not(.lyr) #ly::after{content:"";display:block;height:40%}
+/* Текста нет: одна колонка по центру */
+#bar.full:not(.lyr):has(#lyx[hidden]){--x:calc((100vw - var(--col))/2)}
+#bar.full:not(.lyr) #lyx[hidden]~#ly{display:none}
+/* Режим «только текст»: колонка по центру, а не во всё окно */
+#bar.full.lyr{align-items:stretch;padding-inline:max(24px,calc((100vw - 820px)/2))}
+#bar.full.lyr #ly p{font-size:clamp(24px,2.4vw,36px);text-align:center;transform-origin:center}
+#bar.full.lyr #ly small{text-align:center}
+}
+</style>
 <style>#upd{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:460px;margin:0 auto;padding:14px 16px;border-radius:18px;border:1px solid #ffffff26;background:var(--surf,color-mix(in srgb,var(--ac) 18%,#05060c))}#upd[hidden]{display:none}#upd span{flex:1 0 100%}#upd button{flex:1}body.full>#upd{visibility:visible}</style>
 <style>/* Windows 98: без теней */
 html[data-skin=win98]:not(#a#b),html[data-skin=win98] :not(#a#b),html[data-skin=win98] :not(#a#b)::before,html[data-skin=win98] :not(#a#b)::after{box-shadow:none!important;text-shadow:none!important}
@@ -593,15 +616,16 @@ function lySync(){const box=$('ly');if(box.hidden||!$('bar').classList.contains(
  const moved=i!==lyAt,words=lyW[i]||[];let on=0;for(const w of words)if(+w.dataset.t<=now)on++;
  if(!moved&&on===lyOn)return;lyOn=on;words.forEach(w=>w.classList.toggle('on',+w.dataset.t<=now));
  if(!moved)return;lyAt=i;lyP.forEach((p,k)=>{p.classList.toggle('now',k===i);p.classList.toggle('past',k<i);p.classList.toggle('near',Math.abs(k-Math.min(Math.max(i,1),lyP.length-2))<2)});
- if($('bar').classList.contains('lyr')&&performance.now()>lyHold)box.scrollTo({top:i<0?0:lyP[i].offsetTop-box.clientHeight*.3,behavior:win98()||still.matches?'auto':'smooth'})}
+ if(($('bar').classList.contains('lyr')||wide.matches)&&performance.now()>lyHold)box.scrollTo({top:i<0?0:lyP[i].offsetTop-box.clientHeight*.3,behavior:win98()||still.matches?'auto':'smooth'})}
 for(const ev of ['touchstart','touchmove','wheel','pointerdown'])$('ly').addEventListener(ev,()=>lyHold=performance.now()+4000,{passive:true});
-$('ly').onclick=e=>{if(!$('bar').classList.contains('lyr')){if($('bar').classList.contains('full'))openLyr();return}const p=e.target.closest('p');if(p&&au.duration){au.currentTime=lyTimes[+p.dataset.i];lyHold=0;lyAt=-1}};
+$('ly').onclick=e=>{if(!$('bar').classList.contains('lyr')&&!wide.matches){if($('bar').classList.contains('full'))openLyr();return}const p=e.target.closest('p');if(p&&au.duration){au.currentTime=lyTimes[+p.dataset.i];lyHold=0;lyAt=-1}};
 au.addEventListener('durationchange',renderLy);au.addEventListener('seeked',()=>{lyAt=-1});
 const lyIcon=on=>{const x=$('lyx');x.innerHTML=`<svg viewBox="0 0 24 24"><path d="${on?'M20 10h-6V4M14 10l6-6M4 14h6v6M10 14l-6 6':'M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6'}"/></svg>`;x.setAttribute('aria-label',on?'Свернуть текст':'Раскрыть весь текст')};
 const setLyr=on=>{$('bar').classList.toggle('lyr',on);lyIcon(on);$('bar').scrollTop=0;$('ly').scrollTop=0;lyAt=-1;lyHold=0};
 const smooth=f=>{const h=document.documentElement;if(!document.startViewTransition||win98()||still.matches)return f();h.classList.add('vtl');const v=document.startViewTransition(f);v.finished.finally(()=>h.classList.remove('vtl'))};
 const openLyr=()=>{if(!lyP.length||$('bar').classList.contains('lyr'))return;const full=$('bar').classList.contains('full');if(!full)history.pushState({p:1},'');history.pushState({p:1,l:1},'');smooth(()=>{if(!full)applyFull(true);setLyr(true)})};
-lyIcon(false);$('lyx').onclick=()=>$('bar').classList.contains('lyr')?history.back():openLyr();
+lyIcon(false);
+const wide=matchMedia('(min-width:900px) and (min-height:560px) and (orientation:landscape) and (hover:hover)');wide.onchange=()=>{lyAt=-1;lyHold=0};$('lyx').onclick=()=>$('bar').classList.contains('lyr')?history.back():openLyr();
 $('words').onclick=openLyr;
 let hsv=[217,.7,1];
 const rgb=(h,s,v)=>'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')}).join('');
