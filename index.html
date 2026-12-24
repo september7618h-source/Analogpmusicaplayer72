@@ -159,6 +159,28 @@ html[data-skin=win98] button.alb{border-radius:0!important;background-color:#c0c
 html[data-skin=win98] button.alb :is(img,i){border-radius:0}
 html[data-skin=sc] button.alb{border-radius:14px!important;border:1px solid #8884!important}html[data-skin=sc] button.alb :is(img,i){border-radius:8px}
 button.alb :is(img,i){border-radius:14px!important}html[data-skin=win98] button.alb :is(img,i){border-radius:0!important}html[data-skin=sc] button.alb :is(img,i){border-radius:8px!important}
+</style><style id="fix">
+#tabs{display:flex;gap:8px}#tabs [data-tab]{flex:1 1 0!important;width:auto!important;min-width:0;height:58px;font-size:11px;overflow:hidden}#tabs>span{display:none}#tabs span{white-space:nowrap}#setv #skins{display:grid!important;grid-template-columns:1fr 1fr}#skins button{min-width:0}
+body.stats #add{visibility:hidden}#setv .row{gap:8px;margin:8px 0}
+button,#tabs [data-tab],.chip,#stv .cal span{transition:background-color .3s,color .3s,border-color .3s,box-shadow .3s,opacity .3s,transform .25s}
+:is([data-skin=win98],[data-skin=sc],[data-skin=sp]) #gradRow{display:none!important}
+::view-transition-group(*){animation-duration:.35s}
+html[data-skin=sp]{--ac:#1ed760!important;--fg:#fff;--mut:#b3b3b3;color:var(--fg)}
+html[data-skin=sp],html[data-skin=sp] body{background:#121212!important}html[data-skin=sp] body::before,html[data-skin=sp] body::after{display:none!important}html[data-skin=sp] canvas:not(#wheel){display:none!important}
+html[data-skin=sp] :is(button,input,.t,#bar,#msg,#pickbar,dialog,.g){background:#181818!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#fff!important;animation:none!important}
+html[data-skin=sp] :is(input[type=range],input[type=checkbox]){background:transparent!important;accent-color:#1ed760}html[data-skin=sp] #q{background:#fff!important;color:#121212!important;border-radius:6px}
+html[data-skin=sp] .t{border-radius:8px!important}html[data-skin=sp] .t.cur b{color:#1ed760}html[data-skin=sp] :is(.t button,#tabs [data-tab],button.alb){background:transparent!important}
+html[data-skin=sp] button.alb{padding:4px;border-radius:8px!important}html[data-skin=sp] button.alb :is(img,i){border-radius:6px!important}
+html[data-skin=sp] :is(#setv button,.chips2 button,#aplay,#ashuf){background:#2a2a2a!important;border-radius:99px!important}
+html[data-skin=sp] :is(#setv .nav button,#skins button,#scTone button,.chips2 button).on,html[data-skin=sp] #play,html[data-skin=sp] #aplay{background:#1ed760!important;color:#000!important}
+html[data-skin=sp] :is(#shuf,#rep,#prev,#next){background:transparent!important}html[data-skin=sp] :is(#shuf,#rep).on{color:#1ed760!important}html[data-skin=sp] #play{border-radius:50%!important}
+html[data-skin=sp] #stv .hero{background:linear-gradient(#1f5c38,#181818)!important}
+html[data-skin=sp] #tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(#000c,#000 40%)}
+html[data-skin=sp] #tabs [data-tab]{color:#b3b3b3!important;height:52px}html[data-skin=sp] #tabs [data-tab].on{color:#fff!important}html[data-skin=sp] #tabs [data-tab]::before{display:none}
+html[data-skin=sp] #bar:not(.full){background:#282828!important;border-radius:10px 10px 0 0!important;bottom:calc(64px + env(safe-area-inset-bottom))!important;margin-bottom:0}
+html[data-skin=sp] body{padding-bottom:300px}
+
+html body #setv div#skins.row{display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-flow:row!important}
 </style></head><body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="row"><h1>Аналог</h1><button id="gear" aria-label="Настройки"></button></div>
@@ -168,7 +190,7 @@ button.alb :is(img,i){border-radius:14px!important}html[data-skin=win98] button.
 <div id="prog" role="status" hidden><span></span><div><i></i></div></div><p id="msg" role="status"></p><div id="list"></div><input id="file" type="file" multiple hidden accept="audio/*,.lrc,.txt,.flac,.opus,.ogg,.m4a,.aac,.wav,.mp3,.aif,.aiff,.zip">
 <div id="bar" hidden><button id="down" aria-label="Свернуть"></button><div class="row"><img id="art" alt="" decoding="async" src="data:,"><div id="now">Ничего не играет</div><button id="words" aria-label="Текст песни" ></button></div><div id="times"><span>0:00</span><span>0:00</span></div><input type="range" id="seek" value="0" max="1000" aria-label="Перемотка">
 <div class="row ctl"><button id="shuf" aria-label="Вперемешку" ></button><button id="prev" aria-label="Назад" ></button><button id="play" aria-label="Пуск или пауза" ></button><button id="next" aria-label="Дальше" ></button><button id="rep" aria-label="Повтор" ></button></div><div class="row" id="volrow"><span id="volicon"></span><input type="range" id="volume" min="0" max="100" aria-label="Громкость"></div><div id="ly" aria-label="Текст песни"></div></div>
-<dialog id="set"><span tabindex="-1" autofocus></span><p>Пресет интерфейса</p><div class="row" id="skins"><button data-skin="">Обычный</button><button data-skin="win98">Windows 98</button><button data-skin="sc">SoundCloud</button></div><div class="row" id="scTone"><button data-tone="light">Светлая</button><button data-tone="dark">Тёмная</button></div><p id="colorCap">Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><label><input type="checkbox" id="blur"> Размытие панелей</label><label><input type="checkbox" id="refract"> Преломление стекла</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+<dialog id="set"><span tabindex="-1" autofocus></span><p>Пресет интерфейса</p><div class="row" id="skins"><button data-skin="">Обычный</button><button data-skin="win98">Windows 98</button><button data-skin="sc">SoundCloud</button><button data-skin="sp">Spotify</button></div><div class="row" id="scTone"><button data-tone="light">Светлая</button><button data-tone="dark">Тёмная</button></div><p id="colorCap">Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><label><input type="checkbox" id="blur"> Размытие панелей</label><label><input type="checkbox" id="refract"> Преломление стекла</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
 <script>
 const P={"gear": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", "add": "M12 5v14M5 12h14", "album": "M3 7h7l2 2h9v10H3zM12 12v5M9.500 14.500h5", "edit": "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", "dl": "M12 4v11M7 11l5 5 5-5M5 20h14", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "shuf": "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3", "prev": "M6 5v14M19 5L9 12l10 7z", "next": "M18 5v14M5 5l10 7-10 7z", "play": "M7 4l13 8-13 8z", "pause": "M8 5v14M16 5v14", "rep": "M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3", "words": "M4 6h16M4 12h16M4 18h9", "ok": "M5 13l4 4L19 7", "no": "M6 6l12 12M18 6L6 18", "rm": "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13", "down": "M5 9l7 7 7-7", "back": "M15 5l-7 7 7 7", "vol": "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "file": "M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"},ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 const $=id=>document.getElementById(id),au=new Audio();
@@ -500,7 +522,7 @@ $('set').addEventListener('cancel',e=>{e.preventDefault();closeSettings()});
 $('gear').onclick=()=>{setStart=setState();drawWheel();$('motion').checked=motion;$('blur').checked=blurOn;$('refract').checked=refract;$('set').showModal();$('out').innerHTML='<button class="opt">Выбрать устройство</button>';
  $('out').firstChild.onclick=()=>{const D=window.Capacitor?.Plugins?.DeviceFiles;D?.output?D.output().catch(()=>say('Переключите вывод в настройках звука телефона')):say('Выбор вывода работает в новой сборке APK')}};
 const setSkin=v=>{document.documentElement.dataset.skin=v;if(!v)delete document.documentElement.dataset.skin;try{localStorage.skin=v}catch{}$('skins').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.skin===v))};
-$('skins').onclick=e=>{const b=e.target.closest('button');if(b)setSkin(b.dataset.skin)};
+$('skins').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=()=>setSkin(b.dataset.skin);document.startViewTransition?document.startViewTransition(f):f()};
 try{setSkin(localStorage.skin||'')}catch{setSkin('')}
 const setTone=v=>{document.documentElement.dataset.tone=v;try{localStorage.tone=v}catch{}$('scTone').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tone===v))};
 $('scTone').onclick=e=>{const b=e.target.closest('button');if(b)setTone(b.dataset.tone)};
@@ -682,7 +704,7 @@ html[data-skin=win98] :is(#stv,#setv) .t :is(small,.num){color:#333!important}ht
 html[data-skin=sc] :is(#stv,#setv) .t{background:#8881!important;border:1px solid #8884!important;border-radius:8px!important;box-shadow:none!important}
 html[data-skin=sc] :is(#stv,#setv) .t small{color:#888!important}html[data-skin=sc] #stv .c u{border-radius:2px;background:#f506}html[data-skin=sc] #stv .c u.max,html[data-skin=sc] #stv .num{color:#f50}html[data-skin=sc] #stv .c u.max{background:#f50}
 html:is([data-skin=win98],[data-skin=sc]) :is(#stv .stg b,#stv .col){font-size:15px}html:is([data-skin=win98],[data-skin=sc]) #stv .big{font-size:34px}
-html.grad:not([data-skin=win98]):not([data-skin=sc]) :is(.t,button.alb,#bar:not(.full)){background-image:linear-gradient(115deg,color-mix(in srgb,var(--ac) 12%,transparent),color-mix(in srgb,var(--ac) 55%,transparent) 25%,color-mix(in srgb,color-mix(in srgb,var(--ac),#fff 45%) 45%,transparent) 38%,color-mix(in srgb,color-mix(in srgb,var(--ac),#000 45%) 55%,transparent) 62%,color-mix(in srgb,var(--ac) 12%,transparent))!important;background-size:300% 100%!important;background-repeat:repeat!important;animation:shimmer 9s linear infinite}
+html.grad:not([data-skin=win98]):not([data-skin=sc]):not([data-skin=sp]) :is(.t,button.alb,#bar:not(.full)){background-image:linear-gradient(115deg,color-mix(in srgb,var(--ac) 12%,transparent),color-mix(in srgb,var(--ac) 55%,transparent) 25%,color-mix(in srgb,color-mix(in srgb,var(--ac),#fff 45%) 45%,transparent) 38%,color-mix(in srgb,color-mix(in srgb,var(--ac),#000 45%) 55%,transparent) 62%,color-mix(in srgb,var(--ac) 12%,transparent))!important;background-size:300% 100%!important;background-repeat:repeat!important;animation:shimmer 9s linear infinite}
 @keyframes shimmer{from{background-position:0% 0}to{background-position:150% 0}}
 @media (prefers-reduced-motion:reduce){html.grad .t,html.grad button.alb,html.grad #bar{animation:none!important}}`;
 document.head.append(css);
@@ -690,6 +712,7 @@ $('list').insertAdjacentHTML('afterend','<div id="stv"></div><input type="file" 
 const tabs=$('tabs'),al0=tabs.querySelector('[data-tab=tr]');
 al0.insertAdjacentHTML('afterend','<button data-tab="st"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Статистика</span></button>');
 let other=null,busy=false,back=0,per=0;
+const fade=()=>document.startViewTransition?document.startViewTransition(()=>paint()):paint();
 async function paint(anim){if(busy)return;busy=true;try{
  const S=await compute(),V=Object.fromEntries(S.map(x=>[x[0],x[2]])),o=new Map(other?.stats.map(x=>[x[0],x[2]]));
  const track=name=>tracks.find(t=>name===(t.artist||'Неизвестный')+' — '+t.title)||tracks.find(t=>name===al(t.album)?.name+' ('+(t.artist||'Неизвестный')+')')||tracks.find(t=>name===t.artist);
@@ -715,7 +738,7 @@ async function paint(anim){if(busy)return;busy=true;try{
 const base=render;let was='';render=()=>{base();document.body.classList.toggle('stats',tab==='st');if(tab==='st')paint(was!=='st');was=tab};
 setInterval(()=>{if(tab==='st'&&!au.paused&&!document.hidden)paint()},5000);
 $('stf').onchange=async x=>{try{const d=JSON.parse(await x.target.files[0].text());if(d.app!=='analog-stats'||!Array.isArray(d.stats))throw 0;other=d;paint()}catch{say('Это не файл статистики')}x.target.value=''};
-$('stv').onclick=async x=>{const c=x.target.closest('[data-cal]'),p=x.target.closest('[data-per]');if(c){back=Math.max(0,back+Number(c.dataset.cal));return paint()}if(p){per=Number(p.dataset.per);return paint()}
+$('stv').onclick=async x=>{const c=x.target.closest('[data-cal]'),p=x.target.closest('[data-per]');if(c){back=Math.max(0,back+Number(c.dataset.cal));return fade()}if(p){per=Number(p.dataset.per);return fade()}
  const a=x.target.closest('[data-do]')?.dataset.do;if(!a)return;
  if(a==='imp'){if(other){other=null;return paint()}return $('stf').click()}
  const S=await compute();
@@ -733,7 +756,7 @@ look.append(...[...set.children].filter(c=>!c.hasAttribute('autofocus')&&!c.cont
 look.insertAdjacentHTML('beforeend','<label id="gradRow"><input type="checkbox" id="grad"> Градиент стеклянных панелей</label>');
 const nav=document.createElement('div');nav.className='row nav';nav.innerHTML='<button>Оформление</button><button>Конфиденциальность</button><button>Звук</button>';
 $('setv').append(nav,look,priv,sound);
-const panels=[look,priv,sound],open2=i=>{panels.forEach((p,n)=>p.hidden=n!==i);[...nav.children].forEach((b,n)=>b.style.background=n===i?'var(--ac)':'')};
+const panels=[look,priv,sound],open2=i=>{panels.forEach((p,n)=>p.hidden=n!==i);panels[i].animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0'}],300);[...nav.children].forEach((b,n)=>{b.classList.toggle('on',n===i);b.style.background=n===i?'var(--ac)':''})};
 nav.onclick=x=>{const i=[...nav.children].indexOf(x.target.closest('button'));if(i>=0)open2(i)};
 let grad=true;try{grad=localStorage.grad!=='0'}catch{}
 const applyGrad=()=>document.documentElement.classList.toggle('grad',grad);applyGrad();
@@ -744,6 +767,7 @@ priv.onchange=x=>{const c=x.target,keys=c.dataset.g?Object.keys(G[c.dataset.g][1
 priv.onclick=async x=>{if(!x.target.closest('[data-wipe]')||await choose('Удалить всю статистику?',[['ok','Удалить'],['no','Отмена']])!=='ok')return;e=null;src='';await req((await ev('readwrite')).clear())};
 // прежний обработчик шестерёнки заполняет элементы управления, окно при этом не открываем
 set.showModal=()=>{};
+$('gear').after($('add'));
 const prev=render;let shown2=false;render=()=>{prev();const c=tab==='cfg';document.body.classList.toggle('cfg',c);if(c){document.body.classList.add('stats');if(!shown2){$('gear').onclick();privacy();$('grad').checked=grad;$('vol2').value=Math.round(au.volume*100);open2(0)}}shown2=c};
 })();
 </script>
