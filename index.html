@@ -166,9 +166,10 @@ button,#tabs [data-tab],.chip,#stv .cal span{transition:background-color .3s,col
 :is([data-skin=win98],[data-skin=sc],[data-skin=sp]) #gradRow{display:none!important}
 ::view-transition-group(*){animation-duration:.35s}
 html[data-skin=sp]{--mut:#c4c4c4;--fg:#fff;color:#fff;background:radial-gradient(120% 70% at 0 0,color-mix(in srgb,var(--ac) 55%,#121212),transparent 70%),radial-gradient(110% 60% at 100% 45%,color-mix(in srgb,color-mix(in srgb,var(--ac),#fff 30%) 28%,transparent),transparent 70%),linear-gradient(color-mix(in srgb,var(--ac) 22%,#121212),#121212 75%) fixed #121212!important}
-html[data-skin=sp] body{background:transparent!important}html[data-skin=sp] body::before,html[data-skin=sp] body::after,html[data-skin=sp] #bg,html[data-skin=sp] canvas:not(#wheel){display:none!important}
-html[data-skin=sp] :is(button,input,.t,#bar,#msg,#pickbar,.g){background:linear-gradient(135deg,#ffffff1c,#ffffff0a)!important;border:1px solid #ffffff1f!important;box-shadow:inset 0 1px 0 #ffffff26,0 6px 20px #0003!important;backdrop-filter:blur(18px) saturate(160%)!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important;color:#fff!important;animation:none!important}
-html[data-skin=sp] dialog{background:#181818ee!important}html[data-skin=sp] :is(input[type=range],input[type=checkbox]){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;accent-color:var(--ac)}
+html[data-skin=sp] body{background:transparent!important}html[data-skin=sp] body::before,html[data-skin=sp] body::after,html[data-skin=sp] canvas:not(#wheel){display:none!important}
+html[data-skin=sp] :is(button,input,.t,#bar,#msg,#pickbar,.g){background:linear-gradient(135deg,#ffffff1c,#ffffff0a)!important;border:1px solid #ffffff1f!important;box-shadow:inset 0 1px 0 #ffffff26,0 6px 20px #0003!important;color:#fff!important;animation:none!important}
+html[data-skin=sp] body:not(.noblur) :is(button,.t,#bar,#msg,#pickbar){-webkit-backdrop-filter:blur(18px) saturate(160%)!important;backdrop-filter:blur(18px) saturate(160%)!important}
+html[data-skin=sp] dialog{background:#181818ee!important}html[data-skin=sp] input[type=range]{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;accent-color:var(--ac)}
 html[data-skin=sp] .t{border-radius:12px!important}html[data-skin=sp] .t.cur b,html[data-skin=sp] #stv .num{color:var(--ac)}html[data-skin=sp] :is(.t button,button.alb){background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}html[data-skin=sp] .t button{border:0!important}
 html[data-skin=sp] button.alb{padding:6px;border-radius:12px!important}html[data-skin=sp] button.alb :is(img,i){border-radius:8px!important}
 html[data-skin=sp] :is(#setv button,.chips2 button,#aplay,#ashuf){border-radius:99px!important}
@@ -180,6 +181,16 @@ html[data-skin=sp] :is(#wheel,#colorCap){display:block!important}html[data-skin=
 html body #setv div#skins.row{display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-flow:row!important}
 html[data-skin=sp]{--mut:#c4c4c4!important;--fg:#fff!important}html[data-skin=sp] :is(h1,h2,#list>p){color:#fff!important}html[data-skin=sp] small{color:#c4c4c4!important}
 html[data-skin=sp] body #setv #wheel#wheel{display:block!important}html[data-skin=sp] body #setv #colorCap#colorCap{display:block!important}
+html[data-skin=sp] body #setv#setv input[type=checkbox]{background:#ffffff24!important;border:1px solid #ffffff80!important}html[data-skin=sp] body #setv#setv input[type=checkbox]:checked{background:var(--ac)!important;border-color:var(--ac)!important}
+html[data-skin=sp] body #setv#setv :is(label:has(#motion),label:has(#blur)){display:block!important}html[data-skin=sp] #bg#bg{display:block!important}
+#shimRow{display:none!important}html[data-skin=sp] body #setv#setv #shimRow{display:block!important}
+html.spshim[data-skin=sp] :is(.t,button.alb,#bar:not(.full)){background-image:linear-gradient(115deg,color-mix(in srgb,var(--ac) 8%,transparent),color-mix(in srgb,var(--ac) 45%,transparent) 28%,color-mix(in srgb,color-mix(in srgb,var(--ac),#fff 45%) 30%,transparent) 42%,color-mix(in srgb,color-mix(in srgb,var(--ac),#000 45%) 50%,transparent) 65%,color-mix(in srgb,var(--ac) 8%,transparent))!important;background-size:300% 100%!important;background-repeat:repeat!important;animation:shimmer 9s linear infinite!important}
+@media (prefers-reduced-motion:reduce){html.spshim[data-skin=sp] :is(.t,button.alb,#bar:not(.full)){animation:none!important}}
+html[data-skin=sp] #bg#bg{filter:brightness(.38);background:transparent!important}
+#q::placeholder{color:var(--fg);opacity:.7}
+html[data-skin=sp] input[type=range]:not(#_){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding-inline:0}
+html[data-skin=win98] #ly{background:#fff!important;color:#000!important;border-radius:0!important;box-shadow:inset 1px 1px #000,inset -1px -1px #fff}html[data-skin=win98] #ly *{color:#000!important}
+html[data-skin=win98] #stv img{border-radius:0!important;box-shadow:none!important}html[data-skin=sc] #ly{border-radius:8px!important}
 </style></head><body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="row"><h1>Аналог</h1><button id="gear" aria-label="Настройки"></button></div>
@@ -641,7 +652,7 @@ au.addEventListener('timeupdate',()=>{if(!cur||au.paused)return;const c=au.curre
  if(Date.now()-saved>5000){saved=Date.now();save(e)}});
 au.addEventListener('pause',()=>save(e));document.addEventListener('visibilitychange',()=>save(e));
 const DAY=864e5,day=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY};
-const dur=s=>s<3600?Math.round(s/60)+' мин':(s/3600).toFixed(1)+' ч';
+const dur=s=>s<60?Math.round(s)+' с':s<3600?Math.round(s/60)+' мин':(s/3600).toFixed(1)+' ч';
 const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const med=a=>{a.sort((x,y)=>x-y);const m=a.length>>1;return !a.length?0:a.length%2?a[m]:(a[m-1]+a[m])/2};
 const key=x=>x.a+' — '+x.n,alb=x=>x.al&&x.al+' ('+x.a+')';
@@ -770,6 +781,9 @@ const root=document.documentElement,spSync=()=>{const sp=root.dataset.skin==='sp
  const c=localStorage.accent||'#4d8dff',[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),v=r*.3+g*.59+b*.11>130?'#000':'#fff';if(root.style.getPropertyValue('--onac')!==v)root.style.setProperty('--onac',v)};
 new MutationObserver(spSync).observe(root,{attributes:true,attributeFilter:['data-skin','style']});spSync();
 set.showModal=()=>{};
+look.insertAdjacentHTML('beforeend','<label id="shimRow"><input type="checkbox" id="shim"> Переливание градиента</label>');
+const applyShim=v=>document.documentElement.classList.toggle('spshim',v);$('shim').checked=localStorage.spShim!=='0';applyShim($('shim').checked);
+$('shim').onchange=x=>{localStorage.spShim=x.target.checked?'1':'0';applyShim(x.target.checked)};
 $('gear').after($('add'));
 const prev=render;let shown2=false;render=()=>{prev();const c=tab==='cfg';document.body.classList.toggle('cfg',c);if(c){document.body.classList.add('stats');if(!shown2){$('gear').onclick();privacy();$('grad').checked=grad;$('vol2').value=Math.round(au.volume*100);open2(0)}}shown2=c};
 })();
