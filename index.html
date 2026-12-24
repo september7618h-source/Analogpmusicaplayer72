@@ -6,7 +6,7 @@
 <style>
 :root{color-scheme:dark;--fg:#eef4ff;--mut:#8fa3c7;--ac:#4d8dff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;color:var(--fg);font:15px/1.35 Nunito,ui-rounded,system-ui,sans-serif;padding:env(safe-area-inset-top) 14px 230px;background:radial-gradient(90% 50% at 10% 0,color-mix(in srgb,var(--ac) 65%,transparent),transparent),radial-gradient(80% 45% at 100% 45%,color-mix(in srgb,var(--ac) 30%,transparent),transparent),linear-gradient(color-mix(in srgb,var(--ac) 22%,#000),#000208) fixed;background-color:#000208}
+body{margin:0;min-height:100vh;color:var(--fg);font:15px/1.35 Nunito,ui-rounded,system-ui,sans-serif;padding:env(safe-area-inset-top) 14px 245px;background:radial-gradient(90% 50% at 10% 0,color-mix(in srgb,var(--ac) 65%,transparent),transparent),radial-gradient(80% 45% at 100% 45%,color-mix(in srgb,var(--ac) 30%,transparent),transparent),linear-gradient(color-mix(in srgb,var(--ac) 22%,#000),#000208) fixed;background-color:#000208}
 h1{font-size:36px;letter-spacing:-.03em;margin:20px 0 14px}
 .g,button,select,input,textarea,.t,#bar,dialog{background:linear-gradient(135deg,#ffffff24,#ffffff08 45%,color-mix(in srgb,var(--ac) 10%,transparent));border:1px solid #ffffff26;box-shadow:inset 0 1px #ffffff40,0 8px 24px #0006;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
 button,select,input,textarea{font:inherit;color:inherit;border-radius:99px;padding:10px 14px}textarea{border-radius:18px}option{background:color-mix(in srgb,var(--ac) 18%,#000)}
@@ -27,7 +27,7 @@ dialog{max-height:85vh}.card{border-top:1px solid #fff3;padding-top:8px;margin-t
 .pick input{width:auto;box-shadow:none;margin-right:8px}
 html{background:#000208}body{background:none}
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--ac) 22%,#000),#000208)}
-#bg i{position:absolute;width:50vmax;height:50vmax;margin:-25vmax;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c,var(--ac)) 62%,transparent),transparent);will-change:transform,opacity}
+#bg i{position:absolute;width:50vmax;height:50vmax;margin:-25vmax;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c,var(--ac)) 80%,transparent),transparent);will-change:transform,opacity}
 dialog{margin:auto auto calc(8px + env(safe-area-inset-bottom));width:calc(100% - 16px)}
 .opt{display:flex;width:100%;margin:8px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button,.chip{height:36px;padding:0 12px;border-radius:99px;font-size:13px}
@@ -41,7 +41,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;b
 #bar.full{inset:0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;display:flex;flex-direction:column;justify-content:center;padding:calc(60px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));overflow:auto}
 .full #down{display:inline-grid;position:absolute;left:16px;top:calc(12px + env(safe-area-inset-top))}
 .full>.row:first-of-type{flex-wrap:wrap;justify-content:center}.full #art{width:min(82vw,44vh);height:min(82vw,44vh);border-radius:24px;box-shadow:0 20px 60px #0009;flex:none;margin:0 calc(50% - min(41vw,22vh)) 20px}
-.full #now{flex:1;font-size:21px;font-weight:800}.full #times{font-size:15px;margin-top:18px}#bar.full #seek{margin:8px 0 20px}
+.full #now{flex:1;font-size:21px;font-weight:800}#bar:not(.full) #art{width:66px;height:66px;border-radius:16px}#bar:not(.full) #now{font-size:18px;font-weight:800}#bar:not(.full) #now small{font-size:15px}#bar:not(.full) #times{font-size:11px;margin-top:4px}.full #times{font-size:15px;margin-top:18px}#bar.full #seek{margin:8px 0 20px}
 body.full>:not(#bar,#bg,dialog){visibility:hidden}body.full{overflow:hidden}
 
 dialog{opacity:0;translate:0 48px;transition:opacity .3s,translate .4s cubic-bezier(.2,.8,.2,1),display .4s allow-discrete,overlay .4s allow-discrete}
@@ -85,20 +85,20 @@ body.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!import
 #tabs [data-tab].on{background:transparent}#tabs [data-tab]::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--ac);opacity:0;transition:opacity .35s ease}#tabs [data-tab].on::before{opacity:1}
 /* Плавность */
 .t{transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .25s,border-color .25s}
-#msg,#prog,#pickbar:not([hidden]){animation:appear .3s cubic-bezier(.2,.8,.2,1)}@keyframes appear{from{opacity:0;translate:0 -8px}}
+#msg,#prog,#pickbar:not([hidden]){animation:drop .3s cubic-bezier(.2,.8,.2,1)}@keyframes drop{from{opacity:0;translate:0 -8px}}
 #play svg{animation:pop .25s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opacity:0;scale:.6}}
 #bar{transition:translate .3s cubic-bezier(.2,.8,.2,1)}#bar.full{overscroll-behavior:none}#bar.drag{transition:none}
 .chips.strip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent)}
 .strip::-webkit-scrollbar{display:none}.strip button{flex:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.strip button.on{background:var(--ac)}
-#words:disabled{opacity:.3;transform:none}
+#words:disabled{opacity:.3;transform:none}#bar:not(.full) #words{display:none}
 [data-detect]{flex:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-detect].busy svg{animation:listen .8s ease-in-out infinite alternate}@keyframes listen{to{scale:1 .45}}
 .row>.strip{flex:1;min-width:0}.strip button.maybe{border-style:dashed;border-color:var(--ac)}
 .tip{margin:8px 0 0;padding:10px 14px;border-radius:16px;background:#ffffff1f;font-size:13px}
 /* Сдвиг списка при переходе не должен расширять страницу: из-за этого дёргалась нижняя панель */
 html,body{overflow-x:clip}
 [data-rec]{flex:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-rec].busy svg{animation:listen .8s ease-in-out infinite alternate}#recInfo{flex:1;min-width:0;margin:0}
-#ly{display:none}.full #ly{display:block;position:relative;flex:none;height:55vh;overflow-y:auto;margin-top:24px;padding:12px 18px 30vh;border-radius:24px;background:color-mix(in srgb,var(--ac) 28%,transparent);scrollbar-width:none}#ly::-webkit-scrollbar{display:none}
-#ly p{margin:14px 0;font-size:22px;font-weight:800;line-height:1.3;opacity:.38;cursor:pointer;transition:opacity .35s,scale .35s;transform-origin:left;scale:.96}#ly p.now{opacity:1;scale:1}#ly p.now span{opacity:.45}#ly p.now span.on{opacity:1}
+#ly{display:none}.full #ly{display:block;position:relative;flex:none;max-height:55vh;overflow-y:auto;margin-top:24px;padding:12px 18px;border-radius:24px;background:color-mix(in srgb,var(--ac) 28%,transparent);scrollbar-width:none}#ly::-webkit-scrollbar{display:none}
+#ly p{margin:0;padding:7px 0;text-align:left;font-size:20px;font-weight:800;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere;opacity:.32;cursor:pointer;transform-origin:left;scale:.92;transition:opacity .3s,scale .35s cubic-bezier(.2,.8,.2,1)}#ly p.past{opacity:.6}#ly p.now{opacity:1;scale:1}#ly p.now span[data-t]{opacity:.4;transition:opacity .2s}#ly p.now span.on{opacity:1}#ly small{display:block;text-align:left;opacity:.6}#bar.full:not(.lyr) #ly{overflow:hidden;cursor:pointer}#bar:not(.lyr) #ly p:not(.near){display:none}#bar.full.lyr{justify-content:flex-start}#bar.lyr :is(#art,#words,#shuf,#prev,#next,#rep,#volrow){display:none}#bar.lyr .ctl{justify-content:center;order:3}#bar.lyr .row:has(#now){margin-top:4px;padding:0 56px;text-align:center}#bar.lyr #ly{order:1;flex:1 1 0;min-height:0;max-height:none;margin:12px 0;background:none;border-radius:0;padding:0 4px}#bar.lyr :is(#times,#seek){order:2}#bar.lyr #ly::after{content:"";display:block;height:40%}html:not([data-skin=win98]) #bar.lyr #ly{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}@media(hover:hover){#ly p:hover{opacity:.85}}
 #bar.full{justify-content:safe center}.full>*{flex-shrink:0}
 small,.tip{font-weight:600}.cap{display:block;padding:0 14px 4px}dialog label:first-of-type{margin-top:4px}#timeHint{flex:1;min-width:0;margin:0}#recInfo{margin-top:8px!important}
 #skins{flex-wrap:wrap;justify-content:flex-start!important}#skins .on{outline:2px solid var(--ac)}
@@ -190,7 +190,7 @@ html[data-skin=sp] body #setv#setv :is(label:has(#motion),label:has(#blur)){disp
 #shimRow{display:none!important}html[data-skin=sp] body #setv#setv #shimRow{display:block!important}
 html.spshim[data-skin=sp] :is(.t,button.alb,#bar:not(.full)){background-image:linear-gradient(115deg,color-mix(in srgb,var(--ac) 8%,transparent),color-mix(in srgb,var(--ac) 45%,transparent) 28%,color-mix(in srgb,color-mix(in srgb,var(--ac),#fff 45%) 30%,transparent) 42%,color-mix(in srgb,color-mix(in srgb,var(--ac),#000 45%) 50%,transparent) 65%,color-mix(in srgb,var(--ac) 8%,transparent))!important;background-size:300% 100%!important;background-repeat:repeat!important;animation:shimmer 9s linear infinite!important}
 @media (prefers-reduced-motion:reduce){html.spshim[data-skin=sp] :is(.t,button.alb,#bar:not(.full)){animation:none!important}}
-html[data-skin=sp] #bg#bg{filter:brightness(.38);background:transparent!important}
+html[data-skin=sp] #bg#bg{filter:brightness(.58);background:transparent!important}
 #q::placeholder{color:var(--fg);opacity:.7}
 html[data-skin=sp] input[type=range]:not(#_){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding-inline:0}
 html[data-skin=win98] #ly{background:#fff!important;color:#000!important;border-radius:0!important;box-shadow:inset 1px 1px #000,inset -1px -1px #fff}html[data-skin=win98] #ly *{color:#000!important}
@@ -198,31 +198,118 @@ html[data-skin=win98] #stv img{border-radius:0!important;box-shadow:none!importa
 /* Windows 98: всё переключается мгновенно */
 html[data-skin=win98] *:not(.m>span,.busy svg),html[data-skin=win98] *::before,html[data-skin=win98] ::backdrop{transition:none!important;animation:none!important}
 html[data-skin=win98] :is(button,.t,.chip,.file):active{transform:none!important}
+/* Статистика без лагов: под карточками только плавный фон, поэтому их размытие не нужно */
+html:not([data-skin=win98]):not([data-skin=sc]) #stv#stv :is(.t,button){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* То же переливание, но сдвигом слоя (transform), без перерисовки карточек в каждом кадре */
+html.grad:not([data-skin=win98]):not([data-skin=sc]):not([data-skin=sp]) #stv#stv .t,html.spshim[data-skin=sp] #stv#stv .t{position:relative;isolation:isolate;overflow:hidden;background-image:none!important;animation:none!important}
+html.grad:not([data-skin=win98]):not([data-skin=sc]):not([data-skin=sp]) #stv#stv .t::before,html.spshim[data-skin=sp] #stv#stv .t::before{content:"";position:absolute;top:0;bottom:0;left:0;width:400%;z-index:-1;pointer-events:none;background-repeat:repeat-x;background-size:75% 100%;animation:slide 9s linear infinite}
+html.grad:not([data-skin=win98]):not([data-skin=sc]):not([data-skin=sp]) #stv#stv .t::before{background-image:linear-gradient(115deg,color-mix(in srgb,var(--ac) 12%,transparent),color-mix(in srgb,var(--ac) 55%,transparent) 25%,color-mix(in srgb,color-mix(in srgb,var(--ac),#fff 45%) 45%,transparent) 38%,color-mix(in srgb,color-mix(in srgb,var(--ac),#000 45%) 55%,transparent) 62%,color-mix(in srgb,var(--ac) 12%,transparent))}
+html.spshim[data-skin=sp] #stv#stv .t::before{background-image:linear-gradient(115deg,color-mix(in srgb,var(--ac) 8%,transparent),color-mix(in srgb,var(--ac) 45%,transparent) 28%,color-mix(in srgb,color-mix(in srgb,var(--ac),#fff 45%) 30%,transparent) 42%,color-mix(in srgb,color-mix(in srgb,var(--ac),#000 45%) 50%,transparent) 65%,color-mix(in srgb,var(--ac) 8%,transparent))}
+@keyframes slide{to{transform:translateX(-75%)}}
+@media (prefers-reduced-motion:reduce){html.grad:not([data-skin=win98]):not([data-skin=sc]):not([data-skin=sp]) #stv#stv .t::before,html.spshim[data-skin=sp] #stv#stv .t::before{animation:none}}
+/* Ползунки в настройках и окнах: дорожка и бегунок видны в любой теме и с любым цветом */
+html:root body :is(#setv,dialog) input[type=range]:not(#_):not(#__){background:color-mix(in srgb,var(--fg) 28%,transparent)!important}
+html:root body :is(#setv,dialog) input[type=range]:not(#_):not(#__)::-webkit-slider-thumb{background:var(--fg)}
+/* Spotify: больше чёрного в фоне */
+html[data-skin=sp]:root{background:radial-gradient(120% 60% at 0 0,color-mix(in srgb,var(--ac) 24%,#000),transparent 60%),radial-gradient(100% 50% at 100% 45%,color-mix(in srgb,var(--ac) 6%,transparent),transparent 70%),linear-gradient(color-mix(in srgb,var(--ac) 5%,#000),#000 45%) fixed #000!important}
+html[data-skin=sp]:root #bg#bg{filter:brightness(.22)}
+<style id="smooth">
+#lyx{display:none}.full #lyx:not([hidden]){display:inline-grid;flex:none;align-self:flex-end;position:relative;z-index:2;margin:20px 8px -54px 0}
+.full #lyx:not([hidden])+#ly{padding-right:62px}
+#bar.full.lyr #lyx{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top));margin:0}
+#bar.full.lyr #lyx+#ly{padding-right:4px}
+#bar.full:not(.lyr) #ly{height:192px;display:flex;flex-direction:column;justify-content:safe center}
+#bar.full:not(.lyr) #ly>*{flex:none}
+#bar.full:not(.lyr) #ly p.near{animation:line .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes line{from{opacity:0;translate:0 10px}}
+#ly p{transition:opacity .45s,scale .5s cubic-bezier(.2,.8,.2,1)}
+html.vtl #ly{view-transition-name:ly}html.vtl #now{view-transition-name:now}html.vtl #times{view-transition-name:times}html.vtl #seek{view-transition-name:seek}html.vtl #bar .ctl{view-transition-name:ctl}
+::view-transition-old(ly),::view-transition-new(ly){height:100%;object-fit:cover;object-position:top;overflow:clip}
+html.vtl #ly,html.vtl #ly p{animation:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#ly p{animation:none!important;transition:none!important}}
+<style id="smooth2">
+html:not([data-skin]) :is(.t,#bar) small{color:color-mix(in srgb,var(--fg) 78%,transparent)!important}
+html:not([data-skin]) body .t.cur{border-color:color-mix(in srgb,var(--ac) 30%,#fff)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 30%,#fff),0 10px 30px #0005!important}
+html[data-skin=sp] #bar:not(.full){border-radius:20px!important}
+html[data-skin=win98] input[type=range]::-webkit-slider-thumb{border-radius:0}
+#setv .nav button{flex:1 1 auto;letter-spacing:-.01em}
+#setv>:not(.nav):not([hidden]){animation:soft .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes soft{from{opacity:0;translate:0 12px}}
+.t,button.alb,.chip,#tabs [data-tab]{touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){#setv>*{animation:none!important}}
 </style></head><body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="row"><h1>Аналог</h1><button id="gear" aria-label="Настройки"></button></div>
 <div class="row" id="tabs"><button data-tab="al"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Альбомы</span></button><button data-tab="tr"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Треки</span></button><span style="flex:1"></span><button id="add" aria-label="Добавить музыку"></button></div>
 <input type="search" id="q" placeholder="Поиск по трекам и альбомам" aria-label="Поиск"><div class="row" id="pickbar" hidden><button id="pickNo" aria-label="Отмена"></button><b></b><button id="pickOk" aria-label="Готово"></button></div>
 <div id="head" hidden><button id="back" aria-label="К альбомам"></button><img id="hcover" alt=""><h2></h2><small></small><div class="row"><button id="edAl" aria-label="Изменить альбом"></button><button id="pickTr" aria-label="Выбрать треки"></button><button id="zip" aria-label="Загрузить альбом из ZIP"></button><span style="flex:1"></span><button id="ashuf" aria-label="Слушать вперемешку"></button><button id="aplay" aria-label="Слушать альбом"></button></div></div>
+<style id="desk">
+/* Десктоп: развёрнутый плеер в две колонки. Цвета, рамки и кнопки берутся из выбранного пресета */
+@media (min-width:900px) and (min-height:560px) and (orientation:landscape) and (hover:hover){
+#bar.full{--col:clamp(320px,34vw,480px);--art:min(var(--col),calc(100vh - 370px));--gap:clamp(32px,5vw,80px);--lyw:min(660px,calc(100vw - var(--col) - var(--gap) - 80px));--x:calc((100vw - var(--col) - var(--gap) - var(--lyw))/2);padding:56px 0 32px;align-items:flex-start}
+#bar.full:not(.lyr)>:is(.row,#times,#seek){box-sizing:border-box;width:var(--col);margin-left:var(--x)}
+#bar.full:not(.lyr) #art{width:var(--art);height:var(--art);margin:0 calc((100% - var(--art))/2) 24px}
+#bar.full #now{font-size:26px}
+#bar.full #words{display:none}
+#bar.full:not(.lyr) #volrow{margin-top:16px}
+#bar.full:not(.lyr) #lyx:not([hidden]){position:absolute;right:16px;top:12px;margin:0}
+#bar.full:not(.lyr) #ly{position:absolute;left:calc(var(--x) + var(--col) + var(--gap));top:72px;bottom:40px;width:var(--lyw);box-sizing:border-box;height:auto;max-height:none;margin:0;padding:24px 32px;display:block;overflow-y:auto;cursor:auto}
+#bar.full:not(.lyr) #ly p{display:block;font-size:clamp(22px,2vw,30px);padding:9px 0}
+#bar.full:not(.lyr) #ly p.near{animation:none}
+#bar.full:not(.lyr) #ly::after{content:"";display:block;height:40%}
+/* Текста нет: одна колонка по центру */
+#bar.full:not(.lyr):has(#lyx[hidden]){--x:calc((100vw - var(--col))/2)}
+#bar.full:not(.lyr) #lyx[hidden]~#ly{display:none}
+/* Режим «только текст»: колонка по центру, а не во всё окно */
+#bar.full.lyr{align-items:stretch;padding-inline:max(24px,calc((100vw - 820px)/2))}
+#bar.full.lyr #ly p{font-size:clamp(24px,2.4vw,36px);text-align:center;transform-origin:center}
+#bar.full.lyr #ly small{text-align:center}
+}
+</style>
+<style>#upd{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:460px;margin:0 auto;padding:14px 16px;border-radius:18px;border:1px solid #ffffff26;background:var(--surf,color-mix(in srgb,var(--ac) 18%,#05060c))}#upd[hidden]{display:none}#upd span{flex:1 0 100%}#upd button{flex:1}body.full>#upd{visibility:visible}</style>
+<style>/* Windows 98: без теней */
+html[data-skin=win98]:not(#a#b),html[data-skin=win98] :not(#a#b),html[data-skin=win98] :not(#a#b)::before,html[data-skin=win98] :not(#a#b)::after{box-shadow:none!important;text-shadow:none!important}
+html[data-skin=win98] :not(#a#b)::backdrop{box-shadow:none!important}
+html[data-skin=win98] input[type=range]:not(#a#b)::-webkit-slider-thumb{box-shadow:none!important}
+html[data-skin=win98] input[type=range]:not(#a#b)::-webkit-slider-runnable-track{box-shadow:none!important}
+</style>
+<div id="upd" class="tip" role="status" hidden><span></span><button id="updGo">Обновить</button><button id="updNo">Позже</button></div>
 <div id="prog" role="status" hidden><span></span><div><i></i></div></div><p id="msg" role="status"></p><div id="list"></div><input id="file" type="file" multiple hidden accept="audio/*,.lrc,.txt,.flac,.opus,.ogg,.m4a,.aac,.wav,.mp3,.aif,.aiff,.zip">
 <div id="bar" hidden><button id="down" aria-label="Свернуть"></button><div class="row"><img id="art" alt="" decoding="async" src="data:,"><div id="now">Ничего не играет</div><button id="words" aria-label="Текст песни" ></button></div><div id="times"><span>0:00</span><span>0:00</span></div><input type="range" id="seek" value="0" max="1000" aria-label="Перемотка">
-<div class="row ctl"><button id="shuf" aria-label="Вперемешку" ></button><button id="prev" aria-label="Назад" ></button><button id="play" aria-label="Пуск или пауза" ></button><button id="next" aria-label="Дальше" ></button><button id="rep" aria-label="Повтор" ></button></div><div class="row" id="volrow"><span id="volicon"></span><input type="range" id="volume" min="0" max="100" aria-label="Громкость"></div><div id="ly" aria-label="Текст песни"></div></div>
+<div class="row ctl"><button id="shuf" aria-label="Вперемешку" ></button><button id="prev" aria-label="Назад" ></button><button id="play" aria-label="Пуск или пауза" ></button><button id="next" aria-label="Дальше" ></button><button id="rep" aria-label="Повтор" ></button></div><div class="row" id="volrow"><span id="volicon"></span><input type="range" id="volume" min="0" max="100" aria-label="Громкость"></div><button id="lyx" aria-label="Раскрыть весь текст" hidden></button><div id="ly" aria-label="Текст песни"></div></div>
 <dialog id="set"><span tabindex="-1" autofocus></span><p>Пресет интерфейса</p><div class="row" id="skins"><button data-skin="">Обычный</button><button data-skin="win98">Windows 98</button><button data-skin="sc">SoundCloud</button><button data-skin="sp">Spotify</button></div><div class="row" id="scTone"><button data-tone="light">Светлая</button><button data-tone="dark">Тёмная</button></div><p id="colorCap">Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><label><input type="checkbox" id="blur"> Размытие панелей</label><label><input type="checkbox" id="refract"> Преломление стекла</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
 <script>
 const P={"gear": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", "add": "M12 5v14M5 12h14", "album": "M3 7h7l2 2h9v10H3zM12 12v5M9.500 14.500h5", "edit": "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", "dl": "M12 4v11M7 11l5 5 5-5M5 20h14", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "shuf": "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3", "prev": "M6 5v14M19 5L9 12l10 7z", "next": "M18 5v14M5 5l10 7-10 7z", "play": "M7 4l13 8-13 8z", "pause": "M8 5v14M16 5v14", "rep": "M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3", "words": "M4 6h16M4 12h16M4 18h9", "ok": "M5 13l4 4L19 7", "no": "M6 6l12 12M18 6L6 18", "rm": "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13", "down": "M5 9l7 7 7-7", "back": "M15 5l-7 7 7 7", "vol": "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "file": "M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"},ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 const $=id=>document.getElementById(id),au=new Audio();
 // Эти два значения подставляет сборка
 const BUILD=0,NATIVE='dev',UPDATES='https://github.com/september7618h-source/Analogpmusicaplayer72-updates/releases';
-async function checkUpdate(){const {CapacitorUpdater:U,CapacitorHttp:H}=window.Capacitor?.Plugins||{};if(!U||!H||!BUILD)return;
- let info;try{const r=await H.get({url:UPDATES+'/latest/download/version.json',connectTimeout:8000,readTimeout:8000});if(r.status!==200)return;info=typeof r.data==='string'?JSON.parse(r.data):r.data}catch(x){return console.error(x)}
- if(!(info.version>BUILD)||document.querySelector('dialog[open]'))return;const full=info.native!==NATIVE;
- if(await choose(full?'Вышла новая версия. Для неё нужно установить APK':'Доступно обновление плеера',[['y',full?'Скачать APK':'Обновить']])===null)return;
- if(full)return window.open(UPDATES+'/download/v'+info.version+'/app-debug.apk','_system');
- try{progress('Скачиваю обновление: 0%',0);await U.addListener('download',e=>progress('Скачиваю обновление: '+Math.round(e.percent)+'%',e.percent/100));
-  const bundle=await U.download({url:UPDATES+'/download/v'+info.version+'/bundle.zip',version:String(info.version),checksum:info.checksum});
-  if(adding>0){progress(null);return say('Обновление установится после следующего запуска, когда вы согласитесь снова')}await U.set(bundle)}
- catch(x){console.error(x);progress(null);say('Не удалось обновить: '+(x?.message||x))}}
-let db,tracks=[],albums=[],view='',cur=null,shuf=false,urls=[],calmUntil=0;
+let updating=false;
+// Разрешение на редактирование файлов: включено, пока его не выключат в настройках
+let canEdit=true;try{canEdit=localStorage.canEdit!=='0'}catch{}
+async function checkUpdate(){const {CapacitorUpdater:U,CapacitorHttp:H}=window.Capacitor?.Plugins||{};if(!U||!H||!BUILD||updating)return;
+ let info;try{const r=await H.get({url:UPDATES+'/latest/download/version.json?t='+Date.now(),connectTimeout:8000,readTimeout:8000});if(r.status!==200)return;info=typeof r.data==='string'?JSON.parse(r.data):r.data}catch(x){return console.error(x)}
+ if(!(info.version>BUILD)||updating)return;const full=info.native!==NATIVE;
+ plate(info.version,full?'Вышла новая версия. Для неё нужно установить APK':'Доступно обновление плеера',full?'Скачать APK':'Обновить',async()=>{$('upd').hidden=true;
+  if(full)return window.open(UPDATES+'/download/v'+info.version+'/app-debug.apk','_system');
+  updating=true;let listener;
+  try{progress('Скачиваю обновление: 0%',0);listener=await U.addListener('download',e=>progress('Скачиваю обновление: '+Math.round(e.percent)+'%',e.percent/100));
+   const bundle=await U.download({url:UPDATES+'/download/v'+info.version+'/bundle.zip',version:String(info.version),checksum:info.checksum});
+   if(adding>0){progress(null);return say('Обновление установится, когда добавление треков закончится и вы нажмёте «Обновить» снова')}await U.set(bundle)}
+  catch(x){console.error(x);progress(null);say('Не удалось обновить: '+(x?.message||x))}
+  finally{updating=false;listener?.remove()}})}
+// Проверка каждую минуту и при возвращении в приложение
+setInterval(()=>{if(!document.hidden)checkUpdate()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+// Плашка обновления: «Позже» прячет эту версию до следующего запуска
+let skipped;
+function plate(version,text,button,go){const p=$('upd');if(version===skipped)return;p.querySelector('span').textContent=text;$('updGo').textContent=button;p.hidden=false;
+ $('updNo').onclick=()=>{skipped=version;p.hidden=true};$('updGo').onclick=go}
+// Компьютер: загрузка идёт в отдельном окне
+window.desktop?.onUpdate(v=>plate(v,'Доступно обновление '+v,'Обновить',()=>{if(adding>0)return say('Сначала дождитесь окончания добавления треков');
+ const p=$('upd'),c=getComputedStyle(p),b=getComputedStyle($('updGo'));p.hidden=true;
+ window.desktop.install({bg:c.backgroundColor,fg:c.color,line:c.borderTopColor,radius:c.borderTopLeftRadius,font:c.fontFamily,ac:getComputedStyle(document.documentElement).getPropertyValue('--ac').trim(),btn:b.backgroundColor})}));
+let db,tracks=[],albums=[],view='',cur=null,shuf=false,urls=[],calmUntil=0,lyP=[],lyW=[],lyOn=-1;
 const calm=()=>new Promise(r=>setTimeout(r,Math.max(0,calmUntil-performance.now())));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -238,14 +325,17 @@ const progress=(text,v)=>{const p=$('prog');p.hidden=text===null;if(!p.hidden){p
 let sayTimer;const say=s=>{clearTimeout(sayTimer);$('msg').textContent=s;sayTimer=setTimeout(()=>$('msg').textContent='',6000)};
 const mq=x=>`<span class="m"><span>${esc(x)}</span></span>`;
 function marquee(){requestAnimationFrame(()=>document.querySelectorAll('.m:not(.run)').forEach(m=>{const x=m.firstChild;if(m.clientWidth&&x.scrollWidth>m.clientWidth+1){const t=x.textContent+'\u2003\u2003\u2003';x.textContent=t+t;m.style.setProperty('--d',Math.max(6,t.length/4)+'s');m.classList.add('run')}}))}
+let rz,rzW=innerWidth;addEventListener('resize',()=>{if(innerWidth===rzW)return;rzW=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{document.querySelectorAll('.m.run').forEach(unrun);marquee();lyAt=-1},200)});
 const win98=()=>document.documentElement.dataset.skin==='win98';
 const unrun=m=>{m.classList.remove('run');const x=m.firstChild;x.textContent=x.textContent.split('\u2003\u2003\u2003')[0]};
 let tab='al',queue=[];
-const coverOf=a=>a.thumb||tracks.find(t=>inAl(t,a.id)&&t.thumb)?.thumb;
+const coverOf=a=>{if(a.thumb||a.cover)return a.thumb||a.cover;const t=tracks.find(t=>inAl(t,a.id)&&t.cover);return t&&(t.thumb||t.cover)};
+// Повреждённую картинку заменяем пустой обложкой, а не значком ошибки
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.getAttribute('src')!=='data:,')i.src='data:,'},true);
 const artists=l=>{const n=[...new Set(l.map(t=>t.artist))];return n.length>1?'Разные исполнители':n[0]||'Пока пусто'};
 let q='',pick=null;
 const has=(...v)=>v.join(' ').toLowerCase().includes(q);
-const row=t=>`<div class="t ${pick?pick.ids.has(t.id)?'sel':'':t.id===cur?.id?'cur':''}" data-id="${t.id}"><img alt="" loading="lazy" decoding="async" src="${url(t.cover?t.thumb:al(t.album)?.thumb)}"><div class="n"><b class="x">${esc(t.title)}</b><small class="x">${esc(t.artist+(t.genre?' · '+t.genre:''))}</small></div>${pick?`<span class="mark">${pick.ids.has(t.id)?ic('ok'):''}</span>`:`<button data-a="ed" aria-label="Изменить">${ic('edit')}</button>`}</div>`;
+const row=t=>`<div class="t ${pick?pick.ids.has(t.id)?'sel':'':t.id===cur?.id?'cur':''}" data-id="${t.id}"><img alt="" loading="lazy" decoding="async" src="${url(t.cover&&(t.thumb||t.cover)||al(t.album)?.thumb||al(t.album)?.cover)}"><div class="n"><b class="x">${esc(t.title)}</b><small class="x">${esc(t.artist+(t.genre?' · '+t.genre:''))}</small></div>${pick?`<span class="mark">${pick.ids.has(t.id)?ic('ok'):''}</span>`:`<button data-a="ed" aria-label="Изменить">${ic('edit')}</button>`}</div>`;
 const card=x=>{const c=coverOf(x);return`<button class="alb" data-al="${x.id}">${c?`<img alt="" loading="lazy" decoding="async" src="${url(c)}">`:'<i></i>'}<b>${esc(x.name)}</b><small>${esc(artists(tracks.filter(t=>inAl(t,x.id))))}</small></button>`};
 function render(){if(view)tab='al';const a=al(view),grid=tab==='al'&&!a,found=(pick?tracks:list()).filter(t=>has(t.title,t.artist,...albumsOf(t).map(id=>al(id)?.name||'')));
  $('tabs').hidden=!!pick;$('pickbar').hidden=!pick;if(pick)$('pickbar').querySelector('b').textContent='Выбрано: '+pick.ids.size;
@@ -263,7 +353,7 @@ function patch(box,next){const old=new Map();for(const el of box.children)if(el.
   const src=n.outerHTML,hit=old.get(src);if(hit){old.delete(src);return hit}const mark=el=>{el.src0=el.outerHTML;if(el.className==='grid')[...el.children].forEach(mark)};mark(n);return n});
  nodes.forEach((n,i)=>{if(box.children[i]!==n)box.insertBefore(n,box.children[i]||null)});while(box.children.length>nodes.length)box.lastChild.remove()}
 // Плавная смена экрана: dir=1 вперёд, -1 назад
-async function go(dir,change){const id=++navId,els=[$('head'),$('list')];navAnim.forEach(a=>a.cancel());if(still.matches||win98())return change();
+async function go(dir,change){const id=++navId,els=[$('head'),$('list'),$('stv'),$('setv')].filter(Boolean);navAnim.forEach(a=>a.cancel());if(still.matches||win98())return change();
  navAnim=els.map(el=>el.animate({opacity:0,transform:`translateX(${-18*dir}px)`},{duration:110,easing:'ease-in',fill:'forwards'}));
  try{await Promise.all(navAnim.map(a=>a.finished))}catch{return}if(id!==navId)return;change();await Promise.race([loaded(),new Promise(r=>setTimeout(r,300))]);if(id!==navId)return;navAnim.forEach(a=>a.cancel());
  navAnim=els.map(el=>el.animate([{opacity:0,transform:`translateX(${24*dir}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'}));}
@@ -354,7 +444,10 @@ function byName(t){const find=(map,text)=>Object.keys(map).find(g=>map[g].split(
 function byArtist(t){if(!t.artist||t.artist==='Неизвестный автор')return'';const n={};for(const x of tracks)if(x!==t&&x.artist===t.artist&&x.genre&&!x.guess)n[x.genre]=(n[x.genre]||0)+1;return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||''}
 // Сначала слушаем сам файл; название и исполнитель нужны, только если звук разобрать не удалось
 const detect=async t=>(t.blob.size<1.5e8?await guessGenre(t.blob,byName(t)||byArtist(t)).catch(e=>(console.error(e),'')):'')||byName(t)||byArtist(t);
-const artOf=p=>{const k=p.findIndex((x,j)=>x===255&&p[j+1]===216&&p[j+2]===255||x===137&&p[j+1]===80&&p[j+2]===78);if(k>=0)return new Blob([p.slice(k)],{type:p[k]===255?'image/jpeg':'image/png'})};
+const IMG=[['image/jpeg',[255,216,255]],['image/png',[137,80,78,71]],['image/gif',[71,73,70,56]],['image/webp',[82,73,70,70]]];
+const artOf=p=>{let type;const k=p.findIndex((x,j)=>IMG.some(([t,m])=>m.every((y,n)=>p[j+n]===y)&&(type=t)));if(k>=0)return new Blob([p.slice(k)],{type})};
+// Убирает служебные нули, которые некоторые программы вставляют в теги (unsynchronisation)
+const resync=p=>p.filter((x,i)=>x!==0||p[i-1]!==255);
 // Убирает временные метки LRC и служебные строки
 const cleanLyrics=x=>String(x||'').replace(/\0/g,'').replace(/\ufeff/g,'').replace(/\r\n?/g,'\n').replace(/\[\d+:\d+([.:]\d+)?\]|<\d+:\d+([.:]\d+)?>|^\[(ar|ti|al|au|by|offset|length|re|ve):.*\]$/gim,'').trim();
 // Ищет текст там, где основные теги его не дали
@@ -385,11 +478,11 @@ async function moreLyrics(b){const v=new DataView(b.buffer,b.byteOffset,b.length
  return''}
 async function readTags(f){const out={},b=new Uint8Array(await f.arrayBuffer()),v=new DataView(b.buffer),str=(x,y,enc='utf-8')=>new TextDecoder(enc).decode(b.subarray(x,y));
  const comments=(d,p)=>{const w=new DataView(d.buffer,d.byteOffset),u=new TextDecoder();p+=4+w.getUint32(p,true);let c=w.getUint32(p,true);p+=4;while(c--&&p+4<=d.length){const l=w.getUint32(p,true),[k,...r]=u.decode(d.subarray(p+4,p+4+l)).split('=');p+=4+l;if(/^metadata_block_picture$/i.test(k))try{out.cover=artOf(Uint8Array.from(atob(r.join('=')),c=>c.charCodeAt(0)))}catch{}if(/^genre$/i.test(k))out.genre=r.join('=');if(/^((un)?synced ?)?lyrics$/i.test(k))out.lyrics=r.join('=')}};
- if(str(0,3)==='ID3'&&b[3]===2)for(let i=10;i+6<b.length&&b[i];){const n=b[i+3]<<16|b[i+4]<<8|b[i+5];if(str(i,i+3)==='TCO')out.genre=tagGenre(str(i+7,i+6+n,b[i+6]?'utf-16':'windows-1251'));i+=6+n}
+ if(str(0,3)==='ID3'&&b[3]===2)for(let i=10;i+6<b.length&&b[i];){const n=b[i+3]<<16|b[i+4]<<8|b[i+5];if(str(i,i+3)==='PIC')out.cover=artOf(b[5]&128?resync(b.subarray(i+6,i+6+n)):b.subarray(i+6,i+6+n));if(str(i,i+3)==='TCO')out.genre=tagGenre(str(i+7,i+6+n,b[i+6]?'utf-16':'windows-1251'));i+=6+n}
  if(str(0,3)==='ID3'&&b[3]>2){const sync=i=>b[i]<<21|b[i+1]<<14|b[i+2]<<7|b[i+3],end=10+sync(6);
   for(let i=10;i+10<end&&b[i];){const id=str(i,i+4),n=b[3]===4?sync(i+4):v.getUint32(i+4),d=i+10,enc=['windows-1251','utf-16','utf-16be','utf-8'][b[d]];i=d+n;if(!enc)continue;
    if(id==='TIT2'||id==='TPE1')out[id==='TIT2'?'title':'artist']=str(d+1,i,enc).replace(/\0/g,'');
-   if(id==='APIC')out.cover=artOf(b.subarray(d,i));
+   if(id==='APIC'){const raw=b.subarray(d,i);out.cover=artOf(b[5]&128||b[3]===4&&b[d-1]&2?resync(raw):raw)}
    if(id==='TCON')out.genre=tagGenre(str(d+1,i,enc));
    if(id==='USLT')out.lyrics=str(d+4,i,enc).split('\0').slice(1).join('').replace(/^\ufeff/,'')}}
  if(str(0,4)==='fLaC')for(let i=4;i+4<b.length;){const h=b[i],n=v.getUint32(i)&0xffffff;if((h&127)===6)out.cover=artOf(b.subarray(i+4,i+4+n));if((h&127)===4)comments(b.subarray(i+4,i+4+n),0);if(h&128)break;i+=4+n}
@@ -443,6 +536,7 @@ async function writeTags(t){if(!/\.mp3$/i.test(t.file))return false;
  t.blob=new Blob([await new Blob([new Uint8Array([73,68,51,ver,0,0,...size(n,true)]),...body,b.subarray(start)]).arrayBuffer()],{type:'audio/mpeg'});return true}
 async function saveFile(t){try{const done=await writeTags(t);await put('tracks',t);
   if(!done){say('Изменения сохранены в плеере. Сам файл этого формата не переписан');return}
+  if(!canEdit){say('Изменения сохранены только в плеере');return}
   if(t.uri&&DF){await toCache(t.blob,'edit.tmp');await DF.commit({uri:t.uri,name:'edit.tmp'});say('Файл на телефоне обновлён')}else say('Обновлена копия внутри плеера. Чтобы менялся сам файл, добавьте трек заново')}
  catch(x){console.error(x);await put('tracks',t);say('Изменения есть в плеере, но исходный файл записать не удалось')}}
 async function toMp3(t,num){await assets;let buf=new Uint8Array(await t.blob.arrayBuffer()),parts;
@@ -513,25 +607,31 @@ $('aplay').onclick=()=>playAlbum(false);$('ashuf').onclick=()=>playAlbum(true);
 // Текст в большой панели
 let lyTimes=[],lyAt=-1,lyHold=0,lyText='';
 function renderLy(){const box=$('ly');if(!cur)return;const lines=(cur.lyrics||'').split('\n').map(x=>x.trim()).filter(Boolean),exact=cur.sync?.length===lines.length,d=isFinite(au.duration)?au.duration:0,total=lines.reduce((n,x)=>n+x.length+8,0);
- let sum=0;lyTimes=lines.map((x,i)=>{if(exact)return cur.sync[i][0];const at=d*(.05+.9*sum/total);sum+=x.length+8;return at});
+ let sum=0;lyTimes=lines.map((x,i)=>{if(exact)return cur.sync[i][0];const at=d?d*(.05+.9*sum/total):Infinity;sum+=x.length+8;return at});
  if(exact)for(let i=0;i<lines.length;i++){if(lyTimes[i]!=null)continue;let j=i;while(j<lines.length&&lyTimes[j]==null)j++;const a=i?lyTimes[i-1]:0,b=j<lines.length?lyTimes[j]:Math.max(a,d),n=j-i+(i?1:0);for(let k=i;k<j;k++)lyTimes[k]=a+(b-a)*(k-i+(i?1:0))/(n||1)}
  const inner=(x,i)=>{const w=exact&&cur.sync[i][2],p=x.split(/\s+/);return w&&w.length===p.length?p.map((v,k)=>`<span data-t="${w[k]}">${esc(v)}</span>`).join(' '):esc(x)};
  const html=(!lines.length?'<small>Текста пока нет. Добавьте его в редактировании трека.</small>':!exact?'<small>Время строк примерное</small>':'')+lines.map((x,i)=>`<p data-i="${i}">${inner(x,i)}</p>`).join('');
- box.hidden=false;if(html!==lyText){box.innerHTML=lyText=html;box.scrollTop=0}lyAt=-1}
-function lySync(){const box=$('ly');if(box.hidden||!$('bar').classList.contains('full'))return;const now=au.currentTime+.15;let i=-1;lyTimes.forEach((v,k)=>{if(v<=now&&(i<0||v>=lyTimes[i]))i=k});
- box.querySelectorAll('span[data-t]').forEach(w=>w.classList.toggle('on',+w.dataset.t<=now));
- if(i===lyAt)return;lyAt=i;box.querySelector('.now')?.classList.remove('now');const p=box.querySelector(`p[data-i="${i}"]`);p?.classList.add('now');
- if(performance.now()>lyHold)box.scrollTo({top:p?p.offsetTop-box.clientHeight*.3:0,behavior:win98()?'auto':'smooth'})}
+ box.hidden=false;if(html!==lyText){box.innerHTML=lyText=html;box.scrollTop=0}lyP=[...box.querySelectorAll('p')];lyW=lyP.map(p=>[...p.querySelectorAll('span[data-t]')]);lyAt=lyOn=-1;$('lyx').hidden=!lines.length}
+function lySync(){const box=$('ly');if(box.hidden||!$('bar').classList.contains('full'))return;const now=au.currentTime+.15;let i=-1;for(let k=0;k<lyTimes.length;k++)if(lyTimes[k]<=now&&(i<0||lyTimes[k]>=lyTimes[i]))i=k;
+ const moved=i!==lyAt,words=lyW[i]||[];let on=0;for(const w of words)if(+w.dataset.t<=now)on++;
+ if(!moved&&on===lyOn)return;lyOn=on;words.forEach(w=>w.classList.toggle('on',+w.dataset.t<=now));
+ if(!moved)return;lyAt=i;lyP.forEach((p,k)=>{p.classList.toggle('now',k===i);p.classList.toggle('past',k<i);p.classList.toggle('near',Math.abs(k-Math.min(Math.max(i,1),lyP.length-2))<2)});
+ if(($('bar').classList.contains('lyr')||wide.matches)&&performance.now()>lyHold)box.scrollTo({top:i<0?0:lyP[i].offsetTop-box.clientHeight*.3,behavior:win98()||still.matches?'auto':'smooth'})}
 for(const ev of ['touchstart','touchmove','wheel','pointerdown'])$('ly').addEventListener(ev,()=>lyHold=performance.now()+4000,{passive:true});
-$('ly').onclick=e=>{const p=e.target.closest('p');if(p&&au.duration){au.currentTime=lyTimes[+p.dataset.i];lyHold=0;lyAt=-1}};
+$('ly').onclick=e=>{if(!$('bar').classList.contains('lyr')&&!wide.matches){if($('bar').classList.contains('full'))openLyr();return}const p=e.target.closest('p');if(p&&au.duration){au.currentTime=lyTimes[+p.dataset.i];lyHold=0;lyAt=-1}};
 au.addEventListener('durationchange',renderLy);au.addEventListener('seeked',()=>{lyAt=-1});
-$('words').onclick=()=>{let v;if(!$('bar').classList.contains('full')){history.pushState({p:1},'');v=setFull(true)}
- Promise.resolve(v?.finished).then(()=>{lyAt=-1;lyHold=0;$('bar').scrollTo({top:$('ly').offsetTop-70,behavior:win98()?'auto':'smooth'})})};
+const lyIcon=on=>{const x=$('lyx');x.innerHTML=`<svg viewBox="0 0 24 24"><path d="${on?'M20 10h-6V4M14 10l6-6M4 14h6v6M10 14l-6 6':'M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6'}"/></svg>`;x.setAttribute('aria-label',on?'Свернуть текст':'Раскрыть весь текст')};
+const setLyr=on=>{$('bar').classList.toggle('lyr',on);lyIcon(on);$('bar').scrollTop=0;$('ly').scrollTop=0;lyAt=-1;lyHold=0};
+const smooth=f=>{const h=document.documentElement;if(!document.startViewTransition||win98()||still.matches)return f();h.classList.add('vtl');const v=document.startViewTransition(f);v.finished.finally(()=>h.classList.remove('vtl'))};
+const openLyr=()=>{if(!lyP.length||$('bar').classList.contains('lyr'))return;const full=$('bar').classList.contains('full');if(!full)history.pushState({p:1},'');history.pushState({p:1,l:1},'');smooth(()=>{if(!full)applyFull(true);setLyr(true)})};
+lyIcon(false);
+const wide=matchMedia('(min-width:900px) and (min-height:560px) and (orientation:landscape) and (hover:hover)');wide.onchange=()=>{lyAt=-1;lyHold=0};$('lyx').onclick=()=>$('bar').classList.contains('lyr')?history.back():openLyr();
+$('words').onclick=openLyr;
 let hsv=[217,.7,1];
 const rgb=(h,s,v)=>'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')}).join('');
 function theme(c){const [r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04?v/12.92:((v+.055)/1.055)**2.4}),light=.2126*r+.7152*g+.0722*b>.4,st=document.documentElement.style,mix=(p,o)=>`color-mix(in srgb,${c} ${p}%,${o})`;
  for(const [k,v] of Object.entries({'--fg':light?mix(20,'#000'):mix(8,'#fff'),'--mut':light?mix(28,'#111'):mix(35,'#c4cbda'),'--top':light?mix(45,'#fff'):mix(22,'#000'),'--base':light?mix(14,'#fff'):'#000208','--surf':light?mix(22,'#fff'):mix(17,'#000')}))st.setProperty(k,v);st.colorScheme=light?'light':'dark'}
-const setAc=c=>{theme(c);document.documentElement.style.setProperty('--ac',c);[...$('bg').children].forEach((el,k)=>el.style.setProperty('--c',rgb(hsv[0],Math.min(1,hsv[1]*[1,.55,1.3,.8][k]),hsv[2]*[1,1,.65,.82][k])));try{localStorage.accent=c}catch{}};
+const setAc=c=>{theme(c);document.documentElement.style.setProperty('--ac',c);[...$('bg').children].forEach((el,k)=>el.style.setProperty('--c',rgb((hsv[0]+[0,50,-45,25][k]+360)%360,Math.min(1,hsv[1]*[1,.8,1.3,.95][k]),hsv[2]*[1,1,.65,.82][k])));try{localStorage.accent=c}catch{}};
 function drawWheel(){const c=$('wheel').getContext('2d'),g=c.createConicGradient(0,240,240);for(let h=0;h<=360;h+=60)g.addColorStop(h/360,rgb(h%360,1,1));c.fillStyle=g;c.beginPath();c.arc(240,240,240,0,7);c.fill();
  const w=c.createRadialGradient(240,240,0,240,240,240);w.addColorStop(0,'#fff');w.addColorStop(1,'#fff0');c.fillStyle=w;c.fill();
  const a=hsv[0]*Math.PI/180,r=hsv[1]*224;c.lineWidth=6;c.strokeStyle='#fff';c.fillStyle=rgb(...hsv);c.beginPath();c.arc(240+Math.cos(a)*r,240+Math.sin(a)*r,16,0,7);c.fill();c.stroke()}
@@ -561,10 +661,11 @@ function lensFilter(w,h,r){const id=`lens-${w}-${h}-${r}`;if(made.has(id))return
  g.putImageData(img,0,0);const f=document.createElementNS(NS,'filter'),add=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);f.append(e)};
  for(const [k,v] of Object.entries({id,x:0,y:0,width:w,height:h,filterUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
  add('feImage',{href:c.toDataURL(),x:0,y:0,width:w,height:h,result:'map'});add('feDisplacementMap',{in:'SourceGraphic',in2:'map',scale:b*1.6,xChannelSelector:'R',yChannelSelector:'G'});defs.append(f);made.add(id);return id}
-const GLASS='button:not(.strip button,.alb),#bar,dialog:not(.mid)',sizes=new ResizeObserver(()=>requestAnimationFrame(lenses));
+const GLASS='button:not(.strip button,.alb,#stv button),#bar,dialog:not(.mid)',sizes=new ResizeObserver(()=>queueLenses());
+let lensWait=0;const queueLenses=()=>{lensWait||=requestAnimationFrame(()=>{lensWait=0;lenses()})};
 function lenses(){const on=refract&&blurOn&&!document.documentElement.dataset.skin;
  for(const el of document.querySelectorAll(GLASS)){sizes.observe(el);const w=el.offsetWidth,h=el.offsetHeight;let v='';if(on&&w&&h&&!el.matches('#bar.full')){const size=w+'x'+h;if(el.lensSize!==size){el.lensSize=size;el.lens=`url(#${lensFilter(w,h,Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,w/2,h/2)))}) blur(3px) saturate(180%)`}v=el.lens}if(el.style.backdropFilter!==v)el.style.backdropFilter=v}}
-new MutationObserver(m=>{if(m.some(x=>x.type==='attributes'||[...x.addedNodes].some(n=>n.nodeType===1)))lenses()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','open']});new MutationObserver(lenses).observe(document.documentElement,{attributeFilter:['data-skin']});
+new MutationObserver(m=>{if(m.some(x=>!x.target.closest?.('#ly,#times')&&(x.type==='attributes'||[...x.addedNodes].some(n=>n.nodeType===1))))queueLenses()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','open']});new MutationObserver(lenses).observe(document.documentElement,{attributeFilter:['data-skin']});
 $('refract').onchange=e=>{refract=e.target.checked;try{localStorage.refract=refract?'1':'0'}catch{}lenses()};
 let blurOn=true;try{blurOn=localStorage.blur!=='0'}catch{}
 const applyBlur=()=>document.body.classList.toggle('noblur',!blurOn);applyBlur();lenses();
@@ -596,7 +697,7 @@ $('volume').value=au.volume*100;fill($('volume'));$('volume').oninput=e=>{au.vol
 const setFull=on=>document.startViewTransition&&!win98()?document.startViewTransition(()=>applyFull(on)):applyFull(on);
 const applyFull=on=>{lyAt=-1;if(!on)$('bar').scrollTop=0;$('bar').classList.remove('drag');$('bar').style.translate='';$('bar').classList.toggle('full',on);document.body.classList.toggle('full',on);document.querySelectorAll('.m').forEach(unrun);marquee()};
 $('bar').onclick=e=>{if(!e.target.closest('button,input')&&!$('bar').classList.contains('full')){history.pushState({p:1},'');setFull(true)}};
-$('down').onclick=()=>history.back();onpopstate=()=>setFull(false);
+$('down').onclick=()=>history.back();onpopstate=e=>{if($('bar').classList.contains('lyr'))return smooth(()=>{setLyr(false);if(!e.state?.p)applyFull(false)});setFull(false)};
 let y0=null,dy=0;const bar=$('bar'),drop=()=>{bar.classList.remove('drag');bar.style.translate=''};
 bar.ontouchstart=e=>{dy=0;y0=bar.classList.contains('full')&&bar.scrollTop<=0&&!e.target.closest('input,#ly')?e.touches[0].clientY:null};
 bar.ontouchmove=e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);bar.classList.add('drag');bar.style.translate='0 '+dy+'px'};
@@ -614,8 +715,8 @@ let drawn=false,shownPos,shownSec;
  lySync();
  const skin=document.documentElement.dataset.skin;
  if(document.hidden||skin&&skin!=='sp'||drawn&&(!motion||now-last<32||now<calmUntil))return requestAnimationFrame(frame);drawn=true;const dt=Math.min(50,now-last);last=now;const pos=au.currentTime*11025/368,i=Math.floor(pos),f=pos-i,on=env&&!au.paused,at=a=>(a[i]||0)*(1-f)+(a[i+1]||0)*f,b=on?at(env.low)**2:0,v=on?at(env.all):0,ease=r=>1-Math.pow(1-r,Math.max(0,dt)/16.7);
- beat+=(b-beat)*ease(b>beat?.18:.05);vol+=(v-vol)*ease(.04);if(!still.matches)phase+=dt*(.00022+vol*.0006);
- blobs.forEach((el,k)=>{const p=phase*(1+k*.27)+k*1.7,x=[15,90,30,75][k]+Math.sin(p)*24,y=[8,35,95,70][k]+Math.cos(p*.8)*16,m=still.matches?0:beat;el.style.transform=`translate3d(${x}vw,${y}vh,0) scale(${3*(.72+m*.38+Math.sin(p*1.7)*.08)})`;el.style.opacity=Math.min(1,.5+.3*Math.sin(p*1.9+k)+vol*.3)});
+ beat+=(b-beat)*ease(b>beat?.18:.05);vol+=(v-vol)*ease(.04);if(!still.matches)phase+=dt*(.00065+vol*.0016);
+ blobs.forEach((el,k)=>{const p=phase*(1+k*.27)+k*1.7,x=[15,90,30,75][k]+Math.sin(p)*36,y=[8,35,95,70][k]+Math.cos(p*.8)*26,m=still.matches?0:beat;el.style.transform=`translate3d(${x}vw,${y}vh,0) scale(${3*(.72+m*.5+Math.sin(p*1.7)*.18)})`;el.style.opacity=Math.min(1,.62+.38*Math.sin(p*1.9+k*1.6)+vol*.3)});
  requestAnimationFrame(frame)})();
 $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
 // Шрифт и библиотеки скачиваются один раз и дальше берутся из кеша устройства
@@ -639,7 +740,7 @@ setTimeout(reveal,8000);
  await new Promise(r=>setTimeout(r,1500));
  for(const t of tracks)if(t.needGenre===undefined)t.needGenre=!t.genre;fillGenres();
  let fresh=false;for(const a of albums)if(a.cover&&a.thumbV!==2){await thumbs(a,'albums');fresh=true}
- (async()=>{for(const t of tracks){if(t.thumbV===2||t.scanned&&!t.cover)continue;if(!t.cover){t.cover=(await readTags(t.blob).catch(()=>({}))).cover;t.scanned=true;await put('tracks',t)}await thumbs(t,'tracks');fresh||=!!t.thumb;await new Promise(r=>setTimeout(r,30))}if(fresh)render()})();
+ (async()=>{for(const t of tracks){if(t.thumb&&t.thumbV===2||t.scanned===2)continue;if(!t.coverNew){const c=(await readTags(t.blob).catch(()=>({}))).cover;if(c)t.cover=c}t.scanned=2;t.thumbV=0;await thumbs(t,'tracks');await put('tracks',t);fresh||=!!t.thumb;await new Promise(r=>setTimeout(r,30))}if(fresh)render()})();
  (async()=>{for(const t of [...tracks]){if(t.sync!==undefined)continue;const found=await readTags(t.blob).catch(()=>({}));if(!tracks.includes(t))continue;
   if(found.lyrics&&!t.lyrics)t.lyrics=found.lyrics;t.sync=found.sync||null;await put('tracks',t);if(cur===t){$('words').disabled=!t.lyrics;renderLy()}await new Promise(r=>setTimeout(r,50))}})();
  const App=window.Capacitor?.Plugins?.App;App?.addListener('backButton',()=>{const d=document.querySelector('dialog[open]');if(d)d===$('dlg')?closeEditor():d===$('set')?closeSettings():d.close();else if($('bar').classList.contains('full'))history.back();else if(pick)endPick();else if(view)$('back').click();else App.minimizeApp()});})();
@@ -679,16 +780,16 @@ async function compute(){await save(e);const L=await req((await ev()).getAll()),
  const total=L.reduce((s,x)=>s+x.s,0),part=x=>x.d?Math.min(1,x.s/x.d):0;
  const done=L.filter(x=>x.d&&!(x===L.at(-1)&&!au.paused)),skips=done.filter(x=>part(x)<.5);
  const uq=f=>new Set(P.map(f).filter(Boolean)).size;
- const sum=(n,f)=>[...Array(n).keys()].map(i=>L.reduce((s,x)=>s+(f(new Date(x.t))===i?x.s:0),0));raw={L,P,h:sum(24,d=>d.getHours()),w:sum(7,d=>(d.getDay()+6)%7)};
+ const H=Array(24).fill(0),W=Array(7).fill(0);for(const x of L){const d=new Date(x.t);H[d.getHours()]+=x.s;W[(d.getDay()+6)%7]+=x.s}raw={L,P,h:H,w:W};
  R.plays=P.length;R.time=dur(total);R.uniq=[uq(key),uq(x=>x.a),uq(alb)].join(' / ');
  R.top='Треки\n'+top(rank(P,key))+'\nАльбомы\n'+top(rank(P,alb))+'\nЖанры\n'+top(rank(P,x=>x.g));
  R.fav=rank(P,alb)[0]?.[0]||'—';
  const perDay=rank(L,x=>String(day(x.t)),x=>x.s),days=perDay.map(x=>+x[0]).sort((a,b)=>a-b),today=day(now);
  let run=0,best=0,prev;for(const d of days){run=d===prev+1?run+1:1;prev=d;best=Math.max(best,run)}
  R.streak=`сейчас ${prev>=today-1?run:0}, рекорд ${best}, пропущено дней ${days.length?Math.max(0,today-days[0]+1-days.length):0}`;
- const spread=(names,f)=>names.map((n,i)=>[n,L.reduce((s,x)=>s+(f(new Date(x.t))===i?x.s:0),0)]).filter(x=>x[1]).map(([n,s])=>n+': '+dur(s)).join('\n')||'—';
- R.hours=spread([...Array(24).keys()].map(h=>h+':00'),d=>d.getHours());
- R.week=spread(['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],d=>(d.getDay()+6)%7);
+ const spread=(names,v)=>names.map((n,i)=>[n,v[i]]).filter(x=>x[1]).map(([n,s])=>n+': '+dur(s)).join('\n')||'—';
+ R.hours=spread([...Array(24).keys()].map(h=>h+':00'),H);
+ R.week=spread(['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],W);
  R.period=[['Неделя',7],['Месяц',30],['Квартал',91],['Полгода',182],['Год',365],['Всё время',1e5]].map(([n,d])=>n+': '+(rank(L.filter(x=>now-x.t<d*DAY),alb,x=>x.s)[0]?.[0]||'—')).join('\n');
  R.daily=days.length?`в среднем ${dur(total/days.length)}, максимум ${dur(perDay[0][1])}`:'—';
  const full=done.filter(x=>part(x)>=.9).length;
@@ -738,9 +839,17 @@ document.head.append(css);
 $('list').insertAdjacentHTML('afterend','<div id="stv"></div><input type="file" id="stf" accept=".json" hidden>');
 const tabs=$('tabs'),al0=tabs.querySelector('[data-tab=tr]');
 al0.insertAdjacentHTML('afterend','<button data-tab="st"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Статистика</span></button>');
-let other=null,busy=false,again=false,shownStats,back=0,per=0;
-const fade=()=>document.startViewTransition&&!win98()?document.startViewTransition(()=>paint()):paint();
-async function paint(anim){if(busy){again=true;return}busy=true;try{
+let other=null,busy=false,again=false,enter=false,shownStats,back=0,per=0;
+// Меняем только то, что изменилось: картинки и анимации не пересоздаются и не мигают
+function morph(a,b){const next=[...b.childNodes];next.forEach((y,i)=>{const x=a.childNodes[i];if(!x)return a.append(y);if(x.nodeName!==y.nodeName)return x.replaceWith(y);
+ if(x.nodeType===3){if(x.data!==y.data)x.data=y.data;return}
+ for(const {name} of [...x.attributes])if(!y.hasAttribute(name)&&!(name==='style'&&x.nodeName==='BUTTON'))x.removeAttribute(name);
+ for(const {name,value} of [...y.attributes])if(x.getAttribute(name)!==value)x.setAttribute(name,value);
+ morph(x,y)});while(a.childNodes.length>next.length)a.lastChild.remove()}
+const fade=async sel=>{await paint();if(!win98())$('stv').querySelector(sel)?.closest('.t')?.animate([{opacity:.35},{opacity:1}],{duration:250,easing:'ease-out'})};
+let job;
+function paint(){if(busy){again=true;return job}busy=true;return job=draw()}
+async function draw(){try{
  const S=await compute(),V=Object.fromEntries(S.map(x=>[x[0],x[2]])),o=new Map(other?.stats.map(x=>[x[0],x[2]]));
  const track=name=>tracks.find(t=>name===(t.artist||'Неизвестный')+' — '+t.title)||tracks.find(t=>name===al(t.album)?.name+' ('+(t.artist||'Неизвестный')+')')||tracks.find(t=>name===t.artist);
  const pic=name=>{const t=track(name);return t?.thumb?`<img src="${url(t.thumb)}" alt="">`:''};
@@ -760,12 +869,13 @@ async function paint(anim){if(busy){again=true;return}busy=true;try{
   for(const [name,items] of G){const c=S.filter(x=>x[0] in items&&!shown.includes(x[0]));if(c.length)h+=`<h2>${name}</h2><div class="stg">${c.map(([,l,v])=>`<div class="t col${v.split('\n').length>2?' wide':''}"><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>`}}
  if(other)h+=`<h2>Сравнение с файлом от ${esc(other.date)}</h2>${S.map(([k,l,v])=>`<div class="t col" style="white-space:pre-line"><b>${l}</b><small>Здесь</small>${esc(v)}<small>В файле</small>${esc(o.get(k)??'не собиралось')}</div>`).join('')}`;
  h+=`<div class="a"><button data-do="copy">Копировать</button><button data-do="exp">Экспорт</button><button data-do="imp">${other?'Убрать сравнение':'Сравнить'}</button></div>`;
- if(h!==shownStats)$('stv').innerHTML=shownStats=h;if(anim&&!win98())$('stv').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0'}],350)
-}finally{busy=false;if(again){again=false;paint()}}}
-const base=render;let was='';render=()=>{base();document.body.classList.toggle('stats',tab==='st');if(tab==='st')paint(was!=='st');was=tab};
+  if(h!==shownStats){const t=document.createElement('template');t.innerHTML=shownStats=h;morph($('stv'),t.content)}
+ if(enter){enter=false;$('stv').style.opacity='';if(!win98())$('stv').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0'}],350)}
+}finally{busy=false;if(again){again=false;await paint()}else $('stv').style.opacity=''}}
+const base=render;let was='';render=()=>{base();document.body.classList.toggle('stats',tab==='st');if(tab==='st'){if(was!=='st'){enter=true;$('stv').style.opacity=0}paint()}was=tab};
 setInterval(()=>{if(tab==='st'&&!au.paused&&!document.hidden)paint()},5000);
 $('stf').onchange=async x=>{try{const d=JSON.parse(await x.target.files[0].text());if(d.app!=='analog-stats'||!Array.isArray(d.stats))throw 0;other=d;paint()}catch{say('Это не файл статистики')}x.target.value=''};
-$('stv').onclick=async x=>{const c=x.target.closest('[data-cal]'),p=x.target.closest('[data-per]');if(c){back=Math.max(0,back+Number(c.dataset.cal));return fade()}if(p){per=Number(p.dataset.per);return fade()}
+$('stv').onclick=async x=>{const c=x.target.closest('[data-cal]'),p=x.target.closest('[data-per]');if(c){back=Math.max(0,back+Number(c.dataset.cal));return fade('.cal')}if(p){per=Number(p.dataset.per);await paint();if(!win98())$('stv').querySelector('.chips2')?.nextElementSibling?.animate([{opacity:.35},{opacity:1}],{duration:250,easing:'ease-out'});return}
  const a=x.target.closest('[data-do]')?.dataset.do;if(!a)return;
  if(a==='imp'){if(other){other=null;return paint()}return $('stf').click()}
  const S=await compute();
@@ -789,8 +899,8 @@ let grad=true;try{grad=localStorage.grad!=='0'}catch{}
 const applyGrad=()=>document.documentElement.classList.toggle('grad',grad);applyGrad();
 $('grad').onchange=x=>{grad=x.target.checked;try{localStorage.grad=grad?'1':'0'}catch{}applyGrad()};
 $('vol2').oninput=x=>{$('volume').value=x.target.value;$('volume').oninput({target:$('volume')})};
-function privacy(){priv.innerHTML='<small>Статистика хранится только на этом устройстве.</small>'+G.slice(1).map(([name,items],i)=>`<label><input type="checkbox" data-g="${i+1}" ${Object.keys(items).some(on)?'checked':''}> <b>${name}</b></label>`+Object.entries(items).map(([k,l])=>`<label style="margin-left:24px"><input type="checkbox" data-k="${k}" ${on(k)?'checked':''}> ${l}</label>`).join('')).join('')+'<button data-wipe>Удалить всю статистику</button>'}
-priv.onchange=x=>{const c=x.target,keys=c.dataset.g?Object.keys(G[c.dataset.g][1]):[c.dataset.k];for(const k of keys)c.checked?off.delete(k):off.add(k);localStorage.statsOff=JSON.stringify([...off]);privacy()};
+function privacy(){priv.innerHTML=`<label><input type="checkbox" id="canEdit" ${canEdit?'checked':''}> <b>Редактирование файлов плеером</b></label><small style="margin-bottom:16px">Если выключить, изменения остаются только в плеере, а сами файлы не меняются.</small>`+'<small>Статистика хранится только на этом устройстве.</small>'+G.slice(1).map(([name,items],i)=>`<label><input type="checkbox" data-g="${i+1}" ${Object.keys(items).some(on)?'checked':''}> <b>${name}</b></label>`+Object.entries(items).map(([k,l])=>`<label style="margin-left:24px"><input type="checkbox" data-k="${k}" ${on(k)?'checked':''}> ${l}</label>`).join('')).join('')+'<button data-wipe>Удалить всю статистику</button>'}
+priv.onchange=x=>{const c=x.target;if(c.id==='canEdit'){canEdit=c.checked;try{localStorage.canEdit=canEdit?'1':'0'}catch{}return}const keys=c.dataset.g?Object.keys(G[c.dataset.g][1]):[c.dataset.k];for(const k of keys)c.checked?off.delete(k):off.add(k);localStorage.statsOff=JSON.stringify([...off]);privacy()};
 priv.onclick=async x=>{if(!x.target.closest('[data-wipe]')||await choose('Удалить всю статистику?',[['ok','Удалить'],['no','Отмена']])!=='ok')return;e=null;src='';await req((await ev('readwrite')).clear())};
 // прежний обработчик шестерёнки заполняет элементы управления, окно при этом не открываем
 // у Spotify свой цвет: запоминается отдельно от обычного пресета
