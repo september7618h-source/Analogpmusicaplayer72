@@ -1,0 +1,149 @@
+name: Desktop
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - name: Desktop files
+        working-directory: .
+        run: |
+          mkdir -p desktop
+          cat > desktop/main.js <<'EOF'
+          const {app,BrowserWindow,dialog,net,protocol,shell}=require('electron');
+          const {autoUpdater}=require('electron-updater');
+          const path=require('path');
+          const {pathToFileURL}=require('url');
+
+          const WWW=path.join(__dirname,'www');
+          protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
+
+          let win;
+          function createWindow(){
+            // Интерфейс рассчитан на телефон, поэтому окно узкое
+            win=new BrowserWindow({width:430,height:860,minWidth:360,minHeight:600,maxWidth:560,maximizable:false,fullscreenable:false,
+              title:'Аналог',backgroundColor:'#000208',autoHideMenuBar:true,icon:path.join(WWW,'icon.png')});
+            win.removeMenu();
+            win.webContents.on('did-finish-load',()=>win.webContents.insertCSS('::-webkit-scrollbar{display:none}'));
+            win.webContents.setWindowOpenHandler(({url})=>{if(url.startsWith('https:'))shell.openExternal(url);return{action:'deny'}});
+            win.loadURL('app://analog/index.html');
+          }
+
+          function updates(){
+            if(!app.isPackaged)return;
+            autoUpdater.on('error',e=>console.error(e));
+            autoUpdater.on('update-downloaded',async info=>{
+              const {response}=await dialog.showMessageBox(win,{type:'info',message:'Доступно обновление '+info.version,
+                detail:'Перезапустить плеер и установить его сейчас?',buttons:['Перезапустить','Позже'],defaultId:0,cancelId:1});
+              if(response===0)autoUpdater.quitAndInstall();
+            });
+            autoUpdater.checkForUpdates().catch(e=>console.error(e));
+          }
+
+          if(!app.requestSingleInstanceLock())app.quit();
+          else{
+            app.on('second-instance',()=>{if(!win)return;if(win.isMinimized())win.restore();win.focus()});
+            app.whenReady().then(()=>{
+              protocol.handle('app',req=>{
+                const file=path.join(WWW,decodeURIComponent(new URL(req.url).pathname));
+                if(!file.startsWith(WWW+path.sep))return new Response('',{status:403});
+                return net.fetch(pathToFileURL(file).toString());
+              });
+              createWindow();updates();
+            });
+            app.on('window-all-closed',()=>app.quit());
+          }
+          EOF
+          cat > desktop/package.json <<'EOF'
+          {
+            "name": "analog-desktop",
+            "productName": "Analog",
+            "version": "1.0.0",
+            "description": "Аналог: музыкальный плеер",
+            "author": "Analog",
+            "private": true,
+            "main": "main.js",
+            "scripts": {
+              "start": "electron .",
+              "dist": "electron-builder --publish never"
+            },
+            "dependencies": {
+              "electron-updater": "6.6.2"
+            },
+            "devDependencies": {
+              "electron": "44.12.2",
+              "electron-builder": "26.0.12",
+              "jszip": "3.10.1",
+              "lamejs": "1.2.1"
+            },
+            "build": {
+              "appId": "com.analog.player",
+              "files": ["main.js", "www/**"],
+              "publish": {
+                "provider": "generic",
+                "url": "https://github.com/september7618h-source/Analogpmusicaplayer72-updates/releases/download/desktop"
+              },
+              "win": { "target": "nsis", "icon": "build/icon.png" },
+              "linux": { "target": "AppImage", "icon": "build/icon.png", "category": "Audio" },
+              "nsis": { "artifactName": "Analog-Setup-${version}.${ext}" },
+              "appImage": { "artifactName": "Analog-${version}.${ext}" }
+            }
+          }
+          EOF
+          cat > desktop/prepare.js <<'EOF'
+          // Собирает папку www из файлов плеера; библиотеки кладутся рядом, чтобы работать без интернета
+          const fs=require('fs'),path=require('path');
+          const here=__dirname,root=path.join(here,'..'),www=path.join(here,'www'),build=path.join(here,'build');
+          fs.mkdirSync(www,{recursive:true});fs.mkdirSync(build,{recursive:true});
+          const copy=(from,to)=>fs.copyFileSync(from,to);
+          copy(path.join(root,'icon.png'),path.join(www,'icon.png'));
+          for(const f of ['ari-w9500.ttf','ari-w9500-bold.ttf'])if(fs.existsSync(path.join(root,f)))copy(path.join(root,f),path.join(www,f));
+          copy(require.resolve('jszip/dist/jszip.min.js'),path.join(www,'jszip.min.js'));
+          copy(require.resolve('lamejs/lame.min.js'),path.join(www,'lame.min.js'));
+          const html=fs.readFileSync(path.join(root,'index.html'),'utf8')
+            .replace(/https:\/\/cdnjs[^']*jszip\.min\.js/,'jszip.min.js')
+            .replace(/https:\/\/cdn\.jsdelivr[^']*lame\.min\.js/,'lame.min.js');
+          fs.writeFileSync(path.join(www,'index.html'),html);
+          EOF
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: node prepare.js
+      # Иконке нужен размер не меньше 512x512
+      - name: Icon
+        run: npx --yes sharp-cli@5.1.0 -i ../icon.png -o build/icon.png resize 512 512
+      - run: npm version 1.0.${{ github.run_number }} --no-git-tag-version
+      - run: npx electron-builder --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.AppImage
+            desktop/dist/*.blockmap
+            desktop/dist/latest*.yml
+  publish:
+    needs: build
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Publish update
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+          R: september7618h-source/Analogpmusicaplayer72-updates
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::UPDATES_TOKEN is not set, update not published"; exit 0; fi
+          # отдельный выпуск, не latest: обновления Android берутся из latest
+          gh release view desktop -R $R >/dev/null 2>&1 || gh release create desktop -R $R --title Desktop --notes "" --latest=false
+          # сначала сами файлы, потом описания версии
+          gh release upload desktop out/*.exe out/*.AppImage out/*.blockmap --clobber -R $R
+          gh release upload desktop out/latest*.yml --clobber -R $R
