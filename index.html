@@ -166,7 +166,7 @@ function endPick(){view=pick.album;pick=null;q=$('q').value='';render();scrollTo
 async function savePick(){const {album,ids}=pick,changed=tracks.filter(t=>ids.has(t.id)!==inAl(t,album));endPick();
  for(const [i,t] of changed.entries()){progress('Сохраняю изменения',(i+1)/changed.length);const main=t.album,rest=albumsOf(t).filter(x=>x!==album);setAlbums(t,ids.has(t.id)?[...rest,album]:rest);
   if(t.album!==main)await saveFile(t);else await put('tracks',t)}progress(null);render()}
-function play(t){if(!t)return;cur=t;URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(t.blob);env=null;$('bar').hidden=false;au.play().catch(()=>say('Этот формат телефон не воспроизводит'));
+function play(t){if(!t)return;cur=t;URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(t.blob);env=null;$('bar').hidden=false;au.play().catch(e=>{if(cur===t&&e.name!=='AbortError')say('Этот формат телефон не воспроизводит')});
  showNow();for(const el of [$('art'),$('now')])el.animate([{opacity:0},{opacity:1}],{duration:350,easing:'ease-out'});document.querySelectorAll('.t').forEach(el=>el.classList.toggle('cur',el.dataset.id===t.id));setTimeout(()=>cur===t&&envelope(t),600);
  if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:al(t.album)?.name||'',artwork:t.cover?[{src:url(t.cover)}]:[]});
  navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}}
@@ -304,7 +304,7 @@ async function guessGenre(f,hint){const rate=22050,N=1024,H=512,a=await new Offl
  const score=g=>dist(SOUND[g])*(g===hint?.35:1);guessGenre.top=Object.keys(SOUND).sort((x,y)=>score(x)-score(y)).slice(0,3);return guessGenre.top[0]}
 function editTrack(t,done){dialog(`<label>Жанр ${t.guess?'(определён автоматически, проверьте)':''}<input name="genre" value="${esc(t.genre)}"></label><p class="tip" role="tooltip" hidden></p><div class="row"><button type="button" data-detect aria-label="Определить жанр по звуку"><svg viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 5v14M22 10v4"/></svg></button><div class="chips strip">${GENRES.map(g=>`<button type="button" data-g="${g}" class="${g===t.genre?'on':''}">${g}</button>`).join('')}</div></div><label>Текст песни<textarea name="lyrics" rows="7">${esc(t.lyrics)}</textarea></label><div class="row"><button type="button" data-rec aria-label="Распознать текст на слух"><svg viewBox="0 0 24 24"><path d="M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg></button><p class="tip" id="recInfo" role="status" hidden></p></div>`+field('Название','title',t.title)+field('Автор','artist',t.artist)+pic,
  async e=>{t.title=e.title.value||'Без названия';t.artist=e.artist.value;t.guess=t.guess&&t.genre===e.genre.value;t.genre=e.genre.value;t.lyrics=e.lyrics.value;if(e.cover.files[0]){t.cover=await jpeg(e.cover.files[0]);t.coverNew=true;t.thumb=await jpeg(t.cover,128)}await saveFile(t)},
- async()=>{await del('tracks',t.id);tracks=tracks.filter(x=>x!==t)},done);
+ async()=>{await del('tracks',t.id);tracks=tracks.filter(x=>x!==t);if(cur===t){au.pause();au.removeAttribute('src');cur=env=null;$('bar').hidden=true;if($('bar').classList.contains('full'))history.back()}},done);
  editing=t;showRec();floatStrip($('form').querySelector('.strip'));
 }
 function editAlbum(a,isNew){let saved=false;dialog(field('Название альбома','name',a.name)+pic,async e=>{a.name=e.name.value||'Альбом';if(e.cover.files[0]){a.cover=await jpeg(e.cover.files[0]);a.thumb=await jpeg(a.cover,320);a.thumbV=2}await put('albums',a);if(isNew)albums.push(a);view=a.id;saved=true},
@@ -466,7 +466,7 @@ $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.durat
  const o=indexedDB.open('analog',1);o.onupgradeneeded=()=>['tracks','albums'].forEach(n=>o.result.createObjectStore(n,{keyPath:'id'}));db=await req(o);
  tracks=await req(store('tracks').getAll());albums=await req(store('albums').getAll());render();
  // Если новая версия не дойдёт до этой строки, плагин вернёт предыдущую
- window.Capacitor?.Plugins?.CapacitorUpdater?.notifyAppReady().catch(console.error);checkUpdate();
+ window.Capacitor?.Plugins?.CapacitorUpdater?.notifyAppReady().catch(console.error);if(BUILD)say('Контрольное обновление, версия '+BUILD);checkUpdate();
  navigator.storage?.persist?.();
  for(const t of tracks)if(t.needGenre===undefined)t.needGenre=!t.genre;fillGenres();
  let fresh=false;for(const a of albums)if(a.cover&&a.thumbV!==2){await thumbs(a,'albums');fresh=true}
