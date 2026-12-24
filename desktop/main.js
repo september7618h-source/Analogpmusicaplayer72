@@ -1,6 +1,5 @@
 const {app,BrowserWindow,dialog,ipcMain,net,protocol,shell}=require('electron');
-const {autoUpdater}=require('electron-updater');
-const {CancellationToken}=require('builder-util-runtime');
+const {autoUpdater,CancellationToken}=require('electron-updater');
 const path=require('path');
 const {pathToFileURL}=require('url');
 
