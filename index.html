@@ -328,6 +328,29 @@ html[data-skin=aero]:not(#a#b) #bar.full{background:linear-gradient(#e8f5ffee,#b
 html[data-skin=aero]:not(#a#b) :is(#syncRow,#gradRow){display:none!important}
 html[data-skin=aero]:not(#a#b) #tabs [data-tab]::before{display:none}
 </style>
+<style>/* Frutiger Aero: без теней, всё переключается мгновенно */
+html[data-skin=aero]:not(#a#b):not(#c#d),html[data-skin=aero] :not(#a#b):not(#c#d),html[data-skin=aero] :not(#a#b):not(#c#d)::before,html[data-skin=aero] :not(#a#b):not(#c#d)::after,html[data-skin=aero] :not(#a#b):not(#c#d)::backdrop{box-shadow:none!important;text-shadow:none!important;transition:none!important}
+html[data-skin=aero] :not(#a#b):not(#c#d):not(.m>span,.busy svg),html[data-skin=aero] :not(#a#b):not(#c#d)::before,html[data-skin=aero] :not(#a#b):not(#c#d)::backdrop{animation:none!important}
+html[data-skin=aero] input[type=range]:not(#a#b):not(#c#d)::-webkit-slider-thumb,html[data-skin=aero] input[type=range]:not(#a#b):not(#c#d)::-webkit-slider-runnable-track{box-shadow:none!important}
+html[data-skin=aero] :not(#a#b):not(#c#d):active{transform:none!important}
+/* Выбор темы: плитки с образцом */
+html[data-skin=aero]:not(#a#b):not(#c#d) #skins button{border-radius:14px!important}
+html body #setv div#skins.row button{display:flex;flex-direction:column;align-items:stretch;gap:6px;height:auto;padding:6px!important;position:relative}
+#setv #skins button::before{content:"";display:block;height:52px;border-radius:6px;border:1px solid #0004}
+#setv #skins [data-skin=""]::before{background:linear-gradient(135deg,#4d8dff,#0a1640)}
+#setv #skins [data-skin=win98]::before{background:linear-gradient(#000080 0 26%,#c0c0c0 26% 52%,#008080 52%)}
+#setv #skins [data-skin=aero]::before{background:radial-gradient(circle at 75% 30%,#fff 0 6px,#fff0 7px),linear-gradient(#0a62d8,#9ddcff 62%,#6fc22a 62%,#2f8a12)}
+#setv #skins [data-skin=sc]::before{background:linear-gradient(#f50 0 34%,#fff 34%)}
+#setv #skins [data-skin=sp]::before{background:radial-gradient(circle at 50% 50%,#1ed760 0 13px,#121212 14px)}
+#setv #skins button.on::after{content:"✓";position:absolute;top:10px;right:10px;width:22px;height:22px;line-height:22px;border-radius:50%;background:#fff;color:#000;border:1px solid #000;font:700 14px/22px sans-serif;text-align:center}
+/* Обои: миниатюра и кнопки рядом */
+#wallBox{display:flex;gap:12px;align-items:stretch}
+#wallPrev{width:92px;height:150px;flex:none;border-radius:8px;border:2px solid #0006;background:var(--wall,none) center/cover,#008080}
+html[data-skin=aero] #wallPrev{background:var(--wall,url("aero.jpg")) center/cover,linear-gradient(#0a62d8,#9ddcff 70%,#6fc22a 70%)}
+#wallBtns{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+#w98Wall #wallBtns button{flex:none;min-height:48px}
+#wallReset:disabled{opacity:.5}
+</style>
 <div id="upd" class="tip" role="status" hidden><span></span><button id="updGo">Обновить</button><button id="updNo">Позже</button></div>
 <div id="prog" role="status" hidden><span></span><div><i></i></div></div><p id="msg" role="status"></p><div id="list"></div><input id="file" type="file" multiple hidden accept="audio/*,.lrc,.txt,.flac,.opus,.ogg,.m4a,.aac,.wav,.mp3,.aif,.aiff,.zip">
 <div id="bar" hidden><button id="down" aria-label="Свернуть"></button><button id="more" aria-label="Ещё"><svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button><div class="row"><img id="art" alt="" decoding="async" src="data:,"><div id="now">Ничего не играет</div><button id="words" aria-label="Текст песни" ></button></div><div id="times"><span>0:00</span><span>0:00</span></div><input type="range" id="seek" value="0" max="1000" aria-label="Перемотка">
@@ -385,7 +408,7 @@ let sayTimer;const say=s=>{clearTimeout(sayTimer);$('msg').textContent=s;sayTime
 const mq=x=>`<span class="m"><span>${esc(x)}</span></span>`;
 function marquee(){requestAnimationFrame(()=>document.querySelectorAll('.m:not(.run)').forEach(m=>{const x=m.firstChild;if(m.clientWidth&&x.scrollWidth>m.clientWidth+1){const t=x.textContent+'\u2003\u2003\u2003';x.textContent=t+t;m.style.setProperty('--d',Math.max(6,t.length/4)+'s');m.classList.add('run')}}))}
 let rz,rzW=innerWidth;addEventListener('resize',()=>{if(innerWidth===rzW)return;rzW=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{document.querySelectorAll('.m.run').forEach(unrun);marquee();lyAt=-1},200)});
-const win98=()=>document.documentElement.dataset.skin==='win98';
+const win98=()=>/^(win98|aero)$/.test(document.documentElement.dataset.skin);// темы без анимаций
 const unrun=m=>{m.classList.remove('run');const x=m.firstChild;x.textContent=x.textContent.split('\u2003\u2003\u2003')[0]};
 let tab='al',queue=[];
 const coverOf=a=>{if(a.thumb||a.cover)return a.thumb||a.cover;const t=tracks.find(t=>inAl(t,a.id)&&t.cover);return t&&(t.thumb||t.cover)};
@@ -710,7 +733,7 @@ $('set').addEventListener('cancel',e=>{e.preventDefault();closeSettings()});
 $('gear').onclick=()=>{setStart=setState();drawWheel();$('motion').checked=motion;$('blur').checked=blurOn;$('refract').checked=refract;$('set').showModal();$('out').innerHTML='<button class="opt">Выбрать устройство</button>';
  $('out').firstChild.onclick=()=>{const D=window.Capacitor?.Plugins?.DeviceFiles;D?.output?D.output().catch(()=>say('Переключите вывод в настройках звука телефона')):say('Выбор вывода работает в новой сборке APK')}};
 const setSkin=v=>{document.documentElement.dataset.skin=v;if(!v)delete document.documentElement.dataset.skin;try{localStorage.skin=v}catch{}$('skins').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.skin===v))};
-$('skins').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=()=>setSkin(b.dataset.skin);document.startViewTransition&&!win98()&&b.dataset.skin!=='win98'?document.startViewTransition(f):f()};
+$('skins').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=()=>setSkin(b.dataset.skin);document.startViewTransition&&!win98()&&!/^(win98|aero)$/.test(b.dataset.skin)?document.startViewTransition(f):f()};
 try{setSkin(localStorage.skin||'')}catch{setSkin('')}
 const setTone=v=>{document.documentElement.dataset.tone=v;try{localStorage.tone=v}catch{}$('scTone').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tone===v))};
 $('scTone').onclick=e=>{const b=e.target.closest('button');if(b)setTone(b.dataset.tone)};
@@ -987,9 +1010,9 @@ look.insertAdjacentHTML('beforeend','<label id="gradRow"><input type="checkbox" 
 const nav=document.createElement('div');nav.className='row nav';nav.innerHTML='<button>Оформление</button><button>Статистика</button><button>Звук</button>';
 $('setv').append(nav,look,priv,sound);
 // Windows 98: свои обои. Картинка уменьшается и хранится на устройстве
-look.querySelector('#scTone').insertAdjacentHTML('afterend','<div id="w98Wall"><p>Обои рабочего стола</p><div class="row"><button type="button" id="wallPick">Выбрать картинку</button><button type="button" id="wallReset">Стандартные</button></div><input type="file" id="wallFile" accept="image/*" hidden></div>');
+look.querySelector('#scTone').insertAdjacentHTML('afterend','<div id="w98Wall"><p>Обои рабочего стола</p><div id="wallBox"><div id="wallPrev" aria-hidden="true"></div><div id="wallBtns"><button type="button" id="wallPick">Выбрать картинку</button><button type="button" id="wallReset">Вернуть стандартные</button></div></div><input type="file" id="wallFile" accept="image/*" hidden></div>');
 const wallKey=()=>document.documentElement.dataset.skin==='aero'?'aerowall':'w98wall';
-const applyWall=url=>{if(typeof url!=='string'){url='';try{url=localStorage[wallKey()]||''}catch{}}document.documentElement.classList.toggle('w98pic',!!url);if(url)$('bg').style.setProperty('--wall',`url("${url}")`);else $('bg').style.removeProperty('--wall')};
+const applyWall=url=>{if(typeof url!=='string'){url='';try{url=localStorage[wallKey()]||''}catch{}}document.documentElement.classList.toggle('w98pic',!!url);if(url)$('bg').style.setProperty('--wall',`url("${url}")`);else $('bg').style.removeProperty('--wall');$('wallPrev').style.setProperty('--wall',url?`url("${url}")`:'');if(!url)$('wallPrev').style.removeProperty('--wall');$('wallReset').disabled=!url};
 applyWall();new MutationObserver(()=>applyWall()).observe(document.documentElement,{attributeFilter:['data-skin']});
 $('wallPick').onclick=()=>$('wallFile').click();
 $('wallReset').onclick=()=>{try{localStorage.removeItem(wallKey())}catch{}applyWall('')};
