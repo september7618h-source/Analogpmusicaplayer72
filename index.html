@@ -662,32 +662,33 @@ async function compute(){await save(e);const L=await req((await ev()).getAll()),
  return G.flatMap(([,items])=>Object.entries(items).filter(([k])=>on(k)).map(([k,label])=>[k,label,String(R[k])]))}
 const css=document.createElement('style');css.textContent=`
 body.stats #q,body.stats #list,body.stats #head,#stv{display:none}body.stats #stv{display:block;padding-bottom:180px}
-#stv>*{margin:0 0 12px;border-radius:24px;padding:16px;border:1px solid #ffffff26;background:#ffffff0f;overflow-wrap:anywhere}
-#stv .hero{background:linear-gradient(140deg,var(--ac),#6b2fd6 55%,#0a0f2c);color:#fff;padding:24px 18px}
-#stv .big{font-size:46px;font-weight:800;line-height:1.1}#stv small{display:block;opacity:.7}
-#stv .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;border:0;background:none}
-#stv .g>div{border-radius:20px;padding:14px;background:color-mix(in srgb,var(--ac) 18%,transparent);white-space:pre-line}#stv .g b{display:block;font-size:17px}
-#stv .r{display:flex;gap:10px;align-items:center;margin-top:10px}#stv .r>i{font:800 22px/1 inherit;width:20px}#stv .r div{flex:1;min-width:0}
-#stv .r img{width:52px;height:52px;border-radius:12px;object-fit:cover}#stv u{display:block;height:5px;border-radius:9px;background:var(--ac);text-decoration:none}
-#stv .c{display:flex;align-items:flex-end;gap:2px;height:90px}#stv .c u{flex:1;min-height:3px;height:auto}
-#stv .x{display:flex;justify-content:space-between;font-size:11px;opacity:.7}#stv .a{background:none;border:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}`;
+#stv h2{margin:24px 4px 6px;font-size:19px}#stv .t{margin:10px 0;content-visibility:visible;overflow-wrap:anywhere}
+#stv .col{display:block;padding:16px}#stv .n{flex:1;min-width:0}#stv .n b{display:block}#stv .num{width:20px;text-align:center;font-weight:800;color:var(--ac)}
+#stv .hero{text-align:center;padding:26px 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 55%,transparent),transparent 80%)}
+#stv .hero img{width:150px;height:150px;border-radius:22px;box-shadow:0 16px 40px color-mix(in srgb,var(--ac) 55%,transparent)}
+#stv .big{font-size:44px;font-weight:800;margin-top:12px}
+#stv .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}#stv .g .t{margin:0;white-space:pre-line}#stv .g b{display:block;font-size:18px;margin-top:6px}
+#stv .c{display:flex;align-items:flex-end;gap:3px;height:96px;margin:12px 0 6px}#stv .c u{flex:1;min-height:4px;border-radius:9px;text-decoration:none;background:color-mix(in srgb,var(--ac) 40%,transparent)}#stv .c u.max{background:var(--ac)}
+#stv .x{display:flex;justify-content:space-between}#stv .a{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}`;
 document.head.append(css);
 $('list').insertAdjacentHTML('afterend','<div id="stv"></div><input type="file" id="stf" accept=".json" hidden>');
 const tabs=$('tabs'),al0=tabs.querySelector('[data-tab=tr]');
-al0.insertAdjacentHTML('afterend','<button data-tab="st"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Итоги</span></button>');
+al0.insertAdjacentHTML('afterend','<button data-tab="st"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Статистика</span></button>');
 let other=null,busy=false;
 async function paint(anim){if(busy)return;busy=true;try{
  const S=await compute(),V=Object.fromEntries(S.map(x=>[x[0],x[2]])),o=new Map(other?.stats.map(x=>[x[0],x[2]]));
- const cover=name=>{const t=tracks.find(t=>name===(t.artist||'Неизвестный')+' — '+t.title)||tracks.find(t=>name===al(t.album)?.name+' ('+(t.artist||'Неизвестный')+')');return t?.thumb?`<img src="${url(t.thumb)}" alt="">`:''};
- const ranks=(title,r,f)=>r.length?`<div><b>${title}</b>${r.slice(0,5).map(([k,v],i)=>`<div class="r"><i>${i+1}</i>${cover(k)}<div>${esc(k)}<small>${f(v)}</small><u style="width:${v/r[0][1]*100}%"></u></div></div>`).join('')}</div>`:'';
- const chart=(k,title,v,ax)=>on(k)?`<div><b>${title}</b><div class="c">${v.map(n=>`<u style="height:${n/Math.max(1,...v)*100}%" title="${dur(n)}"></u>`).join('')}</div><div class="x">${ax.map(a=>`<span>${a}</span>`).join('')}</div></div>`:'';
- const shown=['plays','time','uniq','top','fav','hours','week','artists'];
- let h=`<div class="hero"><small>Ваши итоги · прямо сейчас</small><div class="big">${esc(V.time)}</div>музыки · воспроизведений: ${V.plays}<small>песен / артистов / альбомов: ${V.uniq}</small></div>`;
- if(!raw.P.length)h+='<div>Включите музыку — итоги появятся здесь через несколько секунд.</div>';
- else{h+=ranks('Топ треков',rank(raw.P,key),v=>'раз: '+v)+ranks('Топ артистов',rank(raw.L,x=>x.a,x=>x.s),dur)+ranks('Топ альбомов',rank(raw.P,alb),v=>'раз: '+v)+ranks('Топ жанров',rank(raw.P,x=>x.g),v=>'раз: '+v);
-  h+=chart('hours','Когда вы слушаете',raw.h,['0:00','6:00','12:00','18:00','23:00'])+chart('week','Дни недели',raw.w,['Пн','Вт','Ср','Чт','Пт','Сб','Вс']);
-  for(const [name,items] of G){const c=S.filter(x=>x[0] in items&&!shown.includes(x[0]));if(c.length)h+=`<div class="g">${c.map(([,l,v])=>`<div><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>`}}
- if(other)h+=`<div><b>Сравнение с файлом от ${esc(other.date)}</b>${S.map(([k,l,v])=>`<p style="white-space:pre-line"><small>${l} — здесь</small>${esc(v)}<small>в файле</small>${esc(o.get(k)??'не собиралось')}</p>`).join('')}</div>`;
+ const track=name=>tracks.find(t=>name===(t.artist||'Неизвестный')+' — '+t.title)||tracks.find(t=>name===al(t.album)?.name+' ('+(t.artist||'Неизвестный')+')')||tracks.find(t=>name===t.artist);
+ const pic=name=>{const t=track(name);return t?.thumb?`<img src="${url(t.thumb)}" alt="">`:''};
+ const ranks=(title,r,f)=>r.length?`<h2>${title}</h2>${r.slice(0,5).map(([k,v],i)=>`<div class="t"><span class="num">${i+1}</span>${pic(k)}<div class="n"><b>${esc(k)}</b><small>${f(v)}</small></div></div>`).join('')}`:'';
+ const chart=(k,title,v,ax,peak)=>{if(!on(k))return'';const m=Math.max(1,...v);return `<div class="t col"><b>${title}</b><small>Пик: ${peak[v.indexOf(Math.max(...v))]}</small><div class="c">${v.map(n=>`<u class="${n===m?'max':''}" style="height:${n/m*100}%"></u>`).join('')}</div><small class="x">${ax.map(x=>`<span>${x}</span>`).join('')}</small></div>`};
+ const shown=['plays','time','uniq','top','fav','hours','week','artists'],tr=rank(raw.P,key),days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+ let h=`<div class="t col hero">${tr.length?pic(tr[0][0]):''}<div class="big">${esc(V.time)}</div><small>воспроизведений: ${V.plays}</small><small>песен / артистов / альбомов: ${V.uniq}</small></div>`;
+ if(!raw.P.length)h+='<div class="t col">Включите музыку, и статистика появится здесь через несколько секунд.</div>';
+ else{h+=ranks('Топ треков',tr,v=>'раз: '+v)+ranks('Топ артистов',rank(raw.L,x=>x.a,x=>x.s),dur)+ranks('Топ альбомов',rank(raw.P,alb),v=>'раз: '+v)+ranks('Топ жанров',rank(raw.P,x=>x.g),v=>'раз: '+v);
+  if(on('hours')||on('week'))h+='<h2>Когда вы слушаете</h2>';
+  h+=chart('hours','По часам',raw.h,[0,6,12,18,23],[...Array(24).keys()].map(i=>i+':00'))+chart('week','По дням недели',raw.w,days,days);
+  for(const [name,items] of G){const c=S.filter(x=>x[0] in items&&!shown.includes(x[0]));if(c.length)h+=`<h2>${name}</h2><div class="g">${c.map(([,l,v])=>`<div class="t col"><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>`}}
+ if(other)h+=`<h2>Сравнение с файлом от ${esc(other.date)}</h2>${S.map(([k,l,v])=>`<div class="t col" style="white-space:pre-line"><b>${l}</b><small>Здесь</small>${esc(v)}<small>В файле</small>${esc(o.get(k)??'не собиралось')}</div>`).join('')}`;
  h+=`<div class="a"><button data-do="copy">Копировать</button><button data-do="exp">Экспорт</button><button data-do="imp">${other?'Убрать сравнение':'Сравнить'}</button></div>`;
  $('stv').innerHTML=h;if(anim)$('stv').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0'}],350)
 }finally{busy=false}}
