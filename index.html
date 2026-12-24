@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Аналог</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" media="print" onload="this.media='all'"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<title>Аналог</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+
+
 <style>
 :root{color-scheme:dark;--fg:#eef4ff;--mut:#8fa3c7;--ac:#4d8dff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -540,13 +540,19 @@ let drawn=false,shownPos,shownSec;
  blobs.forEach((el,k)=>{const p=phase*(1+k*.27)+k*1.7,x=[15,90,30,75][k]+Math.sin(p)*24,y=[8,35,95,70][k]+Math.cos(p*.8)*16,m=still.matches?0:beat;el.style.transform=`translate3d(${x}vw,${y}vh,0) scale(${3*(.72+m*.38+Math.sin(p*1.7)*.08)})`;el.style.opacity=Math.min(1,.5+.3*Math.sin(p*1.9+k)+vol*.3)});
  requestAnimationFrame(frame)})();
 $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
-const loaded=()=>Promise.all([...document.querySelectorAll('#head:not([hidden]) img,#list img')].slice(0,40).map(i=>i.decode().catch(()=>{})));
+// Шрифт и библиотеки скачиваются один раз и дальше берутся из кеша устройства
+async function cached(url){let c;try{c=await caches.open('analog-libs');const hit=await c.match(url);if(hit)return hit}catch{}const r=await fetch(url);if(!r.ok)throw Error(url);try{await c.put(url,r.clone())}catch{}return r}
+const addScript=src=>new Promise(ok=>{const e=document.createElement('script');e.src=src;e.onload=e.onerror=ok;document.head.append(e)});
+const lib=async u=>{try{await addScript(URL.createObjectURL(await(await cached(u)).blob()))}catch{await addScript(u)}};
+async function font(){try{let css=await(await cached('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap')).text();await Promise.all([...new Set(css.match(/https:[^)]+/g))].map(async u=>{css=css.replaceAll(u,URL.createObjectURL(await(await cached(u)).blob()))}));const e=document.createElement('style');e.textContent=css;document.head.append(e);await Promise.all([400,600,800].map(w=>document.fonts.load(w+' 16px Nunito','Аa')))}catch(x){console.warn(x)}}
+const assets=Promise.all([font(),lib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'),lib('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js')]);
+const loaded=()=>Promise.all([...document.querySelectorAll('#head:not([hidden]) img,#list img')].map(i=>i.decode().catch(()=>{})));
 function reveal(){const c=document.documentElement.classList;if(c.contains('ready'))return;c.add('ready');}
-setTimeout(reveal,2000);
+setTimeout(reveal,8000);
 (async()=>{try{loadColor(localStorage.accent||'#4d8dff')}catch{}
  const o=indexedDB.open('analog',1);o.onupgradeneeded=()=>['tracks','albums'].forEach(n=>o.result.createObjectStore(n,{keyPath:'id'}));db=await req(o);
  tracks=await req(store('tracks').getAll());albums=await req(store('albums').getAll());render();
- await Promise.race([Promise.all([document.fonts.ready,loaded()]),new Promise(r=>setTimeout(r,1200))]);reveal();
+ await assets;await loaded();reveal();
  // Если новая версия не дойдёт до этой строки, плагин вернёт предыдущую
  window.Capacitor?.Plugins?.CapacitorUpdater?.notifyAppReady().catch(console.error);checkUpdate();
  navigator.storage?.persist?.();
