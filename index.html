@@ -272,6 +272,8 @@ html[data-skin=win98] input[type=range]::-webkit-slider-thumb{border-radius:0}
 #peek{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(8px + env(safe-area-inset-bottom));width:112px;min-width:0;height:28px;padding:0;opacity:.65;touch-action:none;animation:appear .35s cubic-bezier(.2,.8,.2,1)}
 #peek i{width:40px;height:4px;border-radius:9px;background:currentColor;pointer-events:none}#bar:not(.away)~#peek,#bar[hidden]~#peek{display:none}
 #bar.away:not(.full){translate:0 calc(100% + 24px + env(safe-area-inset-bottom));visibility:hidden;transition:translate .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+#more{display:none}#more svg{stroke-width:3}#bar.full:not(.lyr) #more{display:inline-grid;position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top))}
+@media (min-width:900px) and (min-height:560px) and (orientation:landscape) and (hover:hover){#bar.full:not(.lyr) #lyx:not([hidden]){right:72px}}
 body.baraway{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 html.csync #bg#bg{display:block!important;filter:none;background:linear-gradient(color-mix(in srgb,var(--ac) 48%,#000),color-mix(in srgb,var(--ac2) 22%,#000))!important}
 html.csync[data-skin=sp]:root #bg#bg{filter:none;background:linear-gradient(color-mix(in srgb,var(--ac) 42%,#000),color-mix(in srgb,var(--ac2) 14%,#000) 55%,#000 92%)!important}
@@ -287,9 +289,9 @@ html[data-skin=win98] input[type=range]:not(#a#b)::-webkit-slider-runnable-track
 </style>
 <div id="upd" class="tip" role="status" hidden><span></span><button id="updGo">Обновить</button><button id="updNo">Позже</button></div>
 <div id="prog" role="status" hidden><span></span><div><i></i></div></div><p id="msg" role="status"></p><div id="list"></div><input id="file" type="file" multiple hidden accept="audio/*,.lrc,.txt,.flac,.opus,.ogg,.m4a,.aac,.wav,.mp3,.aif,.aiff,.zip">
-<div id="bar" hidden><button id="down" aria-label="Свернуть"></button><div class="row"><img id="art" alt="" decoding="async" src="data:,"><div id="now">Ничего не играет</div><button id="words" aria-label="Текст песни" ></button></div><div id="times"><span>0:00</span><span>0:00</span></div><input type="range" id="seek" value="0" max="1000" aria-label="Перемотка">
+<div id="bar" hidden><button id="down" aria-label="Свернуть"></button><button id="more" aria-label="Ещё"><svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button><div class="row"><img id="art" alt="" decoding="async" src="data:,"><div id="now">Ничего не играет</div><button id="words" aria-label="Текст песни" ></button></div><div id="times"><span>0:00</span><span>0:00</span></div><input type="range" id="seek" value="0" max="1000" aria-label="Перемотка">
 <div class="row ctl"><button id="shuf" aria-label="Вперемешку" ></button><button id="prev" aria-label="Назад" ></button><button id="play" aria-label="Пуск или пауза" ></button><button id="next" aria-label="Дальше" ></button><button id="rep" aria-label="Повтор" ></button></div><div class="row" id="volrow"><span id="volicon"></span><input type="range" id="volume" min="0" max="100" aria-label="Громкость"></div><button id="lyx" aria-label="Раскрыть весь текст" hidden></button><div id="ly" aria-label="Текст песни"></div></div><button id="peek" aria-label="Вернуть панель плеера: свайп вверх"><i></i></button>
-<dialog id="set"><span tabindex="-1" autofocus></span><p>Пресет интерфейса</p><div class="row" id="skins"><button data-skin="">Обычный</button><button data-skin="win98">Windows 98</button><button data-skin="sc">SoundCloud</button><button data-skin="sp">Spotify</button></div><div class="row" id="scTone"><button data-tone="light">Светлая</button><button data-tone="dark">Тёмная</button></div><p id="colorCap">Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><label><input type="checkbox" id="blur"> Размытие панелей</label><label><input type="checkbox" id="refract"> Преломление стекла</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+<dialog id="set"><span tabindex="-1" autofocus></span><p>Пресет интерфейса</p><div class="row" id="skins"><button data-skin="">Обычный</button><button data-skin="win98">Windows 98</button><button data-skin="sc">SoundCloud</button><button data-skin="sp">Spotify</button></div><div class="row" id="scTone"><button data-tone="light">Светлая</button><button data-tone="dark">Тёмная</button></div><p id="colorCap">Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><label><input type="checkbox" id="blur"> Размытие панелей</label><label><input type="checkbox" id="refract"> Преломление стекла</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="menu"><span tabindex="-1" autofocus></span><p>Таймер сна: <b id="sleepVal"></b></p><input type="range" id="sleepMin" min="1" max="180" value="30" aria-label="Минут до остановки"><button class="opt" id="sleepGo"></button><button class="opt" id="afterBtn" aria-pressed="false">Остановить после текущего трека</button><button class="opt" id="menuClose">Закрыть</button></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
 <script>
 const P={"gear": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", "add": "M12 5v14M5 12h14", "album": "M3 7h7l2 2h9v10H3zM12 12v5M9.500 14.500h5", "edit": "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", "dl": "M12 4v11M7 11l5 5 5-5M5 20h14", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "shuf": "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3", "prev": "M6 5v14M19 5L9 12l10 7z", "next": "M18 5v14M5 5l10 7-10 7z", "play": "M7 4l13 8-13 8z", "pause": "M8 5v14M16 5v14", "rep": "M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3", "words": "M4 6h16M4 12h16M4 18h9", "ok": "M5 13l4 4L19 7", "no": "M6 6l12 12M18 6L6 18", "rm": "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13", "down": "M5 9l7 7 7-7", "back": "M15 5l-7 7 7 7", "vol": "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "file": "M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"},ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 const $=id=>document.getElementById(id),au=new Audio();
@@ -691,8 +693,22 @@ $('edAl').onclick=()=>editAlbum(al(view));
 for(const [id,n] of Object.entries({add:'add',edAl:'edit',pickTr:'add',pickNo:'no',pickOk:'ok',back:'back',aplay:'play',ashuf:'shuf',zip:'zip',down:'down',words:'words',shuf:'shuf',prev:'prev',play:'play',next:'next',rep:'rep',close:'no',gear:'gear',setOk:'ok'}))$(id).innerHTML=ic(n);
 au.onplay=()=>$('play').innerHTML=ic('pause');au.onpause=()=>$('play').innerHTML=ic('play');
 $('play').onclick=()=>!cur?play(list()[0]):au.paused?au.play():au.pause();$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
-$('shuf').onclick=e=>{shuf=!shuf;e.target.classList.toggle('on',shuf)};$('rep').onclick=e=>{au.loop=!au.loop;e.target.classList.toggle('on',au.loop)};
-au.onended=()=>step(1);
+$('shuf').onclick=e=>{shuf=!shuf;e.target.classList.toggle('on',shuf)};$('rep').onclick=e=>{e.target.classList.toggle('on');applyLoop()};
+// «Остановить после текущего трека» и таймер сна. События trackstop и sleepstop нужны статистике
+let after=false,sleepAt=0,sleepId=0;
+const applyLoop=()=>au.loop=$('rep').classList.contains('on')&&!after;
+const setAfter=on=>{after=on;applyLoop();$('afterBtn').classList.toggle('on',on);$('afterBtn').setAttribute('aria-pressed',on)};
+au.onended=()=>{if(!after)return step(1);setAfter(false);au.dispatchEvent(new Event('trackstop'))};
+const sleepShow=()=>{const left=Math.max(0,Math.ceil((sleepAt-Date.now())/1000));$('sleepGo').textContent=sleepAt?`Выключить таймер (осталось ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')})`:'Включить таймер';$('sleepGo').classList.toggle('on',!!sleepAt)};
+const sleepCheck=()=>{if(!sleepAt||Date.now()<sleepAt)return;sleepSet(0);if(!au.paused){au.dispatchEvent(new Event('sleepstop'));au.pause()}};
+const sleepSet=min=>{clearTimeout(sleepId);sleepAt=min?Date.now()+min*60000:0;if(min)sleepId=setTimeout(sleepCheck,min*60000);sleepShow()};
+au.addEventListener('timeupdate',sleepCheck);document.addEventListener('visibilitychange',sleepCheck);
+const sleepLabel=()=>{const el=$('sleepMin'),m=+el.value;$('sleepVal').textContent=(m>=60?Math.floor(m/60)+' ч ':'')+(m%60?m%60+' мин':'');el.style.setProperty('--p',(m-1)/179*100+'%')};
+try{$('sleepMin').value=localStorage.sleepMin||30}catch{}sleepLabel();
+$('sleepMin').oninput=e=>{sleepLabel();try{localStorage.sleepMin=e.target.value}catch{}if(sleepAt)sleepSet(+e.target.value)};
+$('sleepGo').onclick=()=>sleepSet(sleepAt?0:+$('sleepMin').value);
+$('afterBtn').onclick=()=>setAfter(!after);$('menuClose').onclick=()=>$('menu').close();
+let sleepTick=0;$('more').onclick=()=>{sleepShow();$('menu').showModal();clearInterval(sleepTick);sleepTick=setInterval(()=>{sleepCheck();sleepShow()},500)};$('menu').onclose=()=>clearInterval(sleepTick);
 const MS=window.Capacitor?.isNativePlatform()&&window.Capacitor.Plugins.MediaSession;
 if(MS){const state=p=>MS.setPlaybackState({playbackState:p}).catch(console.error);
  au.addEventListener('play',async()=>{const t=cur,c=t.cover||al(t.album)?.cover;await calm();if(cur!==t)return;if(!au.paused)state('playing');
@@ -795,6 +811,11 @@ au.addEventListener('timeupdate',()=>{if(!cur||au.paused)return;const c=au.curre
  const dt=c-pos;pos=c;if(dt>0&&dt<2&&!au.seeking){e.s+=dt;e.d=au.duration||e.d}
  if(Date.now()-saved>5000){saved=Date.now();save(e)}});
 au.addEventListener('pause',()=>save(e));document.addEventListener('visibilitychange',()=>save(e));
+// Остановка таймером сна — не пропуск; если тот же трек продолжили, пометка снимается
+au.addEventListener('sleepstop',()=>{if(e){e.sl=1;save(e)}});
+au.addEventListener('play',()=>{if(e&&au.src===src)delete e.sl});
+// После остановки в конце трека новый запуск считается новым прослушиванием
+au.addEventListener('trackstop',()=>{save(e);src=''});
 const DAY=864e5,day=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY};
 const dur=s=>s<60?Math.round(s)+' с':s<3600?Math.round(s/60)+' мин':(s/3600).toFixed(1)+' ч';
 const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
@@ -804,7 +825,7 @@ function rank(list,f,w=()=>1){const m=new Map();for(const x of list){const k=f(x
 const top=(r,f=v=>v,n=5)=>r.slice(0,n).map(([k,v],i)=>`${i+1}. ${k}: ${f(v)}`).join('\n')||'—';
 async function compute(){await save(e);const L=await req((await ev()).getAll()),now=Date.now(),P=L.filter(x=>x.s>=3),R={};
  const total=L.reduce((s,x)=>s+x.s,0),part=x=>x.d?Math.min(1,x.s/x.d):0;
- const done=L.filter(x=>x.d&&!(x===L.at(-1)&&!au.paused)),skips=done.filter(x=>part(x)<.5);
+ const done=L.filter(x=>x.d&&!(x.sl&&x.s/x.d<.9)&&!(x===L.at(-1)&&!au.paused)),skips=done.filter(x=>part(x)<.5);
  const uq=f=>new Set(P.map(f).filter(Boolean)).size;
  const H=Array(24).fill(0),W=Array(7).fill(0);for(const x of L){const d=new Date(x.t);H[d.getHours()]+=x.s;W[(d.getDay()+6)%7]+=x.s}raw={L,P,h:H,w:W};
  R.plays=P.length;R.time=dur(total);R.uniq=[uq(key),uq(x=>x.a),uq(alb)].join(' / ');
@@ -917,7 +938,7 @@ const out=$('out'),outCap=out.previousElementSibling;
 sound.innerHTML='<label>Громкость<input type="range" id="vol2" min="0" max="100"></label>';sound.append(outCap,out);
 look.append(...[...set.children].filter(c=>!c.hasAttribute('autofocus')&&!c.contains($('setOk'))));
 look.insertAdjacentHTML('beforeend','<label id="gradRow"><input type="checkbox" id="grad"> Градиент стеклянных панелей</label>');
-const nav=document.createElement('div');nav.className='row nav';nav.innerHTML='<button>Оформление</button><button>Конфиденциальность</button><button>Звук</button>';
+const nav=document.createElement('div');nav.className='row nav';nav.innerHTML='<button>Оформление</button><button>Статистика</button><button>Звук</button>';
 $('setv').append(nav,look,priv,sound);
 const panels=[look,priv,sound],open2=i=>{panels.forEach((p,n)=>p.hidden=n!==i);if(!win98())panels[i].animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0'}],300);[...nav.children].forEach((b,n)=>{b.classList.toggle('on',n===i);b.style.background=n===i?'var(--ac)':''})};
 nav.onclick=x=>{const i=[...nav.children].indexOf(x.target.closest('button'));if(i>=0)open2(i)};
