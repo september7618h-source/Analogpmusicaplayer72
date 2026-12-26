@@ -29,6 +29,8 @@ public class PlayerWidget extends AppWidgetProvider {
         }
         PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         for (int id : new int[]{R.id.w_art, R.id.w_text, R.id.w_empty}) v.setOnClickPendingIntent(id, open);
+        v.setOnClickPendingIntent(R.id.w_shuf, send(c, "shuf"));
+        v.setOnClickPendingIntent(R.id.w_rep, send(c, "rep"));
         v.setOnClickPendingIntent(R.id.w_prev, send(c, "prev"));
         v.setOnClickPendingIntent(R.id.w_play, send(c, "play"));
         v.setOnClickPendingIntent(R.id.w_next, send(c, "next"));
