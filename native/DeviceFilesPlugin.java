@@ -116,6 +116,20 @@ public class DeviceFilesPlugin extends Plugin {
         }
     }
 
+    // Название устройства, на которое сейчас идёт звук
+    @PluginMethod
+    public void current(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            android.media.MediaRouter router = (android.media.MediaRouter)
+                    getContext().getSystemService(android.content.Context.MEDIA_ROUTER_SERVICE);
+            CharSequence name = router.getSelectedRoute(android.media.MediaRouter.ROUTE_TYPE_LIVE_AUDIO)
+                    .getName(getContext());
+            JSObject out = new JSObject();
+            out.put("name", name == null ? "" : name.toString());
+            call.resolve(out);
+        });
+    }
+
     @PluginMethod
     public void output(PluginCall call) {
         getActivity().runOnUiThread(() -> {
