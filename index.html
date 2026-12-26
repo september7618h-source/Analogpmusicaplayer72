@@ -1277,6 +1277,10 @@ function paintCovers(){root.classList.toggle('covfx',coverStyle!=='plain');let c
   css=`${at(sel)}{box-sizing:border-box!important;aspect-ratio:1;object-fit:cover;object-position:-99999px 0!important;padding:${vinyl?'0':'calc(var(--w,0px)*.212) calc(var(--w,0px)*.035)'}!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:${bg}!important}`;
   if(coverAnim)css+=`html.covplay:root:root body :is(#art,#list .t.cur img):not(#_#__):not(#z){background-image:${layers(true)}!important}`}
  if(styleEl.textContent!==css)styleEl.textContent=css}
+// слои обложки для виджета: [рисунок (пусто = сама обложка), x, y, ширина, высота] в процентах
+window.widgetCover=()=>{const f=[0,0,100,100],u=k=>art(k).slice(5,-2).replace('%3Csvg%20','%3Csvg%20width%3D%22400%22%20height%3D%22400%22%20');
+ const layers=coverStyle==='tape'?[['',3.5,21.2,93,57.6],[u('tape'),...f]]:coverStyle!=='vinyl'?[['',...f]]:isDisc()?[[u('disc'),...f],['',2,17.3,65.2,65.4],[u('notch'),...f]]:[[u('vinyl'),...f],['',0,17,66,66]];
+ return{style:coverStyle,layers}};
 const setArt=i=>{const src=i.getAttribute('src');if(src&&src!=='data:,')i.style.setProperty('--pic',`url("${src}")`);else i.style.removeProperty('--pic')};
 const sizes=new ResizeObserver(es=>{for(const {target:i} of es)if(i.offsetWidth)i.style.setProperty('--w',i.offsetWidth+'px')}),seen=new WeakSet();
 const watch=()=>document.querySelectorAll(sel).forEach(i=>{if(!seen.has(i)){seen.add(i);sizes.observe(i,{box:'border-box'});setArt(i);new MutationObserver(()=>setArt(i)).observe(i,{attributes:true,attributeFilter:['src']})}});
@@ -1468,43 +1472,57 @@ navigator.mediaDevices?.addEventListener?.('devicechange',show);
 document.addEventListener('visibilitychange',check);addEventListener('focus',check);
 setInterval(check,2000);show()})();
 </script>
-<script>// Виджет на домашнем экране: мини-панель рисуется картинкой в стиле выбранного пресета
+<script>// Виджет на домашнем экране: большая панель плеера картинкой в стиле выбранного пресета
 {const W=window.Capacitor?.isNativePlatform()&&window.Capacitor.Plugins.PlayerWidget;
-if(W){const k=document.createElement('canvas');k.width=900;k.height=210;const g=k.getContext('2d');let busy=false,again=false,last=0;
-const box=(x,y,w,h,r,fill)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill()};
+if(W){const k=document.createElement('canvas');k.width=810;k.height=450;const g=k.getContext('2d');g.scale(.75,.75);let busy=false,again=false,last=0;
+const path=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)},box=(x,y,w,h,r,f)=>{path(x,y,w,h,r);g.fillStyle=f;g.fill()},edge=(x,y,w,h,r,c,l=3)=>{path(x,y,w,h,r);g.strokeStyle=c;g.lineWidth=l;g.stroke()};
 const lin=(y0,y1,...c)=>{const f=g.createLinearGradient(0,y0,0,y1);c.forEach((v,i)=>f.addColorStop(i/(c.length-1),v));return f};
-const bevel=(x,y,w,h)=>{box(x,y,w,h,0,'#000');box(x,y,w-4,h-4,0,'#fff');box(x+4,y+4,w-8,h-8,0,'#808080');box(x+4,y+4,w-12,h-12,0,'#c0c0c0')};
+const bevel=(x,y,w,h,down)=>{box(x,y,w,h,0,down?'#fff':'#000');box(x,y,w-4,h-4,0,down?'#000':'#fff');box(x+4,y+4,w-8,h-8,0,down?'#fff':'#808080');box(x+4,y+4,w-12,h-12,0,'#c0c0c0')};
 const cut=(s,w)=>{if(g.measureText(s).width<=w)return s;while(s&&g.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'};
-const icon=(d,x,color)=>{g.save();g.translate(x-30,75);g.scale(2.5,2.5);g.fillStyle=color;g.fill(new Path2D(d));g.restore()};
-async function paint(){const h=document.documentElement,skin=h.dataset.skin??'',ac=getComputedStyle(h).getPropertyValue('--ac').trim()||'#16285a',dark=h.dataset.tone==='dark';
- let fg='#fff',mut='#c4c4c4',r=44,done='#fff',rest='#ffffff44',font='sans-serif';g.clearRect(0,0,900,210);
- if(skin==='win98'){fg=done='#000';mut='#333';rest='#808080';r=0;font='W98,Tahoma,sans-serif';bevel(0,0,900,210)}
- else if(skin==='aero'){r=22;box(0,0,900,210,r,lin(0,210,'#8fd0ff','#2a66b8','#0b4f9e','#2a7fd0'));box(5,5,890,90,18,lin(5,95,'#ffffffaa','#ffffff18'));mut='#e3f4ff';done='#8fe63c'}
- else if(skin==='sc'){r=8;box(0,0,900,210,r,dark?'#181818':'#fff');fg=dark?'#eee':'#222';mut='#888';done='#f50';rest='#9996'}
- else if(skin==='spot'){r=18;box(0,0,900,210,r,'#1f1f1f');mut='#b3b3b3'}
- else{box(0,0,900,210,r,'#121a2c');g.globalAlpha=skin==='sp'?.6:.35;box(0,0,900,210,r,ac);g.globalAlpha=1;box(0,0,900,210,r,lin(0,210,'#ffffff30','#ffffff06'));g.strokeStyle='#ffffff30';g.lineWidth=3;g.stroke()}
- const t=cur,c=t&&(t.cover||al(t.album)?.cover),cr=skin==='win98'?0:18;
- box(22,22,150,150,cr,ac);
- if(c){const b=await createImageBitmap(c).catch(()=>null);if(b){const s=Math.min(b.width,b.height);g.save();g.beginPath();g.roundRect(22,22,150,150,cr);g.clip();g.drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,22,22,150,150);g.restore();b.close()}}
- g.fillStyle=fg;g.font=`700 40px ${font}`;g.fillText(cut(t?t.title:'Ничего не играет',350),196,82);
- g.fillStyle=mut;g.font=`32px ${font}`;g.fillText(cut(t?.artist||'',350),196,134);
- const p=au.currentTime/au.duration||0;box(22,185,856,8,skin==='win98'?0:4,rest);box(22,185,856*p,8,skin==='win98'?0:4,done);
- if(skin==='win98')for(const x of [570,683,796])bevel(x,45,94,110);
- let play=fg;
- if(skin==='spot'){box(682,52,96,96,48,'#fff');play='#000'}
- if(skin==='sc'){box(682,52,96,96,48,'#f50');play='#fff'}
- if(skin==='aero'){box(678,48,104,104,52,lin(48,152,'#d8ffb0','#6fca2c','#3f9a12'))}
- icon('M5 5h3v14H5zM19 5v14L9 12z',617,fg);
- icon(au.paused?'M7 4l13 8-13 8z':'M6 5h4v14H6zM14 5h4v14h-4z',730,play);
- icon('M16 5h3v14h-3zM5 5l10 7-10 7z',843,fg);
+const load=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+const icons={shuf:'M3 7h3c5 0 7 10 12 10h3M3 17h3c5 0 7-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3',rep:'M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3',prev:'M6 5v14M19 5L9 12l10 7z',next:'M18 5v14M5 5l10 7-10 7z',play:'M8 5l11 7-11 7z',pause:'M9 5v14M15 5v14',list:'M5 7h14M5 12h14M5 17h9'};
+const icon=(n,x,y,c)=>{g.save();g.translate(x-30,y-30);g.scale(2.5,2.5);g.strokeStyle=c;g.lineWidth=2;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(icons[n]));g.restore()};
+async function cover(t,x,y,s,ac,r){
+ const blob=t&&(t.cover||al(t.album)?.cover),art=blob&&await createImageBitmap(blob).catch(()=>null),{style,layers}=window.widgetCover();
+ for(const [src,px,py,pw,ph] of layers){const X=x+px*s/100,Y=y+py*s/100,w=pw*s/100,h=ph*s/100;
+  if(src){const i=await load(src);if(i)g.drawImage(i,X,Y,w,h);continue}
+  g.save();path(X,Y,w,h,style==='plain'?r:0);g.clip();g.fillStyle=ac;g.fillRect(X,Y,w,h);
+  if(art){const c=Math.max(w/art.width,h/art.height);g.drawImage(art,X+(w-art.width*c)/2,Y+(h-art.height*c)/2,art.width*c,art.height*c)}g.restore()}
+ art?.close()}
+async function paint(){const h=document.documentElement,skin=h.dataset.skin??'',ac=getComputedStyle(h).getPropertyValue('--ac').trim()||'#16285a',dark=h.dataset.tone==='dark',w98=skin==='win98';
+ let fg='#fff',mut='#aeb4bd',R=70,done='#fff',rest='#ffffff40',font='Nunito,sans-serif';g.clearRect(0,0,1080,600);
+ if(w98){fg=done='#000';mut='#333';rest='#808080';R=0;font='W98,Tahoma,sans-serif';bevel(0,0,1080,600)}
+ else if(skin==='aero'){R=30;box(0,0,1080,600,R,lin(0,600,'#8fd0ff','#2a66b8','#0b4f9e','#2a7fd0'));box(8,8,1064,200,24,lin(8,208,'#ffffff99','#ffffff0c'));mut='#e3f4ff';done='#8fe63c'}
+ else if(skin==='sc'){R=14;box(0,0,1080,600,R,dark?'#181818':'#fff');edge(1,1,1078,598,R,dark?'#333':'#e5e5e5',2);fg=dark?'#eee':'#222';mut='#888';done='#f50';rest='#9996'}
+ else if(skin==='spot'){R=28;box(0,0,1080,600,R,'#1f1f1f');mut='#b3b3b3'}
+ else{box(0,0,1080,600,R,'#26282bee');g.globalAlpha=skin==='sp'?.45:.1;box(0,0,1080,600,R,ac);g.globalAlpha=1;box(0,0,1080,600,R,lin(0,600,'#ffffff1c','#ffffff05'));edge(2,2,1076,596,R-2,'#ffffff55')}
+ const button=(n,x,y,s,on)=>{const X=x-s/2,Y=y-s/2;let c=fg;
+  if(w98)bevel(X,Y,s,s,on);
+  else if(skin==='spot'){if(n==='play'||n==='pause'){box(X,Y,s,s,s/2,'#fff');c='#000'}else if(on)c='#1ed760'}
+  else if(skin==='sc'){const main=n==='play'||n==='pause';box(X,Y,s,s,8,main?'#f50':dark?'#222':'#f2f2f2');c=main?'#fff':on?'#f50':fg}
+  else if(skin==='aero'){box(X,Y,s,s,s/2,on?lin(Y,Y+s,'#d8ffb0','#6fca2c','#3f9a12'):lin(Y,Y+s,'#cfeaff','#3d8fe0','#1b5fb0'));edge(X,Y,s,s,s/2,'#ffffffaa',2)}
+  else{box(X,Y,s,s,s/2,on?'#ffffff40':lin(Y,Y+s,'#ffffff1a','#00000040'));edge(X,Y,s,s,s/2,'#ffffff50')}
+  icon(n,x,y,c)};
+ const t=cur;await cover(t,55,37,170,ac,w98?0:18);
+ g.textAlign='left';g.fillStyle=fg;g.font=`800 50px ${font}`;g.fillText(cut(t?t.title:'Ничего не играет',620),250,112);
+ g.fillStyle=mut;g.font=`40px ${font}`;g.fillText(cut(t?.artist||'',620),250,167);
+ button('list',965,122,120);
+ const p=au.currentTime/au.duration||0;
+ if(h.classList.contains('wave')&&['','sp','sc'].includes(skin)){const v=t?.wave?.length?t.wave:Array(80).fill(8),step=970/v.length;
+  v.forEach((a,i)=>{const H=Math.max(8,Math.min(100,a)*1.05);box(55+i*step,282-H/2,step*.62,H,3,i/v.length<p?done:rest)})}
+ else{const r=w98?0:7;box(55,275,970,14,r,rest);box(55,275,970*p,14,r,done);if(w98)bevel(55+950*p,252,22,60);else box(55+970*p-20,262,40,40,20,fg)}
+ g.fillStyle=mut;g.font=`30px ${font}`;g.fillText(clock(au.currentTime),55,368);g.textAlign='right';g.fillText(clock(au.duration),1025,368);
+ button('shuf',117,482,122,shuf);button('prev',319,482,122);button(au.paused?'play':'pause',540,482,160);button('next',761,482,122);button('rep',963,482,122,$('rep').classList.contains('on'));
  await W.update({png:k.toDataURL('image/png').split(',')[1]})}
 const refresh=async()=>{if(busy){again=true;return}busy=true;do{again=false;await paint().catch(console.error)}while(again);busy=false};
 for(const e of ['play','pause','loadedmetadata','seeked','emptied'])au.addEventListener(e,refresh);
-au.addEventListener('timeupdate',()=>{if(Date.now()-last>5000){last=Date.now();refresh()}});
-new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-tone','style']});
-W.addListener('control',({action})=>{if(!cur)return;if(action==='next')step(1);else if(action==='prev')step(-1);else au.paused?au.play():au.pause()});
-document.getElementById('skins').insertAdjacentHTML('afterend','<button type="button" class="opt" id="pinWidget">Добавить виджет на экран</button>');
-document.getElementById('pinWidget').onclick=()=>W.pin().catch(()=>say('Добавьте виджет вручную: долгое нажатие на экране → Виджеты'));
+au.addEventListener('timeupdate',()=>{if(Date.now()-last>3000){last=Date.now();refresh()}});
+new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-tone','style','class']});
+for(const id of ['shuf','rep'])new MutationObserver(refresh).observe($(id),{attributes:true,attributeFilter:['class']});
+document.getElementById('look')?.addEventListener('click',()=>setTimeout(refresh,500));
+W.addListener('control',({action})=>{if(action==='shuf'||action==='rep')$(action).click();else if(!cur)return;else if(action==='next')step(1);else if(action==='prev')step(-1);else au.paused?au.play():au.pause();refresh()});
+$('skins').insertAdjacentHTML('afterend','<button type="button" class="opt" id="pinWidget">Добавить виджет на экран</button>');
+$('pinWidget').onclick=()=>W.pin().catch(()=>say('Добавьте виджет вручную: долгое нажатие на экране → Виджеты'));
 setTimeout(refresh,1500)}}
 </script>
 </body></html>
