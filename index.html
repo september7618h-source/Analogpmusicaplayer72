@@ -78,7 +78,7 @@ dialog{background-color:var(--surf,color-mix(in srgb,var(--ac) 16%,#000))}#bar:n
 .t.sel{background:color-mix(in srgb,var(--ac) 45%,transparent)}.mark{display:grid;place-items:center;flex:none;width:26px;height:26px;margin-right:8px;border-radius:50%;border:2px solid var(--mut)}.sel .mark{background:var(--ac);border-color:var(--ac)}.mark svg{width:16px;height:16px}
 .t,#bar:not(.full),#msg,#prog,#list>p,#pickbar{-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
 #bar:not(.full),#pickbar{background:color-mix(in srgb,var(--surf,#0b1020) 55%,transparent)}
-body.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}body.noblur #bar:not(.full),body.noblur #pickbar{background:var(--surf,#0b1020)}
+body.noblur:not(.refract) *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}body.noblur #bar:not(.full),body.noblur #pickbar{background:var(--surf,#0b1020)}
 
 /* Вкладки с иконками и скользящей подсветкой */
 #tabs{position:relative}#tabs [data-tab]{position:relative;z-index:1;width:78px;height:56px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:20px;font-size:11px;line-height:1.2;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -238,19 +238,38 @@ html[data-skin=win98] input[type=range]::-webkit-slider-thumb{border-radius:0}
 @keyframes soft{from{opacity:0;translate:0 12px}}
 .t,button.alb,.chip,#tabs [data-tab]{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){#setv>*{animation:none!important}}
-</style></head><body>
+</style>
+<style id="sc-look">
+html[data-skin=sc] #list .t :is(img,.i,i){border-radius:0!important}
+html[data-skin=sc] body #bar#bar.full #art{border-radius:0!important;box-shadow:none!important}
+html[data-skin=sc] body #bar#bar.full #now .m>span{background:#000;color:#fff;padding:1px 8px}
+html[data-skin=sc] body #bar#bar.full #now small .m>span{color:#ccc}
+html[data-skin=sc] body #bar#bar.full button:not(#play){background-color:transparent!important;border-color:transparent!important}
+html[data-skin=sc] body #bar#bar.full #play{background-color:#f50!important;border-color:#f50!important;color:#fff!important;border-radius:50%!important}
+html[data-skin=sc] body #bar#bar #times span{background:#000;color:#fff;padding:1px 6px;font-size:11px}
+html[data-skin=sc] body #bar#bar #times span:first-child{color:#f50}
+/* волна SoundCloud: оранжевое сыграно, снизу отражение */
+html.wave[data-skin=sc] body #bar#bar input#seek#seek#seek[type=range]{height:56px!important;background:linear-gradient(#0000 68%,#fff9 68%),linear-gradient(90deg,#f50 var(--p,0%),#999 var(--p,0%))!important}
+html.wave[data-skin=sc] body #bar#bar input#seek#seek#seek[type=range]::-webkit-slider-runnable-track,html.wave[data-skin=sc] body #bar#bar input#seek#seek#seek[type=range]::-webkit-slider-thumb{height:56px}
+html.wave[data-skin=sc][data-tone=dark] body #bar#bar input#seek#seek#seek[type=range]{background:linear-gradient(#0000 68%,#0009 68%),linear-gradient(90deg,#f50 var(--p,0%),#ddd var(--p,0%))!important}
+
+/* Только производительность, внешний вид не меняется: при прокрутке блики на паузе */
+html.scrolling :is(.t,button.alb,#bar:not(.full)),html.scrolling .t::before{animation-play-state:paused!important}
+</style>
+<style>html body #barKind#barKind b,html body #tabPos#tabPos b{font-weight:700}html body #barKind#barKind em,html body #tabPos#tabPos em{font-style:normal;font-weight:400;color:color-mix(in srgb,var(--ac),var(--fg) 55%)!important}</style>
+</head><body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="row"><h1>Аналог</h1><button id="gear" aria-label="Настройки"></button></div>
 <div class="row" id="tabs"><button data-tab="al"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Альбомы</span></button><button data-tab="tr"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Треки</span></button><span style="flex:1"></span><button id="add" aria-label="Добавить музыку"></button></div>
 <input type="search" id="q" placeholder="Поиск по трекам и альбомам" aria-label="Поиск"><div class="row" id="pickbar" hidden><button id="pickNo" aria-label="Отмена"></button><b></b><button id="pickOk" aria-label="Готово"></button></div>
 <div id="head" hidden><button id="back" aria-label="К альбомам"></button><img id="hcover" alt=""><h2></h2><small></small><div class="row"><button id="edAl" aria-label="Изменить альбом"></button><button id="pickTr" aria-label="Выбрать треки"></button><button id="zip" aria-label="Загрузить альбом из ZIP"></button><span style="flex:1"></span><button id="ashuf" aria-label="Слушать вперемешку"></button><button id="aplay" aria-label="Слушать альбом"></button></div></div>
 <style>/* Прогрессбар «волна»: только «Обычный» и Spotify */
-html.wave:is(:not([data-skin]),[data-skin=sp]) body #bar#bar input#seek#seek[type=range]{display:block;height:40px!important;margin:8px 0 2px;border-radius:0!important;background:linear-gradient(90deg,var(--fg) var(--p,0%),color-mix(in srgb,var(--fg) 28%,transparent) var(--p,0%))!important;-webkit-mask:var(--wave) center/100% 100% no-repeat;mask:var(--wave) center/100% 100% no-repeat}
-html.wave:is(:not([data-skin]),[data-skin=sp]) body #bar#bar input#seek#seek[type=range]::-webkit-slider-runnable-track{height:40px;background:transparent!important}
-html.wave:is(:not([data-skin]),[data-skin=sp]) body #bar#bar input#seek#seek[type=range]::-webkit-slider-thumb{opacity:0;width:2px;height:40px;margin:0}
-html.wave:is(:not([data-skin]),[data-skin=sp]) body #bar#bar input#seek#seek[type=range]:focus-visible{filter:brightness(1.4)}
-html.wave:is(:not([data-skin]),[data-skin=sp]) body #bar#bar #times{margin:0 0 8px}
-html:is([data-skin=win98],[data-skin=aero],[data-skin=sc]) #waveRow{display:none}
+html.wave:is(:not([data-skin]),[data-skin=sp],[data-skin=sc]) body #bar#bar input#seek#seek[type=range]{display:block;height:40px!important;margin:8px 0 2px;border-radius:0!important;background:linear-gradient(90deg,var(--fg) var(--p,0%),color-mix(in srgb,var(--fg) 28%,transparent) var(--p,0%))!important;-webkit-mask:var(--wave) center/100% 100% no-repeat;mask:var(--wave) center/100% 100% no-repeat}
+html.wave:is(:not([data-skin]),[data-skin=sp],[data-skin=sc]) body #bar#bar input#seek#seek[type=range]::-webkit-slider-runnable-track{height:40px;background:transparent!important}
+html.wave:is(:not([data-skin]),[data-skin=sp],[data-skin=sc]) body #bar#bar input#seek#seek[type=range]::-webkit-slider-thumb{opacity:0;width:2px;height:40px;margin:0}
+html.wave:is(:not([data-skin]),[data-skin=sp],[data-skin=sc]) body #bar#bar input#seek#seek[type=range]:focus-visible{filter:brightness(1.4)}
+html.wave:is(:not([data-skin]),[data-skin=sp],[data-skin=sc]) body #bar#bar #times{margin:0 0 8px}
+html:is([data-skin=win98],[data-skin=aero]) #waveRow{display:none}
 #ask.sel1 .opt{justify-content:center}#ask.mid.sel1 [data-no]{display:flex!important}
 html[data-skin=sp] body #ask#ask.sel1 .opt.on{background:var(--ac)!important;color:var(--onac,#000)!important}
 html[data-skin=aero]:root body dialog#ask#ask.mid:not(#a#b){background:transparent!important;border:0!important;box-shadow:none!important}
@@ -275,7 +294,7 @@ html.tabsb body #bar#bar:not(.full){bottom:16px}
 }
 </style>
 <style>/* Выбранная вкладка в «Обычном» и Spotify: то же стекло, что у остальных, только в цвете оформления */
-html:is(:not([data-skin]),[data-skin=sp]) body #tabs#tabs [data-tab]::before{display:none}
+html:is(:not([data-skin]),[data-skin=sp],[data-skin=sc]) body #tabs#tabs [data-tab]::before{display:none}
 html:not([data-skin]) body #tabs#tabs [data-tab].on{background-color:color-mix(in srgb,color-mix(in srgb,var(--ac) 78%,#fff) 85%,transparent);background-image:linear-gradient(135deg,#ffffff30,#ffffff05 40%,#ffffff00 65%,#ffffff1c)}
 html[data-skin=sp] body #tabs#tabs [data-tab].on{background:linear-gradient(135deg,#ffffff40,#ffffff0a 45%,#ffffff00 65%,#ffffff26),color-mix(in srgb,var(--ac) 85%,transparent)!important}
 </style>
@@ -376,7 +395,7 @@ html:not([data-skin=win98]) body #setv div#skins.row button{border-radius:14px!i
 html[data-skin=aero]:not(#a#b):not(#c#d) #skins button{border-radius:14px!important}
 html body #setv div#skins.row button{display:flex;flex-direction:column;align-items:stretch;gap:6px;height:auto;padding:6px!important;position:relative}
 #skins .pv{display:block;position:relative;width:100%;aspect-ratio:1/2;overflow:hidden;border-radius:8px}
-#setv #skins button.on::after{content:"✓";z-index:2;position:absolute;top:10px;right:10px;width:22px;height:22px;line-height:22px;border-radius:50%;background:#fff;color:#000;border:1px solid #000;font:700 14px/22px sans-serif;text-align:center}
+
 /* Обои: миниатюра и кнопки рядом */
 #wallBox{display:flex;gap:12px;align-items:stretch}
 #wallPrev{width:92px;height:150px;flex:none;border-radius:8px;border:2px solid #0006;background:var(--wall,none) center/cover,#008080}
@@ -798,6 +817,7 @@ const setTone=v=>{document.documentElement.dataset.tone=v;try{localStorage.tone=
 $('scTone').onclick=e=>{const b=e.target.closest('button');if(b)setTone(b.dataset.tone)};
 try{setTone(localStorage.tone||'light')}catch{setTone('light')}
 // Преломление: карта смещения по краям под точный размер каждого элемента
+let blurOn=true;try{blurOn=localStorage.blur!=='0'}catch{}
 let refract=true;try{refract=localStorage.refract!=='0'}catch{}
 const NS='http://www.w3.org/2000/svg',defs=document.createElementNS(NS,'svg'),made=new Set();defs.setAttribute('style','position:absolute;width:0;height:0');document.body.append(defs);
 function lensFilter(w,h,r){const id=`lens-${w}-${h}-${r}`;if(made.has(id))return id;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),img=g.createImageData(w,h),b=Math.max(8,Math.min(22,w/3,h/3));
@@ -808,14 +828,13 @@ function lensFilter(w,h,r){const id=`lens-${w}-${h}-${r}`;if(made.has(id))return
  add('feImage',{href:c.toDataURL(),x:0,y:0,width:w,height:h,result:'map'});add('feDisplacementMap',{in:'SourceGraphic',in2:'map',scale:b*1.6,xChannelSelector:'R',yChannelSelector:'G'});defs.append(f);made.add(id);return id}
 const GLASS='button:not(.strip button,.alb,#stv button,#list .t button,#skins button),#bar,dialog:not(.mid)',sizes=new ResizeObserver(()=>queueLenses());
 let lensWait=0;const queueLenses=()=>{lensWait||=requestAnimationFrame(()=>{lensWait=0;lenses()})};
-function lenses(){const on=refract&&blurOn&&!document.documentElement.dataset.skin,todo=[];
- for(const el of document.querySelectorAll(GLASS)){sizes.observe(el);let v='';const w=on?el.offsetWidth:0,h=on?el.offsetHeight:0;if(w&&h&&!el.matches('#bar.full')){const size=w+'x'+h;if(el.lensSize!==size){el.lensSize=size;el.lens=`url(#${lensFilter(w,h,Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,w/2,h/2)))}) blur(3px) saturate(180%)`}v=el.lens}todo.push([el,v])}
+function lenses(){document.body.classList.toggle('refract',refract);const on=refract&&!document.documentElement.dataset.skin,todo=[];
+ for(const el of document.querySelectorAll(GLASS)){sizes.observe(el);let v='';const w=on?el.offsetWidth:0,h=on?el.offsetHeight:0;if(w&&h&&!el.matches('#bar.full')){const size=w+'x'+h+blurOn;if(el.lensSize!==size){el.lensSize=size;el.lens=`url(#${lensFilter(w,h,Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,w/2,h/2)))})${blurOn?' blur(3px)':''} saturate(180%)`}v=el.lens}todo.push([el,v])}
  for(const [el,v] of todo)if(el.style.backdropFilter!==v)el.style.backdropFilter=v}
 new MutationObserver(m=>{if(m.some(x=>!x.target.closest?.('#ly,#times')&&(x.type==='attributes'||[...x.addedNodes].some(n=>n.nodeType===1))))queueLenses()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','open']});new MutationObserver(lenses).observe(document.documentElement,{attributeFilter:['data-skin']});
 $('refract').onchange=e=>{refract=e.target.checked;try{localStorage.refract=refract?'1':'0'}catch{}lenses()};
-let blurOn=true;try{blurOn=localStorage.blur!=='0'}catch{}
 const applyBlur=()=>document.body.classList.toggle('noblur',!blurOn);applyBlur();lenses();
-$('blur').onchange=e=>{blurOn=e.target.checked;try{localStorage.blur=blurOn?'1':'0'}catch{}applyBlur()};
+$('blur').onchange=e=>{blurOn=e.target.checked;try{localStorage.blur=blurOn?'1':'0'}catch{}applyBlur();lenses()};
 let motion=true;try{motion=localStorage.motion!=='0'}catch{}
 $('motion').onchange=e=>{motion=e.target.checked;try{localStorage.motion=motion?'1':'0'}catch{}if(motion&&cur)envelope(cur)};
 $('edAl').onclick=()=>editAlbum(al(view));
@@ -1144,6 +1163,7 @@ const prev=render;let shown2=false;render=()=>{prev();const c=tab==='cfg';docume
 // Прогрессбар (линия или волна) и положение панели вкладок
 const stored=(k,d)=>{try{return localStorage[k]||d}catch{return d}},keep=(k,v)=>{try{localStorage[k]=v}catch{}};
 let barKind=stored('barKind','line'),tabPos=stored('tabPos','top');
+const kindNow=()=>document.documentElement.dataset.skin==='sc'?stored('barKindSc','wave'):barKind;
 const soft=(el,frames)=>{if(!win98()&&!still.matches)el.animate(frames,{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})};
 const WAVE=90,quiet=Array(WAVE).fill(12);
 const waveMask=v=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WAVE*4} 100" preserveAspectRatio="none">${v.map((h,i)=>`<rect x="${i*4+.8}" y="${50-h/2}" width="2.4" height="${h}" rx="1.2"/>`).join('')}</svg>`)}")`;
@@ -1154,22 +1174,27 @@ function peaks(t){if(t.wave)return Promise.resolve(t.wave);let job=waveJobs.get(
   for(let i=0;i<WAVE;i++){let sum=0,n=0;for(let j=Math.floor(i*step);j<(i+1)*step&&j<x.length;j++){sum+=x[j]*x[j];n++}v.push(Math.sqrt(sum/(n||1)));if(i%15===14)await new Promise(r=>setTimeout(r))}
   const max=Math.max(1e-6,...v);t.wave=v.map(q=>Math.round(8+92*(q/max)**1.6));if(tracks.includes(t))await put('tracks',t);return t.wave})().catch(x=>{console.error(x);return quiet});
  waveJobs.set(t,job);return job}
-function paintWave(){const t=cur,on=barKind==='wave'&&['','sp'].includes(root.dataset.skin||''),seek=$('seek'),times=$('times');
+function paintWave(){const t=cur,on=kindNow()==='wave'&&['','sp','sc'].includes(root.dataset.skin||''),seek=$('seek'),times=$('times');
  // в режиме волны время стоит под ней
  if(on&&seek.nextElementSibling!==times)seek.after(times);if(!on&&times.nextElementSibling!==seek)seek.before(times);
- root.classList.toggle('wave',barKind==='wave');if(!on)return;
+ root.classList.toggle('wave',kindNow()==='wave');if(!on)return;
  seek.style.setProperty('--wave',waveMask(t?.wave||quiet));if(t&&!t.wave)peaks(t).then(v=>{if(cur===t){seek.style.setProperty('--wave',waveMask(v));soft(seek,[{opacity:.3},{opacity:1}]);queuePreview()}})}
 look.insertAdjacentHTML('beforeend','<div id="waveRow"><button type="button" class="opt" id="barKind"></button></div><button type="button" class="opt" id="tabPos"></button>');
 const barNames=[['line','Линия'],['wave','Волна']],tabNames=[['top','Сверху'],['bottom','Снизу']];
-const segs=()=>{for(const [id,title,items,v] of [['barKind','Прогрессбар',barNames,barKind],['tabPos','Панель вкладок',tabNames,tabPos]])look.querySelector('#'+id).textContent=title+': '+new Map(items).get(v)};
+const segs=()=>{for(const [id,title,items,v] of [['barKind','Прогрессбар',barNames,kindNow()],['tabPos','Панель вкладок',tabNames,tabPos]])look.querySelector('#'+id).innerHTML=`<span><b>${title}:</b> <em>${new Map(items).get(v)}</em></span>`};
 // Окно выбора посреди экрана без фоновой панели; нажатие мимо кнопок закрывает
-async function pickOne(title,items,now){const answer=choose(title,items.map(([v,l])=>[v,v===now?'✓ '+l:l])),d=$('ask'),click=d.onclick;d.classList.add('mid','sel1');d.querySelector(`[data-v="${now}"]`)?.classList.add('on');d.onclick=e=>e.target===d?d.close():click(e);return answer}
+async function pickOne(title,items,now){const answer=choose(title,items.map(([v,l])=>[v,l])),d=$('ask'),click=d.onclick;d.classList.add('mid','sel1');d.querySelector(`[data-v="${now}"]`)?.classList.add('on');d.onclick=e=>e.target===d?d.close():click(e);return answer}
+new MutationObserver(()=>{segs();paintWave()}).observe(document.documentElement,{attributeFilter:['data-skin']});
+// кружок или квадрат у настройки плавно увеличивается (кроме Aero и Windows 98)
+document.addEventListener('change',e=>{if(e.target.matches('input[type=checkbox],input[type=radio]')&&!['aero','win98'].includes(root.dataset.skin)){const t=e.target,key=t.id?'#'+t.id:['g','k'].filter(n=>n in t.dataset).map(n=>`input[data-${n}="${t.dataset[n]}"]`)[0];
+ // список мог перерисоваться: тогда анимируем новый элемент
+ setTimeout(()=>(t.isConnected?t:key&&document.querySelector(key))?.animate([{scale:1},{scale:1.35,offset:.4},{scale:1}],{duration:450,easing:'ease-in-out'}),40)}},true);
 const applyTabs=()=>root.classList.toggle('tabsb',tabPos==='bottom');
-look.querySelector('#barKind').onclick=async()=>{const v=await pickOne('Прогрессбар',barNames,barKind);if(!v)return;barKind=v;keep('barKind',v);segs();paintWave();soft($('seek'),[{opacity:0},{opacity:1}]);queuePreview()};
+look.querySelector('#barKind').onclick=async()=>{const v=await pickOne('Прогрессбар',barNames,kindNow());if(!v)return;if(root.dataset.skin==='sc')keep('barKindSc',v);else{barKind=v;keep('barKind',v)}segs();paintWave();soft($('seek'),[{opacity:0},{opacity:1}]);queuePreview()};
 look.querySelector('#tabPos').onclick=async()=>{const v=await pickOne('Панель вкладок',tabNames,tabPos);if(!v)return;if(v===tabPos)return;tabPos=v;keep('tabPos',v);segs();applyTabs();soft($('tabs'),[{opacity:0,translate:v==='bottom'?'0 24px':'0 -24px'},{opacity:1,translate:'0'}]);queuePreview()};
 
 // Предпросмотр пресетов: мини-экран плеера с текущими настройками. Shadow DOM, чтобы стили выбранной темы не влияли на остальные
-const pvCss=`:host{all:initial;display:block;position:relative;width:100%;aspect-ratio:1/2;overflow:hidden;border-radius:8px}
+const pvCss=`:host{all:initial;visibility:inherit;display:block;position:relative;width:100%;aspect-ratio:1/2;overflow:hidden;border-radius:8px}
 *{box-sizing:border-box;margin:0;padding:0}
 .s{position:absolute;left:0;top:0;width:300px;height:600px;transform:scale(var(--k,.5));transform-origin:0 0;overflow:hidden;color:var(--fg);background:var(--bg);font:14px/1.3 Nunito,system-ui,sans-serif}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1222,7 +1247,7 @@ async function paintPreview(){if(tab!=='cfg')return;
  const sync=csync&&blob?await palette(blob).catch(()=>[]):[];
  for(const p of previews){const key=p.skin==='aero'?'aerowall':p.skin==='win98'?'w98wall':'';
   const vars=pvVars(p.skin,{sync,grad,shim:stored('spShim','1')!=='0',wall:cssUrl(key&&stored(key,''))});
-  const wave=barKind==='wave'&&(p.skin===''||p.skin==='sp');if(wave)vars.wave=waveMask(cur?.wave||[...Array(WAVE).keys()].map(i=>Math.round(18+70*Math.abs(Math.sin(i*.37)*Math.cos(i*.11)))));
+  const wave=(p.skin==='sc'?stored('barKindSc','wave'):barKind)==='wave'&&['','sp','sc'].includes(p.skin);if(wave)vars.wave=waveMask(cur?.wave||[...Array(WAVE).keys()].map(i=>Math.round(18+70*Math.abs(Math.sin(i*.37)*Math.cos(i*.11)))));
   const html=pvHtml(p.skin,d,wave),look=JSON.stringify(vars),screen=p.box.lastElementChild,fresh=html!==p.html;if(!fresh&&look===p.vars)continue;
   if(fresh)screen.innerHTML=p.html=html;p.vars=look;for(const [k,v] of Object.entries(vars))screen.firstElementChild.style.setProperty('--'+k,v)}}
 let pvWait=0;const drawPreview=()=>paintPreview().catch(console.error);function queuePreview(){if(tab!=='cfg')return;clearTimeout(pvWait);pvWait=setTimeout(drawPreview,140)}
@@ -1234,5 +1259,26 @@ new MutationObserver(paintWave).observe(root,{attributes:true,attributeFilter:['
 segs();applyTabs();paintWave();
 let pvOpen=false;const prior=render;render=()=>{prior();const c=tab==='cfg';if(c)pvOpen?queuePreview():drawPreview();pvOpen=c};
 })();
+
+let scrollEnd;addEventListener('scroll',e=>{if(e.target.id==='ly')return;calmUntil=performance.now()+200;document.documentElement.classList.add('scrolling');clearTimeout(scrollEnd);scrollEnd=setTimeout(()=>document.documentElement.classList.remove('scrolling'),200)},{capture:true,passive:true});
 </script>
+<style id="center">
+html[data-skin=sc] body input:is([type=checkbox],[type=radio])#_,html[data-skin=sc] body input:is([type=checkbox],[type=radio]):not(#_#__):checked{background-color:#f50!important;border-color:#f50!important}
+html[data-skin=aero]:root body dialog#menu:not(#_#__):not(#z) input[type=range]{background:#3a7bd566!important}
+html[data-skin=aero]:root body dialog#menu:not(#_#__):not(#z) input[type=range]::-webkit-slider-thumb{background:#1565c0!important}
+html:root body dialog:is(#ask,#menu):not(#_#__):not(#z)[open]::backdrop{-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
+html:root body dialog:is(#ask,#menu):not(#_#__):not(#z),html:root body dialog:is(#ask,#menu):not(#_#__):not(#z) :is(p,button.opt,[data-no]){text-align:center!important;justify-content:center!important;line-height:1.25}
+html[data-skin=aero]:root body dialog:is(#ask,#menu):not(#_#__):not(#z) :is(p,p b){color:var(--fg)!important}
+html:not([data-skin]) body #stv .num{color:color-mix(in srgb,var(--ac),var(--fg) 60%)!important}
+html:root body dialog:is(#ask,#menu):not(#_#__):not(#z) :is(button.opt,[data-no]){min-height:60px!important;font-size:18px!important;padding-block:14px!important}
+html:root body dialog:is(#ask,#menu):not(#_#__):not(#z) p,html:root body dialog:is(#ask,#menu):not(#_#__):not(#z) p b{font-size:21px!important}
+html:root body dialog:is(#ask,#menu):not(#_#__):not(#z){margin:auto!important;width:min(360px,calc(100% - 32px))!important;height:fit-content}
+html:root body dialog:is(#ask,#menu):not(#_#__):not(#z)[open]::backdrop{background:#0009!important}
+html:root body dialog:is(#ask,#menu):not(#_#__):not(#z) .opt{font-weight:500!important}
+html:root body dialog#ask.sel1:not(#_#__):not(#z) p,html:root body dialog#ask.sel1:not(#_#__):not(#z) p b{font-weight:600!important}
+html:root body dialog#ask.sel1:not(#_#__):not(#z) .opt.on{font-weight:400!important}
+html body #setv .t:active{transform:none!important}
+html body #setv#setv button{transition:scale .15s}
+html body #setv#setv button:active{transform:none!important;scale:1.05!important}
+</style>
 </body></html>
