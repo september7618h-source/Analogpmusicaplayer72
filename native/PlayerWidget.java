@@ -1,5 +1,8 @@
 package com.analog.player;
 
+import android.os.Bundle;
+import android.util.TypedValue;
+
 import android.app.PendingIntent;
 import android.appwidget.*;
 import android.content.*;
@@ -20,6 +23,10 @@ public class PlayerWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) { draw(c); }
 
+    // Пользователь изменил размер виджета
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle options) { draw(c); }
+
     static void draw(Context c) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.player_widget);
         Bitmap b = BitmapFactory.decodeFile(new File(c.getFilesDir(), "widget.png").getPath());
@@ -34,7 +41,25 @@ public class PlayerWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_prev, send(c, "prev"));
         v.setOnClickPendingIntent(R.id.w_play, send(c, "play"));
         v.setOnClickPendingIntent(R.id.w_next, send(c, "next"));
-        AppWidgetManager.getInstance(c).updateAppWidget(new ComponentName(c, PlayerWidget.class), v);
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        boolean wide = c.getResources().getConfiguration().orientation == 2;
+        for (int id : m.getAppWidgetIds(new ComponentName(c, PlayerWidget.class))) {
+            Bundle o = m.getAppWidgetOptions(id);
+            float w = dp(c, o.getInt(wide ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH));
+            float h = dp(c, o.getInt(wide ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT));
+            // картинка 1.8:1 не растягивается, поэтому зоны нажатия сдвигаются вслед за ней
+            int x = 0, y = 0;
+            if (b != null && w > 0 && h > 0) {
+                x = Math.max(0, Math.round((w - h * 1.8f) / 2));
+                y = Math.max(0, Math.round((h - w / 1.8f) / 2));
+            }
+            v.setViewPadding(R.id.w_zones, x, y, x, y);
+            m.updateAppWidget(id, v);
+        }
+    }
+
+    private static float dp(Context c, int value) {
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, c.getResources().getDisplayMetrics());
     }
 
     private static PendingIntent send(Context c, String what) {
