@@ -902,7 +902,7 @@ $('volume').value=au.volume*100;fill($('volume'));$('volume').oninput=e=>{au.vol
 const setFull=on=>document.startViewTransition&&!win98()?document.startViewTransition(()=>applyFull(on)):applyFull(on);
 const applyFull=on=>{lyAt=-1;if(!on)$('bar').scrollTop=0;$('bar').classList.remove('drag');$('bar').style.translate='';$('bar').classList.toggle('full',on);document.body.classList.toggle('full',on);document.querySelectorAll('.m').forEach(unrun);marquee()};
 $('bar').onclick=e=>{if(!e.target.closest('button,input')&&!$('bar').classList.contains('full')){history.pushState({p:1},'');setFull(true)}};
-$('down').onclick=()=>history.back();onpopstate=e=>{if($('bar').classList.contains('lyr'))return smooth(()=>{setLyr(false);if(!e.state?.p)applyFull(false)});setFull(false)};
+$('down').onclick=()=>history.go(history.state?.l&&!history.state.m?-2:-1);onpopstate=e=>{if($('bar').classList.contains('lyr'))return smooth(()=>{setLyr(false);if(!e.state?.p)applyFull(false)});setFull(false)};
 let y0=null,dy=0;const bar=$('bar'),drop=()=>{bar.classList.remove('drag');bar.style.translate=''};
 const setAway=on=>{drop();bar.classList.toggle('away',on);document.body.classList.toggle('baraway',on)};
 bar.ontouchstart=e=>{dy=0;const can=bar.classList.contains('full')?bar.scrollTop<=0&&!e.target.closest('input,#ly'):!e.target.closest('input');y0=can?e.touches[0].clientY:null};
@@ -1238,7 +1238,7 @@ function art(kind,move){const [body,win,line,ac,r]=colors();
   :`<rect x="2" y="19.500" width="96" height="61" rx="${Math.min(r,7)}" fill="none" stroke="${body}" stroke-width="3.500"/><rect x="2" y="19.500" width="96" height="61" rx="${Math.min(r,7)}" fill="none" stroke="${line}" stroke-width=".7"/><rect x="19" y="40" width="62" height="20" rx="${Math.min(r,10)}" fill="#111d" stroke="${body}" stroke-width="2"/><path d="M39 50h22" stroke="${ac}" stroke-width="2.500"/>${reel(31)}${reel(69)}<path d="M24 80l5-11h42l5 11z" fill="${body}" stroke="${line}" stroke-width=".7"/><g fill="#222"><circle cx="37" cy="75" r="2"/><circle cx="63" cy="75" r="2"/></g><g fill="#eee" stroke="#333" stroke-width=".5"><circle cx="7" cy="24.500" r="1.800"/><circle cx="93" cy="24.500" r="1.800"/><circle cx="7" cy="75.500" r="1.800"/><circle cx="93" cy="75.500" r="1.800"/></g>`;
  return`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${svg}</svg>`)}")`}
 function paintCovers(){root.classList.toggle('covfx',coverStyle!=='plain');let css='';
- if(coverStyle!=='plain'){const vinyl=coverStyle==='vinyl',ac=colors()[3],pic=`var(--art,linear-gradient(135deg,${ac},color-mix(in srgb,${ac} 35%,#000)))`;
+ if(coverStyle!=='plain'){const vinyl=coverStyle==='vinyl',ac=colors()[3],pic=`var(--pic,linear-gradient(135deg,${ac},color-mix(in srgb,${ac} 35%,#000)))`;
   const layers=move=>vinyl?`${pic},${art('vinyl',move)}`:`${art('tape',move)},${pic}`;
   const bg=vinyl?`${pic} 0 50%/66% 66% no-repeat border-box,${art('vinyl')} center/100% 100% no-repeat border-box`:`${art('tape')} center/100% 100% no-repeat border-box,${pic} center/cover no-repeat content-box`;
   const at=s=>`html:root:root body ${s}:not(#_#__):not(#z)`;
@@ -1246,7 +1246,7 @@ function paintCovers(){root.classList.toggle('covfx',coverStyle!=='plain');let c
   css=`${at(sel)}{box-sizing:border-box!important;aspect-ratio:1;object-fit:cover;object-position:-99999px 0!important;padding:${vinyl?'0':'calc(var(--w,0px)*.195) calc(var(--w,0px)*.02)'}!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:${bg}!important}`;
   if(coverAnim)css+=`html.covplay:root:root body :is(#art,#list .t.cur img):not(#_#__):not(#z){background-image:${layers(true)}!important}`}
  if(styleEl.textContent!==css)styleEl.textContent=css}
-const setArt=i=>{const src=i.getAttribute('src');if(src&&src!=='data:,')i.style.setProperty('--art',`url("${src}")`);else i.style.removeProperty('--art')};
+const setArt=i=>{const src=i.getAttribute('src');if(src&&src!=='data:,')i.style.setProperty('--pic',`url("${src}")`);else i.style.removeProperty('--pic')};
 const sizes=new ResizeObserver(es=>{for(const {target:i} of es)if(i.offsetWidth)i.style.setProperty('--w',i.offsetWidth+'px')}),seen=new WeakSet();
 const watch=()=>document.querySelectorAll(sel).forEach(i=>{if(!seen.has(i)){seen.add(i);sizes.observe(i,{box:'border-box'});setArt(i);new MutationObserver(()=>setArt(i)).observe(i,{attributes:true,attributeFilter:['src']})}});
 new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});watch();
