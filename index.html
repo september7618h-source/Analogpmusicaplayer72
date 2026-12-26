@@ -564,14 +564,14 @@ onmessage=async({data:{audio,language}})=>{try{const files={};
   const part=audio.subarray(i,end);let e=0;for(const x of part)e+=x*x;if(Math.sqrt(e/part.length)<.005)continue;
   const out=await asr(part,{language,task:'transcribe',return_timestamps:'word',no_repeat_ngram_size:4});
   for(const c of out.chunks||[]){const x=c.text.trim(),a=c.timestamp?.[0];if(x&&a!=null)words.push([i/R+a,x.split(' ').join(''),i/R+(c.timestamp[1]??a+.3)])}}
- const groups=[];let g=null,last=0;for(const [a,x,b] of words){if(!g||a-last>.8||g.length>=9||g.length>2&&'.!?…'.includes(g[g.length-1][1].slice(-1))){g=[];groups.push(g)}g.push([a,x]);last=b}
- const times=groups.map(g=>[g[0][0],g.map(w=>w[1]).join(' '),g.map(w=>w[0])]),lines=times.map(x=>x[1]);
+ const groups=[];let g=null,last=0;for(const [a,x,b] of words){if(!g||a-last>.8||g.length>=(language==='japanese'?14:9)||g.length>2&&'.!?…。！？'.includes(g[g.length-1][1].slice(-1))){g=[];groups.push(g)}g.push([a,x]);last=b}
+ const times=groups.map(g=>[g[0][0],g.map(w=>w[1]).join(language==='japanese'?'\\u200b':' '),g.map(w=>w[0])]),lines=times.map(x=>x[1]);
  postMessage({text:lines.join('\\n'),sync:times})}catch(x){postMessage({error:String(x)})}}`;
 let job=null;
 function showRec(info){const b=$('form').querySelector('[data-rec]'),p=$('recInfo');if(!b||!p)return;const mine=job&&job.t===editing;b.classList.toggle('busy',!!mine);info=info??(mine?job.info:'');p.textContent=info;p.hidden=!info}
 function endJob(message){job.worker?.terminate();URL.revokeObjectURL(job.src);job=null;showRec(message)}
 async function recognize(t){if(job)return job.t===t?endJob('Распознавание отменено'):showRec('Сначала дождитесь распознавания другого трека');
- const language=await choose('На каком языке поют?',[['russian','Русский'],['english','Английский'],['ukrainian','Украинский'],['spanish','Испанский']]);if(!language||job)return;
+ const language=await choose('На каком языке поют?',[['russian','Русский'],['english','Английский'],['ukrainian','Украинский'],['spanish','Испанский'],['german','Немецкий'],['japanese','Японский']]);if(!language||job)return;
  const mine=job={t,info:'Готовлю звук…'};showRec();
  const fail=x=>{console.error(x);if(job!==mine)return;endJob('Не получилось. Для первого запуска нужен интернет и свободная память');say('Не удалось распознать текст')};
  try{const a=await new OfflineAudioContext(1,1,16000).decodeAudioData(await t.blob.arrayBuffer()),audio=a.getChannelData(0).slice();
@@ -776,7 +776,7 @@ let lyTimes=[],lyAt=-1,lyHold=0,lyText='';
 function renderLy(){const box=$('ly');if(!cur)return;const lines=(cur.lyrics||'').split('\n').map(x=>x.trim()).filter(Boolean),exact=cur.sync?.length===lines.length,d=isFinite(au.duration)?au.duration:0,total=lines.reduce((n,x)=>n+x.length+8,0);
  let sum=0;lyTimes=lines.map((x,i)=>{if(exact)return cur.sync[i][0];const at=d?d*(.05+.9*sum/total):Infinity;sum+=x.length+8;return at});
  if(exact)for(let i=0;i<lines.length;i++){if(lyTimes[i]!=null)continue;let j=i;while(j<lines.length&&lyTimes[j]==null)j++;const a=i?lyTimes[i-1]:0,b=j<lines.length?lyTimes[j]:Math.max(a,d),n=j-i+(i?1:0);for(let k=i;k<j;k++)lyTimes[k]=a+(b-a)*(k-i+(i?1:0))/(n||1)}
- const inner=(x,i)=>{const w=exact&&cur.sync[i][2],p=x.split(/\s+/);return w&&w.length===p.length?p.map((v,k)=>`<span data-t="${w[k]}">${esc(v)}</span>`).join(' '):esc(x)};
+ const inner=(x,i)=>{const w=exact&&cur.sync[i][2],p=x.split(/(\s+|\u200b)/);return w&&w.length===(p.length+1)/2?p.map((v,k)=>k%2?v:`<span data-t="${w[k/2]}">${esc(v)}</span>`).join(''):esc(x)};
  const html=(!lines.length?'<small>Текста пока нет. Добавьте его в редактировании трека.</small>':!exact?'<small>Время строк примерное</small>':'')+lines.map((x,i)=>`<p data-i="${i}">${inner(x,i)}</p>`).join('');
  box.hidden=false;if(html!==lyText){box.innerHTML=lyText=html;box.scrollTop=0}lyP=[...box.querySelectorAll('p')];lyW=lyP.map(p=>[...p.querySelectorAll('span[data-t]')]);lyAt=lyOn=-1;$('lyx').hidden=!lines.length}
 function lySync(){const box=$('ly');if(box.hidden||!$('bar').classList.contains('full'))return;const now=au.currentTime+.15;let i=-1;for(let k=0;k<lyTimes.length;k++)if(lyTimes[k]<=now&&(i<0||lyTimes[k]>=lyTimes[i]))i=k;
