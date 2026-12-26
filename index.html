@@ -1064,7 +1064,7 @@ let other=null,busy=false,again=false,enter=false,shownStats,back=0,per=0;
 // Меняем только то, что изменилось: картинки и анимации не пересоздаются и не мигают
 function morph(a,b){const next=[...b.childNodes];next.forEach((y,i)=>{const x=a.childNodes[i];if(!x)return a.append(y);if(x.nodeName!==y.nodeName)return x.replaceWith(y);
  if(x.nodeType===3){if(x.data!==y.data)x.data=y.data;return}
- for(const {name} of [...x.attributes])if(!y.hasAttribute(name)&&!(name==='style'&&x.nodeName==='BUTTON'))x.removeAttribute(name);
+ for(const {name} of [...x.attributes])if(!y.hasAttribute(name)&&!(name==='style'&&(x.nodeName==='BUTTON'||x.nodeName==='IMG')))x.removeAttribute(name);
  for(const {name,value} of [...y.attributes])if(x.getAttribute(name)!==value)x.setAttribute(name,value);
  morph(x,y)});while(a.childNodes.length>next.length)a.lastChild.remove()}
 const fade=async sel=>{await paint();if(!win98())$('stv').querySelector(sel)?.closest('.t')?.animate([{opacity:.35},{opacity:1}],{duration:250,easing:'ease-out'})};
