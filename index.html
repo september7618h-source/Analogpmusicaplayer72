@@ -78,7 +78,7 @@ dialog{background-color:var(--surf,color-mix(in srgb,var(--ac) 16%,#000))}#bar:n
 .t.sel{background:color-mix(in srgb,var(--ac) 45%,transparent)}.mark{display:grid;place-items:center;flex:none;width:26px;height:26px;margin-right:8px;border-radius:50%;border:2px solid var(--mut)}.sel .mark{background:var(--ac);border-color:var(--ac)}.mark svg{width:16px;height:16px}
 .t,#bar:not(.full),#msg,#prog,#list>p,#pickbar{-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
 #bar:not(.full),#pickbar{background:color-mix(in srgb,var(--surf,#0b1020) 55%,transparent)}
-body.noblur:not(.refract) *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}body.noblur #bar:not(.full),body.noblur #pickbar{background:var(--surf,#0b1020)}
+body.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}body.noblur #bar:not(.full),body.noblur #pickbar{background:var(--surf,#0b1020)}
 
 /* Вкладки с иконками и скользящей подсветкой */
 #tabs{position:relative}#tabs [data-tab]{position:relative;z-index:1;width:78px;height:56px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:20px;font-size:11px;line-height:1.2;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1221,6 +1221,43 @@ const applyTabs=()=>root.classList.toggle('tabsb',tabPos==='bottom');
 look.querySelector('#barKind').onclick=async()=>{const v=await pickOne('Прогрессбар',barNames,kindNow());if(!v)return;if(root.dataset.skin==='sc')keep('barKindSc',v);else{barKind=v;keep('barKind',v)}segs();paintWave();soft($('seek'),[{opacity:0},{opacity:1}]);queuePreview()};
 look.querySelector('#tabPos').onclick=async()=>{const v=await pickOne('Панель вкладок',tabNames,tabPos);if(!v)return;if(v===tabPos)return;tabPos=v;keep('tabPos',v);segs();applyTabs();soft($('tabs'),[{opacity:0,translate:v==='bottom'?'0 24px':'0 -24px'},{opacity:1,translate:'0'}]);queuePreview()};
 
+// Стиль обложек: обычный, винил или кассета; рисунок подбирается под пресет
+{const sel=':is(#list img,#hcover,#art,#stv img)',styleEl=document.head.appendChild(document.createElement('style'));
+const names={plain:'Обычный',vinyl:'Винил',tape:'Кассеты'};
+let coverStyle=stored('coverStyle','plain'),coverAnim=stored('coverAnim','0')==='1';if(!names[coverStyle])coverStyle='plain';
+// корпус кассеты, окно катушек, обводка, акцент, скругление
+function colors(){const skin=root.dataset.skin??'',ac=stored('accent','#16285a');
+ return{spot:['#282828','#121212','#535353','#1ed760',5],sc:['#f50','#222','#c43f00','#f50',2],win98:['#c0c0c0','#808080','#000','#000080',0],aero:['#8fd0ff','#0b4f9e','#2a66b8','#6fca2c',10],sp:[ac,'#000a','#fff5',ac,8]}[skin]||[ac,'#0008','#fff8',ac,12]}
+function art(kind,move){const [body,win,line,ac,r]=colors();
+ const spin=(x,y)=>move?`<animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="360 ${x} ${y}" dur="2.4s" repeatCount="indefinite"/>`:'';
+ const reel=x=>`<g><circle cx="${x}" cy="50" r="7.500" fill="#eee"/><path d="M${x} 43.500v13M${x-5.600} 46.750l11.200 6.500M${x-5.600} 53.250l11.200-6.500" stroke="#333" stroke-width="2"/><circle cx="${x}" cy="50" r="2.300" fill="#333"/>${spin(x,50)}</g>`;
+ const svg=kind==='vinyl'
+  // пластинка выглядывает из-за конверта наполовину
+  ?`<g><circle cx="66.500" cy="50" r="32.500" fill="#2b2829" stroke="#000" stroke-width="1.400"/><g fill="none" stroke="#000" stroke-width=".45"><circle cx="66.500" cy="50" r="29"/><circle cx="66.500" cy="50" r="25.500"/><circle cx="66.500" cy="50" r="22"/><circle cx="66.500" cy="50" r="18.500"/><circle cx="66.500" cy="50" r="15"/></g><path d="M66.500 50L81 21.500A32 32 0 0 1 93 32ZM66.500 50L52 78.500A32 32 0 0 1 40 68Z" fill="#fff" opacity=".28"/><circle cx="66.500" cy="50" r="11.500" fill="#f4f4f4" stroke="${ac}" stroke-width="1"/><circle cx="73" cy="50" r="1.300" fill="${ac}"/><circle cx="66.500" cy="50" r="3" fill="#ddd" stroke="#999" stroke-width=".5"/>${spin(66.5,50)}</g>`
+  // корпус кассеты поверх обложки: рамка, окно с катушками и нижняя планка
+  :`<rect x="2" y="19.500" width="96" height="61" rx="${Math.min(r,7)}" fill="none" stroke="${body}" stroke-width="3.500"/><rect x="2" y="19.500" width="96" height="61" rx="${Math.min(r,7)}" fill="none" stroke="${line}" stroke-width=".7"/><rect x="19" y="40" width="62" height="20" rx="${Math.min(r,10)}" fill="#111d" stroke="${body}" stroke-width="2"/><path d="M39 50h22" stroke="${ac}" stroke-width="2.500"/>${reel(31)}${reel(69)}<path d="M24 80l5-11h42l5 11z" fill="${body}" stroke="${line}" stroke-width=".7"/><g fill="#222"><circle cx="37" cy="75" r="2"/><circle cx="63" cy="75" r="2"/></g><g fill="#eee" stroke="#333" stroke-width=".5"><circle cx="7" cy="24.500" r="1.800"/><circle cx="93" cy="24.500" r="1.800"/><circle cx="7" cy="75.500" r="1.800"/><circle cx="93" cy="75.500" r="1.800"/></g>`;
+ return`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${svg}</svg>`)}")`}
+function paintCovers(){root.classList.toggle('covfx',coverStyle!=='plain');let css='';
+ if(coverStyle!=='plain'){const vinyl=coverStyle==='vinyl',ac=colors()[3],pic=`var(--art,linear-gradient(135deg,${ac},color-mix(in srgb,${ac} 35%,#000)))`;
+  const layers=move=>vinyl?`${pic},${art('vinyl',move)}`:`${art('tape',move)},${pic}`;
+  const bg=vinyl?`${pic} 0 50%/66% 66% no-repeat border-box,${art('vinyl')} center/100% 100% no-repeat border-box`:`${art('tape')} center/100% 100% no-repeat border-box,${pic} center/cover no-repeat content-box`;
+  const at=s=>`html:root:root body ${s}:not(#_#__):not(#z)`;
+  // сама картинка уводится за край: обложка рисуется фоном, под кассетой и над пластинкой
+  css=`${at(sel)}{box-sizing:border-box!important;aspect-ratio:1;object-fit:cover;object-position:-99999px 0!important;padding:${vinyl?'0':'calc(var(--w,0px)*.195) calc(var(--w,0px)*.02)'}!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:${bg}!important}`;
+  if(coverAnim)css+=`html.covplay:root:root body :is(#art,#list .t.cur img):not(#_#__):not(#z){background-image:${layers(true)}!important}`}
+ if(styleEl.textContent!==css)styleEl.textContent=css}
+const setArt=i=>{const src=i.getAttribute('src');if(src&&src!=='data:,')i.style.setProperty('--art',`url("${src}")`);else i.style.removeProperty('--art')};
+const sizes=new ResizeObserver(es=>{for(const {target:i} of es)if(i.offsetWidth)i.style.setProperty('--w',i.offsetWidth+'px')}),seen=new WeakSet();
+const watch=()=>document.querySelectorAll(sel).forEach(i=>{if(!seen.has(i)){seen.add(i);sizes.observe(i,{box:'border-box'});setArt(i);new MutationObserver(()=>setArt(i)).observe(i,{attributes:true,attributeFilter:['src']})}});
+new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});watch();
+const playing=()=>root.classList.toggle('covplay',!au.paused);for(const ev of ['play','pause','ended','emptied'])au.addEventListener(ev,playing);playing();
+look.insertAdjacentHTML('beforeend','<button type="button" class="opt" id="coverStyle"></button>');
+look.querySelector('#waveRow').insertAdjacentHTML('beforebegin','<label id="coverAnimRow"><input type="checkbox" id="coverAnim"> Анимация винила и кассеты</label>');
+const btn=look.querySelector('#coverStyle'),box=look.querySelector('#coverAnim'),label=()=>btn.innerHTML=`<span><b>Обложки:</b> <em>${names[coverStyle]}</em></span>`;
+btn.onclick=async()=>{const v=await pickOne('Обложки',Object.entries(names),coverStyle);if(!v)return;coverStyle=v;keep('coverStyle',v);label();paintCovers()};
+box.checked=coverAnim;box.onchange=()=>{coverAnim=box.checked;keep('coverAnim',coverAnim?'1':'0');paintCovers()};
+new MutationObserver(paintCovers).observe(root,{attributes:true,attributeFilter:['data-skin','data-tone','style']});label();paintCovers()}
+
 // Предпросмотр пресетов: мини-экран плеера с текущими настройками. Shadow DOM, чтобы стили выбранной темы не влияли на остальные
 const pvCss=`:host{all:initial;visibility:inherit;display:block;position:relative;width:100%;aspect-ratio:1/2;overflow:hidden;border-radius:8px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1361,6 +1398,11 @@ html[data-skin=spot][data-skin=spot] body #stv#stv .col button{background-color:
 html[data-skin=spot] #outNow{color:#1ed760}
 #menu#menu [hidden]{display:none!important}
 html body #speedMode#speedMode b{font-weight:700}html body #speedMode#speedMode em{font-style:normal;font-weight:400}
+/* без размытия панели становятся сплошными, а не прозрачными */
+html:is(:not([data-skin]),[data-skin=sp]):root body.noblur :is(.t,#bar:not(.full),#msg,#prog,#pickbar,#list>p,#tabs button:not(.on),dialog:not(#ask,#menu)):not(#_#__){background:color-mix(in srgb,var(--ac) 22%,var(--surf,#121212))!important}
+html:is(:not([data-skin]),[data-skin=sp]):root body.noblur dialog:is(#ask,#menu) :is(button.opt:not(.on),[data-no]):not(#_#__):not(#z){background:color-mix(in srgb,var(--ac) 22%,var(--surf,#121212))!important}
+html:root body.noblur dialog:is(#ask,#menu):not(#_#__):not(#z)[open]::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#000c!important}
+html body :is(#coverStyle#coverStyle,#speedMode#speedMode) b{font-weight:700}html body :is(#coverStyle#coverStyle,#speedMode#speedMode) em{font-style:normal;font-weight:400;color:color-mix(in srgb,var(--ac),var(--fg) 55%)!important}
 </style>
 <style id="center">
 html[data-skin=sc] body input:is([type=checkbox],[type=radio])#_,html[data-skin=sc] body input:is([type=checkbox],[type=radio]):not(#_#__):checked{background-color:#f50!important;border-color:#f50!important}
@@ -1390,6 +1432,7 @@ async function show(){let name='';
  const btn=out.querySelector('button');if(!btn)return;
  btn.dataset.named='1';const text=name||'По умолчанию';if(btn.textContent!==text)btn.textContent=text}
 new MutationObserver(()=>{if(out.querySelector('button:not([data-named])'))show()}).observe(out,{childList:true});
+const check=()=>{if(!document.hidden&&document.body.classList.contains('cfg'))show()};
 navigator.mediaDevices?.addEventListener?.('devicechange',show);
 document.addEventListener('visibilitychange',check);addEventListener('focus',check);
 setInterval(check,2000);show()})();
