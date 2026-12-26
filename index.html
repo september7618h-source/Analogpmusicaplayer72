@@ -4,7 +4,7 @@
 
 
 <style>
-:root{color-scheme:dark;--fg:#eef4ff;--mut:#8fa3c7;--ac:#1a2f66}
+:root{color-scheme:dark;--fg:#eef4ff;--mut:#8fa3c7;--ac:#16285a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;color:var(--fg);font:15px/1.35 Nunito,ui-rounded,system-ui,sans-serif;padding:env(safe-area-inset-top) 14px 245px;background:radial-gradient(90% 50% at 10% 0,color-mix(in srgb,var(--ac) 65%,transparent),transparent),radial-gradient(80% 45% at 100% 45%,color-mix(in srgb,var(--ac) 30%,transparent),transparent),linear-gradient(color-mix(in srgb,var(--ac) 22%,#000),#000208) fixed;background-color:#000208}
 h1{font-size:36px;letter-spacing:-.03em;margin:20px 0 14px}
@@ -431,7 +431,10 @@ html body #peek{display:none!important}
 <div id="prog" role="status" hidden><span></span><div><i></i></div></div><p id="msg" role="status"></p><div id="list"></div><input id="file" type="file" multiple hidden accept="audio/*,.lrc,.txt,.flac,.opus,.ogg,.m4a,.aac,.wav,.mp3,.aif,.aiff,.zip">
 <div id="bar" hidden><button id="down" aria-label="Свернуть"></button><button id="more" aria-label="Ещё"><svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button><div class="row"><img id="art" alt="" decoding="async" src="data:,"><div id="now">Ничего не играет</div><button id="words" aria-label="Текст песни" ></button></div><div id="times"><span>0:00</span><span>0:00</span></div><input type="range" id="seek" value="0" max="1000" aria-label="Перемотка">
 <div class="row ctl"><button id="shuf" aria-label="Вперемешку" ></button><button id="prev" aria-label="Назад" ></button><button id="play" aria-label="Пуск или пауза" ></button><button id="next" aria-label="Дальше" ></button><button id="rep" aria-label="Повтор" ></button></div><div class="row" id="volrow"><span id="volicon"></span><input type="range" id="volume" min="0" max="100" aria-label="Громкость"></div><button id="lyx" aria-label="Раскрыть весь текст" hidden></button><div id="ly" aria-label="Текст песни"></div></div><button id="peek" aria-label="Вернуть панель плеера: свайп вверх"><i></i></button>
-<dialog id="set"><span tabindex="-1" autofocus></span><p>Пресет интерфейса</p><div class="row" id="skins"><button data-skin="sp">Обычная</button><button data-skin="">Стекло</button><button data-skin="win98">Windows 98</button><button data-skin="aero">Frutiger Aero</button><button data-skin="sc">SoundCloud</button><button data-skin="spot">Spotify</button></div><div class="row" id="scTone"><button data-tone="light">Светлая</button><button data-tone="dark">Тёмная</button></div><p id="colorCap">Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><label><input type="checkbox" id="blur"> Размытие панелей</label><label><input type="checkbox" id="refract"> Преломление стекла</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="menu"><span tabindex="-1" autofocus></span><p>Таймер сна: <b id="sleepVal"></b></p><input type="range" id="sleepMin" min="1" max="180" value="30" aria-label="Минут до остановки"><button class="opt" id="sleepGo"></button><button class="opt" id="afterBtn" aria-pressed="false">Остановить после текущего трека</button><button class="opt" id="menuClose">Закрыть</button></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+<dialog id="set"><span tabindex="-1" autofocus></span><p>Пресет интерфейса</p><div class="row" id="skins"><button data-skin="sp">Обычная</button><button data-skin="">Стекло</button><button data-skin="win98">Windows 98</button><button data-skin="aero">Frutiger Aero</button><button data-skin="sc">SoundCloud</button><button data-skin="spot">Spotify</button></div><div class="row" id="scTone"><button data-tone="light">Светлая</button><button data-tone="dark">Тёмная</button></div><p id="colorCap">Цвет оформления</p><canvas id="wheel" width="480" height="480" aria-label="Цветовой круг"></canvas><label>Яркость<input type="range" id="light" min="35" max="100" value="100"></label><label><input type="checkbox" id="motion"> Динамический фон</label><label><input type="checkbox" id="blur"> Размытие панелей</label><label><input type="checkbox" id="refract"> Преломление стекла</label><p>Устройство вывода</p><div id="out"></div><div class="row"><button id="setOk" aria-label="Готово"></button></div></dialog><dialog id="ask"></dialog><dialog id="menu"><span tabindex="-1" autofocus></span>
+<p data-view="main">Скорость: <b id="speedVal">1×</b></p><input data-view="main" type="range" id="speed" min="0.5" max="2.5" step="0.05" value="1" aria-label="Скорость воспроизведения"><button type="button" class="opt" data-view="main" id="speedMode"></button><button class="opt" data-view="main" id="sleepOpen">Таймер сна</button>
+<p data-view="sleep" hidden>Таймер сна: <b id="sleepVal"></b></p><input data-view="sleep" hidden type="range" id="sleepMin" min="1" max="180" value="30" aria-label="Минут до остановки"><button class="opt" data-view="sleep" hidden id="sleepGo"></button><button class="opt" data-view="sleep" hidden id="afterBtn" aria-pressed="false">Остановить после текущего трека</button><button class="opt" data-view="sleep" hidden id="sleepBack">Назад</button>
+<button class="opt" id="menuClose">Закрыть</button></dialog><dialog id="lyr"><form method="dialog"><pre id="lyrText"></pre><button aria-label="Закрыть" id="close"></button></form></dialog><dialog id="dlg"><form method="dialog" id="form"></form></dialog>
 <script>
 const P={"gear": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", "add": "M12 5v14M5 12h14", "album": "M3 7h7l2 2h9v10H3zM12 12v5M9.500 14.500h5", "edit": "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", "dl": "M12 4v11M7 11l5 5 5-5M5 20h14", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "shuf": "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3", "prev": "M6 5v14M19 5L9 12l10 7z", "next": "M18 5v14M5 5l10 7-10 7z", "play": "M7 4l13 8-13 8z", "pause": "M8 5v14M16 5v14", "rep": "M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3", "words": "M4 6h16M4 12h16M4 18h9", "ok": "M5 13l4 4L19 7", "no": "M6 6l12 12M18 6L6 18", "rm": "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13", "down": "M5 9l7 7 7-7", "back": "M15 5l-7 7 7 7", "vol": "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12", "zip": "M4 8h16v12H4zM3 4h18v4H3zM12 11v6M9 14l3 3 3-3", "file": "M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"},ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 const $=id=>document.getElementById(id),au=new Audio();
@@ -804,7 +807,7 @@ $('wheel').onpointerdown=e=>{$('wheel').setPointerCapture(e.pointerId);pickColor
 $('light').oninput=e=>{hsv[2]=e.target.value/100;setAc(rgb(...hsv));drawWheel()};$('setOk').onclick=()=>$('set').close();
 function loadColor(c){const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),v=Math.max(r,g,b),d=v-Math.min(r,g,b),h=!d?0:v===r?(g-b)/d%6:v===g?(b-r)/d+2:(r-g)/d+4;hsv=[(h*60+360)%360,v?d/v:0,v];$('light').value=v*100;setAc(c)}
 let setStart;
-const setState=()=>({accent:localStorage.accent||'#1a2f66',motion,blur:blurOn,refract,skin:document.documentElement.dataset.skin||'',tone:document.documentElement.dataset.tone});
+const setState=()=>({accent:localStorage.accent||'#16285a',motion,blur:blurOn,refract,skin:document.documentElement.dataset.skin||'',tone:document.documentElement.dataset.tone});
 async function closeSettings(){const a=setStart;if(JSON.stringify(a)===JSON.stringify(setState()))return $('set').close();const v=await choose('Сохранить изменения?',[['ok','Сохранить'],['no','Не сохранять']]);if(!v)return;
  if(v==='no'){loadColor(a.accent);setSkin(a.skin);setTone(a.tone);for(const [id,x] of [['motion',a.motion],['blur',a.blur],['refract',a.refract]]){$(id).checked=x;$(id).onchange({target:$(id)})}}$('set').close()}
 $('set').addEventListener('cancel',e=>{e.preventDefault();closeSettings()});
@@ -813,7 +816,9 @@ $('gear').onclick=()=>{setStart=setState();drawWheel();$('motion').checked=motio
 const setSkin=v=>{document.documentElement.dataset.skin=v;if(!v)delete document.documentElement.dataset.skin;try{localStorage.skin=v}catch{}$('skins').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.skin===v))};
 $('skins').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=()=>setSkin(b.dataset.skin);document.startViewTransition&&!win98()&&!/^(win98|aero)$/.test(b.dataset.skin)?document.startViewTransition(f):f()};
 // разовый переход: «Обычная» по умолчанию с тёмно-синим цветом
-try{if(!localStorage.defSp){localStorage.defSp='1';if(!localStorage.skin)localStorage.skin='sp';if(localStorage.spAc==='#1ed760')delete localStorage.spAc;if(localStorage.spOn==='1'&&localStorage.accent==='#1ed760')localStorage.accent='#1a2f66'}}catch{}
+try{if(!localStorage.defSp){localStorage.defSp='1';if(!localStorage.skin)localStorage.skin='sp';if(localStorage.spAc==='#1ed760')delete localStorage.spAc;if(localStorage.spOn==='1'&&localStorage.accent==='#1ed760')localStorage.accent='#16285a'}}catch{}
+// разовый переход: у «Обычной» синий цвет слабой яркости
+try{if(!localStorage.defDim){localStorage.defDim='1';localStorage[localStorage.spOn==='1'?'accent':'spAc']='#16285a'}}catch{}
 try{setSkin(localStorage.skin??'sp')}catch{setSkin('sp')}
 const setTone=v=>{document.documentElement.dataset.tone=v;try{localStorage.tone=v}catch{}$('scTone').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tone===v))};
 $('scTone').onclick=e=>{const b=e.target.closest('button');if(b)setTone(b.dataset.tone)};
@@ -857,7 +862,26 @@ const sleepLabel=()=>{const el=$('sleepMin'),m=+el.value;$('sleepVal').textConte
 try{$('sleepMin').value=localStorage.sleepMin||30}catch{}sleepLabel();
 $('sleepMin').oninput=e=>{sleepLabel();try{localStorage.sleepMin=e.target.value}catch{}if(sleepAt)sleepSet(+e.target.value)};
 $('sleepGo').onclick=()=>sleepSet(sleepAt?0:+$('sleepMin').value);
-$('afterBtn').onclick=()=>setAfter(!after);$('menuClose').onclick=()=>$('menu').close();
+$('afterBtn').onclick=()=>setAfter(!after);
+// скорость воспроизведения: действует и на следующие треки
+const setSpeed=v=>{v=Math.min(2.5,Math.max(.5,+v||1));au.defaultPlaybackRate=au.playbackRate=v;$('speed').value=v;$('speed').style.setProperty('--p',(v-.5)*50+'%');$('speedVal').textContent=String(v).replace('.',',')+'×';try{localStorage.speed=v}catch{}};
+$('speed').oninput=e=>setSpeed(e.target.value);try{setSpeed(localStorage.speed||1)}catch{setSpeed(1)}
+// Vinyl: вместе со скоростью меняется высота тона; Stretch: тон сохраняется
+const modes={vinyl:['Vinyl speed','Как на пластинке: вместе со скоростью меняется высота тона. Быстрее звучит выше, медленнее ниже.'],stretch:['Stretch speed','Меняется только темп, а высота голоса и инструментов остаётся прежней.']};
+let speedMode='stretch';
+const setMode=m=>{speedMode=modes[m]?m:'stretch';au.preservesPitch=au.webkitPreservesPitch=speedMode!=='vinyl';$('speedMode').innerHTML=`<span><b>Пресет скорости:</b> <em>${modes[speedMode][0]}</em></span>`;try{localStorage.speedMode=speedMode}catch{}};
+try{setMode(localStorage.speedMode)}catch{setMode()}
+// долгое нажатие на пресет показывает в том же окне подсказку
+function holdHints(d){d.querySelectorAll('[data-v]').forEach(b=>{let timer,held=false;const stop=()=>clearTimeout(timer);
+ b.style.userSelect=b.style.webkitUserSelect=b.style.webkitTouchCallout='none';b.oncontextmenu=e=>e.preventDefault();
+ b.onpointerdown=()=>{held=false;stop();timer=setTimeout(()=>{held=true;const [name,text]=modes[b.dataset.v],kept=[...d.childNodes],click=d.onclick;
+  d.innerHTML=`<p>${name}</p><p>${text}</p><button type="button" class="opt">Понятно</button>`;
+  d.onclick=e=>{if(!e.target.closest('button'))return;e.stopPropagation();d.replaceChildren(...kept);d.onclick=click}},500)};
+ b.onpointerup=b.onpointerleave=b.onpointercancel=stop;
+ b.addEventListener('click',e=>{if(held){e.preventDefault();e.stopPropagation();held=false}})})}
+$('speedMode').onclick=async()=>{const answer=choose('Пресет скорости',Object.entries(modes).map(([v,[l]])=>[v,l])),d=$('ask');d.classList.add('mid','sel1');d.querySelector(`[data-v="${speedMode}"]`)?.classList.add('on');holdHints(d);const v=await answer;if(v)setMode(v)};
+const menuView=v=>$('menu').querySelectorAll('[data-view]').forEach(el=>el.hidden=el.dataset.view!==v);
+$('sleepOpen').onclick=()=>menuView('sleep');$('sleepBack').onclick=()=>menuView('main');$('more').addEventListener('click',()=>menuView('main'));$('menuClose').onclick=()=>$('menu').close();
 let sleepTick=0;$('more').onclick=()=>{sleepShow();$('menu').showModal();clearInterval(sleepTick);sleepTick=setInterval(()=>{sleepCheck();sleepShow()},500)};$('menu').onclose=()=>clearInterval(sleepTick);
 const MS=window.Capacitor?.isNativePlatform()&&window.Capacitor.Plugins.MediaSession;
 if(MS){const state=p=>MS.setPlaybackState({playbackState:p}).catch(console.error);
@@ -921,7 +945,7 @@ const assets=Promise.all([lib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10
 const loaded=()=>Promise.all([...document.querySelectorAll('#head:not([hidden]) img,#list img')].map(i=>i.decode().catch(()=>{})));
 function reveal(){const c=document.documentElement.classList;if(c.contains('ready'))return;c.add('ready');}
 setTimeout(reveal,8000);
-(async()=>{try{loadColor(localStorage.accent||'#1a2f66')}catch{}
+(async()=>{try{loadColor(localStorage.accent||'#16285a')}catch{}
  const o=indexedDB.open('analog',1);o.onupgradeneeded=()=>['tracks','albums'].forEach(n=>o.result.createObjectStore(n,{keyPath:'id'}));db=await req(o);
  tracks=await req(store('tracks').getAll());albums=await req(store('albums').getAll());render();
  await Promise.race([Promise.all([fonts,loaded()]),new Promise(r=>setTimeout(r,700))]);reveal();
@@ -1130,8 +1154,8 @@ priv.onchange=x=>{const c=x.target;const keys=c.dataset.g?Object.keys(G[c.datase
 priv.onclick=async x=>{if(!x.target.closest('[data-wipe]')||await choose('Удалить всю статистику?',[['ok','Удалить'],['no','Отмена']])!=='ok')return;e=null;src='';await req((await ev('readwrite')).clear())};
 // прежний обработчик шестерёнки заполняет элементы управления, окно при этом не открываем
 // у Spotify свой цвет: запоминается отдельно от обычного пресета
-const root=document.documentElement,spSync=()=>{const sp=root.dataset.skin==='sp';if(sp!==(localStorage.spOn==='1')){const old=localStorage.accent||'#1a2f66';localStorage.spOn=sp?'1':'0';localStorage[sp?'baseAc':'spAc']=old;loadColor(sp?localStorage.spAc||'#1a2f66':localStorage.baseAc||'#1a2f66');if(tab==='cfg')drawWheel()}
- const c=localStorage.accent||'#1a2f66',[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),v=r*.3+g*.59+b*.11>130?'#000':'#fff';if(root.style.getPropertyValue('--onac')!==v)root.style.setProperty('--onac',v)};
+const root=document.documentElement,spSync=()=>{const sp=root.dataset.skin==='sp';if(sp!==(localStorage.spOn==='1')){const old=localStorage.accent||'#16285a';localStorage.spOn=sp?'1':'0';localStorage[sp?'baseAc':'spAc']=old;loadColor(sp?localStorage.spAc||'#16285a':localStorage.baseAc||'#16285a');if(tab==='cfg')drawWheel()}
+ const c=localStorage.accent||'#16285a',[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),v=r*.3+g*.59+b*.11>130?'#000':'#fff';if(root.style.getPropertyValue('--onac')!==v)root.style.setProperty('--onac',v)};
 new MutationObserver(spSync).observe(root,{attributes:true,attributeFilter:['data-skin','style']});spSync();
 set.showModal=()=>{};
 look.insertAdjacentHTML('beforeend','<label id="shimRow"><input type="checkbox" id="shim"> Переливание градиента</label>');
@@ -1225,7 +1249,7 @@ const cssUrl=u=>u?`url("${u}")`:'';
 function pvVars(skin,extra){const now=root.dataset.skin||'',dark=root.dataset.tone==='dark';
  const glass='linear-gradient(135deg,#ffffff30,#ffffff05 40%,#ffffff00 65%,#ffffff1c)',base={br:'99px',tr:'16px',rr:'18px',ir:'11px',barr:'24px',line:'#ffffff38',sh:'inset 1px 1px 1px #ffffff50',glass,barb:'1px solid #ffffff30',bart:'1px solid #ffffff30',curline:'var(--ac)'};
  if(skin==='spot')return {...base,br:'99px',tr:'0',rr:'12px',ir:'4px',barr:'16px',tabbg:'transparent',tabon:'transparent',tabline:'transparent',tabfg:'#b3b3b3',tabonfg:'#fff',fg:'#fff',mut:'#b3b3b3',ac:'#1ed760',bg:'linear-gradient(#3a3a3a,#121212 340px)',glass:'#1f1f1f',line:'transparent',sh:'none',barbg:'#282828',barb:'0',bart:'0',onbg:'#1ed760',onfg:'#000',curbg:'transparent',curfg:'#1ed760',curline:'transparent',title:'#fff'};
- if(skin===''||skin==='sp'){const sp=skin==='sp',ac=sp?(now==='sp'?stored('accent','#1a2f66'):stored('spAc','#1a2f66')):(now==='sp'?stored('baseAc','#1a2f66'):stored('accent','#1a2f66'));
+ if(skin===''||skin==='sp'){const sp=skin==='sp',ac=sp?(now==='sp'?stored('accent','#16285a'):stored('spAc','#16285a')):(now==='sp'?stored('baseAc','#16285a'):stored('accent','#16285a'));
   const [r,g,b]=[1,3,5].map(i=>parseInt(ac.slice(i,i+2),16)),light=!sp&&r*.21+g*.72+b*.07>175,on=r*.3+g*.59+b*.11>130?'#000':'#fff',mix=(p,o)=>`color-mix(in srgb,${ac} ${p}%,${o})`;
   const fg=sp?'#fff':light?mix(20,'#000'):mix(8,'#fff'),surf=sp?'#121212':light?mix(22,'#fff'):mix(17,'#000'),[c1,c2]=extra.sync;
   const bg=c1?`linear-gradient(${`color-mix(in srgb,${c1} 45%,#000),color-mix(in srgb,${c2||c1} 18%,#000)`})`
@@ -1335,6 +1359,8 @@ html[data-skin=spot][data-skin=spot] body #stv#stv .col{background-color:#2a2a2a
 html[data-skin=spot][data-skin=spot] body #stv#stv .col button{background-color:#3e3e3e!important}
 #outNow{display:block;margin-top:4px;font-size:13px;font-weight:700;overflow-wrap:anywhere}
 html[data-skin=spot] #outNow{color:#1ed760}
+#menu#menu [hidden]{display:none!important}
+html body #speedMode#speedMode b{font-weight:700}html body #speedMode#speedMode em{font-style:normal;font-weight:400}
 </style>
 <style id="center">
 html[data-skin=sc] body input:is([type=checkbox],[type=radio])#_,html[data-skin=sc] body input:is([type=checkbox],[type=radio]):not(#_#__):checked{background-color:#f50!important;border-color:#f50!important}
