@@ -1223,16 +1223,34 @@ look.querySelector('#tabPos').onclick=async()=>{const v=await pickOne('Пане�
 
 // Стиль обложек: обычный, винил или кассета; рисунок подбирается под пресет
 {const sel=':is(#list img,#hcover,#art,#stv img)',styleEl=document.head.appendChild(document.createElement('style'));
-const names={plain:'Обычный',vinyl:'Винил',tape:'Кассеты'};
+// в Windows 98 и Frutiger Aero вместо пластинки — компакт-диск в конверте
+const isDisc=()=>/^(win98|aero)$/.test(root.dataset.skin);
+const names={plain:'Обычный',get vinyl(){return isDisc()?'Диск':'Винил'},tape:'Кассеты'};
 let coverStyle=stored('coverStyle','plain'),coverAnim=stored('coverAnim','0')==='1';if(!names[coverStyle])coverStyle='plain';
 // корпус кассеты, окно катушек, обводка, акцент, скругление
 function colors(){const skin=root.dataset.skin??'',ac=stored('accent','#16285a');
  return{spot:['#282828','#121212','#535353','#1ed760',5],sc:['#f50','#222','#c43f00','#f50',2],win98:['#c0c0c0','#808080','#000','#000080',0],aero:['#8fd0ff','#0b4f9e','#2a66b8','#6fca2c',10],sp:[ac,'#000a','#fff5',ac,8]}[skin]||[ac,'#0008','#fff8',ac,12]}
+// диск: part='notch' — только середина, видная в вырезе конверта; остальное — конверт с тенью и сам диск
+ function disc(part,move){
+  const hub='<circle cx="66.8" cy="50" r="8.3" fill="#c9ccce" stroke="#8d9193" stroke-width=".4"/><circle cx="66.8" cy="50" r="6.4" fill="none" stroke="#e8eaeb" stroke-width=".7"/><circle cx="66.8" cy="50" r="4.1" fill="#9b9d9f" stroke="#77797b" stroke-width=".5"/>';
+  if(part==='notch')return`<defs><clipPath id="n"><path d="M67.2 41.7A8.3 8.3 0 0 0 67.2 58.3Z"/></clipPath></defs><g clip-path="url(#n)">${hub}</g><path d="M67.2 41.7A8.3 8.3 0 0 0 67.2 58.3" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".6"/>`;
+  // переливы: клинья по кругу, цвет плавно переходит между точками [угол, цвет]
+  const stops=[[0,'#ded9c4'],[28,'#ffe680'],[55,'#ffa39c'],[78,'#b4bcff'],[108,'#f8f8fc'],[138,'#bcc4ff'],[165,'#f3a9b4'],[195,'#ffe08a'],[230,'#e4e4e8'],[280,'#c4ccff'],[320,'#f2f2f2'],[360,'#ded9c4']];
+  const mix=a=>{const i=stops.findIndex(x=>x[0]>=a)||1,[a0,c0]=stops[i-1],[a1,c1]=stops[i],t=(a-a0)/(a1-a0);return'#'+[1,3,5].map(k=>Math.round(parseInt(c0.slice(k,k+2),16)*(1-t)+parseInt(c1.slice(k,k+2),16)*t).toString(16).padStart(2,'0')).join('')};
+  const pt=a=>`${(66.8+31.1*Math.sin(a*Math.PI/180)).toFixed(2)} ${(50-31.1*Math.cos(a*Math.PI/180)).toFixed(2)}`;
+  let wedges='';for(let a=0;a<360;a+=5)wedges+=`<path d="M66.8 50L${pt(a)}A31.1 31.1 0 0 1 ${pt(a+5.8)}Z" fill="${mix(a+2.5)}"/>`;
+  const spin=move?'<animateTransform attributeName="transform" type="rotate" from="0 66.8 50" to="360 66.8 50" dur="2.4s" repeatCount="indefinite"/>':'';
+  return`<defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter></defs>
+  <circle cx="67.3" cy="51.2" r="31.1" fill="#000" opacity=".25" filter="url(#b)"/><rect x="2.3" y="18.6" width="64.9" height="65.4" fill="#000" opacity=".3" filter="url(#b)"/>${wedges}
+  <circle cx="66.8" cy="50" r="30.8" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".6"/><circle cx="66.8" cy="50" r="31.1" fill="none" stroke="#999" stroke-width=".3"/>
+  <circle cx="66.8" cy="50" r="10.2" fill="#dfe1e4" fill-opacity=".75" stroke="#fff" stroke-width=".5"/>
+  <g>${hub}<path d="M66.8 26A24 24 0 0 1 84 33M66.8 74A24 24 0 0 1 49.6 67" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".6" stroke-linecap="round"/>${spin}</g>`}
 function art(kind,move){const [body,win,line,ac,r]=colors();
  const spin=(x,y)=>move?`<animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="360 ${x} ${y}" dur="2.4s" repeatCount="indefinite"/>`:'';
  const grad=(id,stops,attrs='x2="1" y2="1"',tag='linearGradient')=>`<${tag} id="${id}" ${attrs}>${stops.map(([o,c,a=1])=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</${tag}>`;
  let svg;
- if(kind==='vinyl'){
+ if(kind==='disc'||kind==='notch')svg=disc(kind,move);
+ else if(kind==='vinyl'){
   const grooves=Array.from({length:19},(_,i)=>`<circle cx="66.5" cy="50" r="${(13.5+i).toFixed(1)}" stroke="${i%5===4?'#555':i%2?'#000':'#2c2c2c'}" stroke-width="${i%5===4?.45:.3}"/>`).join('');
   // блики неподвижны, как у настоящей пластинки: крутятся только этикетка и царапинки
   const shine='M66.5 50L78 19A33 33 0 0 1 93 30ZM66.5 50L55 81A33 33 0 0 1 40 70Z';
@@ -1251,9 +1269,9 @@ function art(kind,move){const [body,win,line,ac,r]=colors();
   <path d="M22 80l5-13h46l5 13z" fill="url(#p)" stroke="#000a" stroke-width=".6"/><g fill="#0d0d0d" stroke="#fff5" stroke-width=".4"><circle cx="33" cy="75" r="2.3"/><circle cx="67" cy="75" r="2.3"/><rect x="41" y="73" width="3.500" height="3.500"/><rect x="55.500" y="73" width="3.500" height="3.500"/></g>${screw(5.5,23)}${screw(94.5,23)}${screw(5.5,77)}${screw(94.5,77)}${screw(50,70.3)}`}
  return`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${svg.replace(/\n\s*/g,'')}</svg>`)}")`}
 function paintCovers(){root.classList.toggle('covfx',coverStyle!=='plain');let css='';
- if(coverStyle!=='plain'){const vinyl=coverStyle==='vinyl',ac=colors()[3],pic=`var(--pic,linear-gradient(135deg,${ac},color-mix(in srgb,${ac} 35%,#000)))`;
-  const layers=move=>vinyl?`${pic},${art('vinyl',move)}`:`${art('tape',move)},${pic}`;
-  const bg=vinyl?`${pic} 0 50%/66% 66% no-repeat border-box,${art('vinyl')} center/100% 100% no-repeat border-box`:`${art('tape')} center/100% 100% no-repeat border-box,${pic} center/cover no-repeat content-box`;
+ if(coverStyle!=='plain'){const vinyl=coverStyle==='vinyl',cd=vinyl&&isDisc(),ac=colors()[3],pic=cd?'var(--pic,linear-gradient(135deg,#fff,#f4f4f5))':`var(--pic,linear-gradient(135deg,${ac},color-mix(in srgb,${ac} 35%,#000)))`;
+  const layers=move=>cd?`${art('notch')},${pic},${art('disc',move)}`:vinyl?`${pic},${art('vinyl',move)}`:`${art('tape',move)},${pic}`;
+  const bg=cd?`${art('notch')} center/100% 100% no-repeat border-box,${pic} 5.75% 50%/65.2% 65.4% no-repeat border-box,${art('disc')} center/100% 100% no-repeat border-box`:vinyl?`${pic} 0 50%/66% 66% no-repeat border-box,${art('vinyl')} center/100% 100% no-repeat border-box`:`${art('tape')} center/100% 100% no-repeat border-box,${pic} center/cover no-repeat content-box`;
   const at=s=>`html:root:root body ${s}:not(#_#__):not(#z)`;
   // сама картинка уводится за край: обложка рисуется фоном, под кассетой и над пластинкой
   css=`${at(sel)}{box-sizing:border-box!important;aspect-ratio:1;object-fit:cover;object-position:-99999px 0!important;padding:${vinyl?'0':'calc(var(--w,0px)*.212) calc(var(--w,0px)*.035)'}!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:${bg}!important}`;
@@ -1266,10 +1284,10 @@ new MutationObserver(watch).observe(document.body,{childList:true,subtree:true})
 const playing=()=>root.classList.toggle('covplay',!au.paused);for(const ev of ['play','pause','ended','emptied'])au.addEventListener(ev,playing);playing();
 look.insertAdjacentHTML('beforeend','<button type="button" class="opt" id="coverStyle"></button>');
 look.querySelector('#waveRow').insertAdjacentHTML('beforebegin','<label id="coverAnimRow"><input type="checkbox" id="coverAnim"> Анимация винила и кассеты</label>');
-const btn=look.querySelector('#coverStyle'),box=look.querySelector('#coverAnim'),label=()=>btn.innerHTML=`<span><b>Обложки:</b> <em>${names[coverStyle]}</em></span>`;
+const btn=look.querySelector('#coverStyle'),box=look.querySelector('#coverAnim'),label=()=>btn.innerHTML=`<span><b>Обложки:</b> <em>${names[coverStyle]}</em></span>`,animText=()=>box.nextSibling.textContent=` Анимация ${isDisc()?'диска':'винила'} и кассеты`;
 btn.onclick=async()=>{const v=await pickOne('Обложки',Object.entries(names),coverStyle);if(!v)return;coverStyle=v;keep('coverStyle',v);label();paintCovers()};
 box.checked=coverAnim;box.onchange=()=>{coverAnim=box.checked;keep('coverAnim',coverAnim?'1':'0');paintCovers()};
-new MutationObserver(paintCovers).observe(root,{attributes:true,attributeFilter:['data-skin','data-tone','style']});label();paintCovers()}
+new MutationObserver(()=>{label();animText();paintCovers()}).observe(root,{attributes:true,attributeFilter:['data-skin','data-tone','style']});label();animText();paintCovers()}
 
 // Предпросмотр пресетов: мини-экран плеера с текущими настройками. Shadow DOM, чтобы стили выбранной темы не влияли на остальные
 const pvCss=`:host{all:initial;visibility:inherit;display:block;position:relative;width:100%;aspect-ratio:1/2;overflow:hidden;border-radius:8px}
@@ -1449,5 +1467,44 @@ const check=()=>{if(!document.hidden&&document.body.classList.contains('cfg'))sh
 navigator.mediaDevices?.addEventListener?.('devicechange',show);
 document.addEventListener('visibilitychange',check);addEventListener('focus',check);
 setInterval(check,2000);show()})();
+</script>
+<script>// Виджет на домашнем экране: мини-панель рисуется картинкой в стиле выбранного пресета
+{const W=window.Capacitor?.isNativePlatform()&&window.Capacitor.Plugins.PlayerWidget;
+if(W){const k=document.createElement('canvas');k.width=900;k.height=210;const g=k.getContext('2d');let busy=false,again=false,last=0;
+const box=(x,y,w,h,r,fill)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill()};
+const lin=(y0,y1,...c)=>{const f=g.createLinearGradient(0,y0,0,y1);c.forEach((v,i)=>f.addColorStop(i/(c.length-1),v));return f};
+const bevel=(x,y,w,h)=>{box(x,y,w,h,0,'#000');box(x,y,w-4,h-4,0,'#fff');box(x+4,y+4,w-8,h-8,0,'#808080');box(x+4,y+4,w-12,h-12,0,'#c0c0c0')};
+const cut=(s,w)=>{if(g.measureText(s).width<=w)return s;while(s&&g.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'};
+const icon=(d,x,color)=>{g.save();g.translate(x-30,75);g.scale(2.5,2.5);g.fillStyle=color;g.fill(new Path2D(d));g.restore()};
+async function paint(){const h=document.documentElement,skin=h.dataset.skin??'',ac=getComputedStyle(h).getPropertyValue('--ac').trim()||'#16285a',dark=h.dataset.tone==='dark';
+ let fg='#fff',mut='#c4c4c4',r=44,done='#fff',rest='#ffffff44',font='sans-serif';g.clearRect(0,0,900,210);
+ if(skin==='win98'){fg=done='#000';mut='#333';rest='#808080';r=0;font='W98,Tahoma,sans-serif';bevel(0,0,900,210)}
+ else if(skin==='aero'){r=22;box(0,0,900,210,r,lin(0,210,'#8fd0ff','#2a66b8','#0b4f9e','#2a7fd0'));box(5,5,890,90,18,lin(5,95,'#ffffffaa','#ffffff18'));mut='#e3f4ff';done='#8fe63c'}
+ else if(skin==='sc'){r=8;box(0,0,900,210,r,dark?'#181818':'#fff');fg=dark?'#eee':'#222';mut='#888';done='#f50';rest='#9996'}
+ else if(skin==='spot'){r=18;box(0,0,900,210,r,'#1f1f1f');mut='#b3b3b3'}
+ else{box(0,0,900,210,r,'#121a2c');g.globalAlpha=skin==='sp'?.6:.35;box(0,0,900,210,r,ac);g.globalAlpha=1;box(0,0,900,210,r,lin(0,210,'#ffffff30','#ffffff06'));g.strokeStyle='#ffffff30';g.lineWidth=3;g.stroke()}
+ const t=cur,c=t&&(t.cover||al(t.album)?.cover),cr=skin==='win98'?0:18;
+ box(22,22,150,150,cr,ac);
+ if(c){const b=await createImageBitmap(c).catch(()=>null);if(b){const s=Math.min(b.width,b.height);g.save();g.beginPath();g.roundRect(22,22,150,150,cr);g.clip();g.drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,22,22,150,150);g.restore();b.close()}}
+ g.fillStyle=fg;g.font=`700 40px ${font}`;g.fillText(cut(t?t.title:'Ничего не играет',350),196,82);
+ g.fillStyle=mut;g.font=`32px ${font}`;g.fillText(cut(t?.artist||'',350),196,134);
+ const p=au.currentTime/au.duration||0;box(22,185,856,8,skin==='win98'?0:4,rest);box(22,185,856*p,8,skin==='win98'?0:4,done);
+ if(skin==='win98')for(const x of [570,683,796])bevel(x,45,94,110);
+ let play=fg;
+ if(skin==='spot'){box(682,52,96,96,48,'#fff');play='#000'}
+ if(skin==='sc'){box(682,52,96,96,48,'#f50');play='#fff'}
+ if(skin==='aero'){box(678,48,104,104,52,lin(48,152,'#d8ffb0','#6fca2c','#3f9a12'))}
+ icon('M5 5h3v14H5zM19 5v14L9 12z',617,fg);
+ icon(au.paused?'M7 4l13 8-13 8z':'M6 5h4v14H6zM14 5h4v14h-4z',730,play);
+ icon('M16 5h3v14h-3zM5 5l10 7-10 7z',843,fg);
+ await W.update({png:k.toDataURL('image/png').split(',')[1]})}
+const refresh=async()=>{if(busy){again=true;return}busy=true;do{again=false;await paint().catch(console.error)}while(again);busy=false};
+for(const e of ['play','pause','loadedmetadata','seeked','emptied'])au.addEventListener(e,refresh);
+au.addEventListener('timeupdate',()=>{if(Date.now()-last>5000){last=Date.now();refresh()}});
+new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-tone','style']});
+W.addListener('control',({action})=>{if(!cur)return;if(action==='next')step(1);else if(action==='prev')step(-1);else au.paused?au.play():au.pause()});
+document.getElementById('skins').insertAdjacentHTML('afterend','<button type="button" class="opt" id="pinWidget">Добавить виджет на экран</button>');
+document.getElementById('pinWidget').onclick=()=>W.pin().catch(()=>say('Добавьте виджет вручную: долгое нажатие на экране → Виджеты'));
+setTimeout(refresh,1500)}}
 </script>
 </body></html>
